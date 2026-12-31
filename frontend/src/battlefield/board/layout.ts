@@ -268,6 +268,7 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
       wasOverflow,
       row.row.room,
       row.row.ends.length > row.row.room ? TAPPED_SLIVER : SLIVER,
+      input.grown,
     );
     overflow[side] = plan.lines.flatMap((line) =>
       line.kind === "other" && line.index > 0
@@ -411,6 +412,7 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
     });
   });
 
+  g.sizes = scales;
   if (input.previousLayout) keepUnchanged(input.previousLayout, slots, boxes, lines);
   return {
     geometry: g,

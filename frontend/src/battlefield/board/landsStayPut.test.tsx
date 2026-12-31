@@ -287,15 +287,17 @@ describe("the tapped group at the far left; the row tidies up at the untap step"
 });
 
 describe("the row grows left from a 7-card hand's edge, and stays there", () => {
-  it("land 1 just left of x 542 at 1920x1080, each later land further left; a hand of any size moves none; the opponent's mirrors it", () => {
+  it("land 1 just left of the row's spot at 1920x1080, each later land further left; a hand of any size moves none; the opponent's mirrors it", () => {
     const c = open();
     const theirs = [ROW[0]!, ROW[1]!, ROW[3]!].map((r, i) => ({ ...land(20 + i, r.name, 2) }));
     board({ battlefield: [...[ROW[0]!, ROW[1]!, ROW[3]!], ...theirs] });
     const p = places(c);
     const first = p.get(ROW[0]!.id)!;
-    // The card's box ends a lean's room and a gap short of 542 (97.5 px wide).
-    expect(first.x + 97.5).toBeGreaterThan(520);
-    expect(first.x + 97.5).toBeLessThan(542);
+    // Few cards, so each is 40% bigger about its middle, and the spot is 40% further right (542
+    // px at Normal). The card ends a lean's room and a gap short of it.
+    const right = first.x + (97.5 / 2) * (1 + 1.4);
+    expect(right).toBeGreaterThan(542 * 1.4 - 32);
+    expect(right).toBeLessThan(542 * 1.4);
     const mine = [ROW[0]!, ROW[1]!, ROW[3]!];
     expect(p.get(mine[1]!.id)!.x).toBeLessThan(first.x);
     expect(p.get(mine[2]!.id)!.x).toBeLessThan(p.get(mine[1]!.id)!.x);

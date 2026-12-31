@@ -43,6 +43,12 @@ export type RowId = `${Side}:${Kind}-${number}`;
  * 75% is where a fourth line opens, so Compact holds a whole line more.
  */
 export const SIZE_STEPS = [1, 0.75] as const;
+/**
+ * The owner's choice: with few cards in play both sides' cards are bigger, the
+ * largest of these that shows every card whole (grow.ts). It changes only when
+ * a turn begins; a side that no longer fits goes to Normal at once.
+ */
+export const GROW_STEPS = [1.4, 1.2] as const;
 /** A side goes Compact when a Normal layout would show less than this share of a card. */
 export const SHOW_MIN = 0.5;
 /**

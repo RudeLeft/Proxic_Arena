@@ -23,6 +23,9 @@ import { exilePile } from "./handCards";
 import { geometry as layoutGeometry } from "./geometry";
 import { castOrigin } from "../casting/theirCast";
 
+// Its places are measured at the Normal card size.
+vi.mock("./grow", () => ({ grownSize: () => undefined }));
+
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
 }));

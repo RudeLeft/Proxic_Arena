@@ -51,7 +51,11 @@ export function geometry(viewport: Viewport): Geometry {
 }
 
 /** The top of your land row, the lowest on the table. */
-export const landTop = (g: Geometry): number => g.halves.viewer.y + g.halves.viewer.h - g.lineH;
+export const landTop = (g: Geometry): number =>
+  g.halves.viewer.y + g.halves.viewer.h - g.lineH * (g.sizes?.viewer ?? 1);
+/** The bottom of the other player's land row, the highest on the table. */
+export const landBottom = (g: Geometry): number =>
+  g.halves.opponent.y + g.lineH * (g.sizes?.opponent ?? 1);
 
 // --- layout -------------------------------------------------------------------
 

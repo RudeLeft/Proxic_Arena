@@ -28,6 +28,9 @@ import { BALL_MS, POP_MS } from "./manaBalls";
 import { MOVE_MS, SPENT_FOLD_MS } from "../motion/motion";
 import { PEEL_MS } from "../board/piles";
 
+// Its places are measured at the Normal card size.
+vi.mock("../board/grow", () => ({ grownSize: () => undefined }));
+
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
   answers: [] as unknown[],

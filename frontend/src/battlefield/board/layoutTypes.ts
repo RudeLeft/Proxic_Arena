@@ -113,6 +113,8 @@ export interface LayoutInput {
    * going never makes it jump between sizes. Passed in, never stored here.
    */
   previousScale?: Partial<Record<Side, number>>;
+  /** Both sides' size this turn when it is above Normal (grow.ts). */
+  grown?: number | undefined;
   /**
    * How far each side's fan of cards from the piles reaches
    * into the table from the column (pileFan.ts fanReach): that side's hand
@@ -240,6 +242,8 @@ export interface Geometry {
   halves: Record<Side, Rect>;
   /** A full-size line's height, and the step between line tops. */
   lineH: number;
+  /** Each side's card size, once laid out: what stands above or below its lands asks (landTop). */
+  sizes?: Record<Side, number>;
   linePitch: number;
   handTop: number;
   /**

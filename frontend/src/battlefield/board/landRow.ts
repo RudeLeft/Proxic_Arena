@@ -88,9 +88,11 @@ function closeUp(
 }
 
 /** Where the land rows grow from (x, px): the left edge of a 7-card hand. */
-export function landAnchor(g: Geometry): number {
+export function landAnchor(g: Geometry, size = 1): number {
   const least = g.play.x + g.inset + g.cardW * 1.2;
-  return Math.max(least, handFan(LAND_ANCHOR_HAND, g).left);
+  const spot = Math.max(least, handFan(LAND_ANCHOR_HAND, g).left);
+  // Bigger cards: the spot is further right, so the row holds as many piles as at Normal.
+  return g.play.x + (spot - g.play.x) * Math.max(1, size);
 }
 
 /** One place in a land row: a slot (by index), or a held place (null). */

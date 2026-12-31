@@ -114,7 +114,7 @@ function planSide(
   // Left of this side's companion, if one waits.
   const x1 = rightEdge(g, side);
   // The land rows grow left from here.
-  const anchor = landAnchor(g);
+  const anchor = landAnchor(g, s);
   const landPlaces =
     lands ?? (kinds.get("land") ?? []).map((_, i) => ({ slot: i, end: false, extra: 0 }));
   const own = KIND_ORDER.filter((k) => (kinds.get(k)?.length ?? 0) > 0);
@@ -309,7 +309,7 @@ function planRegionSide(
   const x0 = g.play.x + g.inset;
   // Left of this side's companion, if one waits.
   const x1 = rightEdge(g, side);
-  const anchor = landAnchor(g);
+  const anchor = landAnchor(g, s);
   const w = g.cardW * s;
   const tilt = tiltOverhang(w, g.cardH * s);
   const gap = SHARE_GAP * g.referencePitch * s;
@@ -714,14 +714,25 @@ export function sizeSide(
   wasOverflow: ReadonlySet<number> | undefined,
   tappedRoom: number,
   tight: number,
+  /** This turn's size above Normal, tried first (GROW_STEPS). */
+  grown?: number,
 ): SidePlan & { overcrowded: boolean } {
   let floor: SidePlan | null = null;
   // A size that shows enough only with no more room than the lands
   // tapped now take comes before a smaller one.
   const rooms = fill.length > 0 ? [tappedRoom, lands.filter((p) => p.end).length] : [0];
-  const tries = SIZE_STEPS.flatMap((s) => rooms.map((room) => ({ s, room })));
+  // A side that gave this turn's bigger size up stays at Normal until the next.
+  const bigger = grown !== undefined && (previous === undefined || previous >= grown);
+  const sizes = bigger ? [grown, ...SIZE_STEPS] : SIZE_STEPS;
+  const tries = sizes.flatMap((s) => rooms.map((room) => ({ s, room })));
   for (const { s, room } of tries) {
-    const needed = previous !== undefined && s > previous + 1e-9 ? GROW_SHOW : SHOW_MIN;
+    // A size above Normal is first taken only when every card shows whole.
+    const needed =
+      s > 1 && previous === undefined
+        ? 1
+        : previous !== undefined && s > previous + 1e-9
+          ? GROW_SHOW
+          : SHOW_MIN;
     const plan =
       fill.length > 0
         ? planRegionSide(side, kinds, s, g, extras, pres, lands, fill, wasOverflow, room, tight)

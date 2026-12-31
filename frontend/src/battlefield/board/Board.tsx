@@ -46,8 +46,9 @@ import { PAY_LINGER_MS, PAY_RISE_FRESH_MS } from "../casting/leaving";
 import { inCombat } from "./membership";
 import { type Side } from "./sizes";
 import { geometry } from "./geometry";
+import { grownSize } from "./grow";
 import { layout } from "./layout";
-import type { Box, Geometry, Layout, Viewport } from "./layoutTypes";
+import type { Box, Geometry, Layout, LayoutInput, Viewport } from "./layoutTypes";
 import {
   type AnchorId,
   anchors,
@@ -677,6 +678,15 @@ export function Board({
   // With whose view it was, so Switch sides lays each
   // player's side from that player's own rows.
   const laidBefore = useRef<{ seat: number; out: Layout } | null>(null);
+  // How big the cards are this turn (grow.ts): asked once as a turn begins, and again for a new
+  // window size, never while you are choosing.
+  const grownFor = useRef<{
+    turn: number;
+    viewport: Viewport;
+    size: number | undefined;
+    /** Not drawn yet: laid as if no size came before, so a side at Normal can grow. */
+    fresh: boolean;
+  } | null>(null);
   const turnNumber = turnNow?.turn ?? 0;
   const turnSeat = turnNow?.activeSeat ?? 0;
   const turnPhase = turnNow?.phase ?? "";
@@ -692,29 +702,34 @@ export function Board({
       was && was.seat !== viewerSeat
         ? { ...sides, viewer: sides.opponent, opponent: sides.viewer }
         : sides;
-    const out = layout(
-      {
-        battlefield: laidOut,
-        hand,
-        opponentHand,
-        viewerSeat,
-        previousScale: ownSides(sideSizes),
-        keepRight,
-        companions: companionSides,
-        sideboard,
-        ...(was
-          ? {
-              previousLands: ownSides(was.out.lands),
-              previousOverflow: ownSides(was.out.overflow),
-              previousOrder: ownSides(was.out.order),
-            }
-          : {}),
-        landTurns,
-        // Places, boxes and lines unchanged keep their objects.
-        previousLayout: was?.out,
-      },
-      viewport,
-    );
+    const input: LayoutInput = {
+      battlefield: laidOut,
+      hand,
+      opponentHand,
+      viewerSeat,
+      previousScale: ownSides(sideSizes),
+      keepRight,
+      companions: companionSides,
+      sideboard,
+      ...(was
+        ? {
+            previousLands: ownSides(was.out.lands),
+            previousOverflow: ownSides(was.out.overflow),
+            previousOrder: ownSides(was.out.order),
+          }
+        : {}),
+      landTurns,
+      // Places, boxes and lines unchanged keep their objects.
+      previousLayout: was?.out,
+    };
+    const asked = grownFor.current;
+    if (turnNumber > 0 && (asked?.turn !== turnNumber || asked.viewport !== viewport)) {
+      const size = grownSize(input, viewport);
+      grownFor.current = { turn: turnNumber, viewport, size, fresh: size !== undefined };
+    }
+    if (grownFor.current?.fresh) input.previousScale = {};
+    input.grown = grownFor.current?.size;
+    const out = layout(input, viewport);
     laidBefore.current = { seat: viewerSeat, out };
     return out;
   }, [
@@ -728,6 +743,7 @@ export function Board({
     companionSides,
     sideboard,
     landTurns,
+    turnNumber,
   ]);
   // Where each fan card stands now, and where each stood on the
   // board before (kept until the next board: a card cast from the fan rises
@@ -750,6 +766,7 @@ export function Board({
     fanBoxesNow.get(id) ?? fanWas.current.boxes.get(id) ?? fanWas.current.gone.get(id)?.box;
   const scales = result?.scales;
   useEffect(() => {
+    if (grownFor.current) grownFor.current.fresh = false;
     if (scales && (scales.viewer !== sideSizes.viewer || scales.opponent !== sideSizes.opponent)) {
       setSideSizes(scales);
     }
