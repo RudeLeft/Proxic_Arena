@@ -1168,3 +1168,12 @@ look of the cards, after a canvas of its own.
 2. **The line (A):** the kind at the left ("Snake"), power and toughness on a dark plaque with a gold rim at the right. Damage stays orange.
 3. **A creature of 2 kinds (A):** the last one ("Knight") when both don't fit. Pointing at the card shows every kind.
 4. **Other cards (A):** just the useful word: Equipment, Vehicle, Aura, Saga. A Vehicle has the plaque too. A plain enchantment says Enchantment.
+
+## Decision 201 — the Turning Table as built, and the gold border
+
+**Owner, 2026-12-31, by prompt** (Canvas 118, v2).
+
+1. **The border:** "make sure that the windows, cards, and anything else on the battlefield doesnt collide with the gold battlefield
+   boarder". Everything on the table keeps about 9 px of clear green from it at 1080 and stays off the corner pieces, in games for
+   2, 3 and 4. Only the 2 hands come in, through the openings.
+2. **The table (A):** as built. Attacks, blocks, targets and arrows between any 2 players come next (spec 0312, task 4).

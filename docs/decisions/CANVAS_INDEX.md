@@ -144,8 +144,9 @@ they are in `local/notes/canvases/`. Phase 15's questions (Canvases 104 and 105,
 | Canvas 115 | v1 | `canvas-115-play-review/index.html` | Playing like a player: 6 games against the computer, and 12 improvements to the pace, the reading and the look (spec 0313) | A to all but 6 ("both a and b"); 10 with a condition: nothing touches the edge or corners. Decision 198 |
 | Canvas 116 | v2 | `canvas-116-hundred-games/index.html` | 100 games against the computer with 20 decks: 19 choices for the clicks, the windows, the look, the words and the faults | Decision 199: A to most; 3 left; 4 and 10 as the owner drew them up; 5 without the plaque; 9 B; 15 and 16 get their own canvas |
 | Canvas 117 | v1 | `canvas-117-card-line-and-loyalty/index.html` | The loyalty shield and the line under a card: 4 questions, with how printed cards and other digital games do it | Decision 200: A to all 4 |
+| Canvas 118 | v2 | `canvas-118-turning-table/index.html` (v1 kept as `index-v1.html`) | The Turning Table as built, in pictures of real games for 3 and 4, and nothing touching the gold border (spec 0312) | A (Decision 201) |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
 
-Next free number: Canvas 118. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.
+Next free number: Canvas 119. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.
