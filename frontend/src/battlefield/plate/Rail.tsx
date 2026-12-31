@@ -9,7 +9,8 @@ import type { PlateOpen } from "./PlateRows";
 import { reducedMotion } from "../motion/reducedMotion";
 import type { Ending } from "../motion/gameEnd";
 import type { PlateLink } from "../windows/pause";
-import { owned, passWords, waitingLine } from "./stops";
+import { GO_ON_WORDS, owned, passWords, waitingLine } from "./stops";
+import { canHold, PASS_UNTIL, PASSING_UNTIL } from "./passUntil";
 import { fitted } from "./actFit";
 import type { ZoneName } from "../board/zoneTray";
 import { screenZoom } from "../board/uiScale";
@@ -55,6 +56,9 @@ export function Rail({
   windowPaused = false,
   onPauseWindow,
   onResolveAll,
+  onGoOn = () => {},
+  passHold = false,
+  onPassHold,
   onView,
   sideboardPile = (board.sideboard?.length ?? 0) > 0,
   over,
@@ -138,6 +142,11 @@ export function Rail({
   onPauseWindow?: () => void;
   /** "Let it all resolve": pass until the stack empties or grows. */
   onResolveAll: () => void;
+  /** Go on without waiting for this stack entry to finish resting. */
+  onGoOn?: (entry: string) => void;
+  /** "Pass Until My Turn" holds, and its click. */
+  passHold?: boolean;
+  onPassHold?: () => void;
   onView: (view: { seat: number; zone: ZoneName }) => void;
   /** Your plate has a Sideboard pile. */
   sideboardPile?: boolean;
@@ -174,6 +183,9 @@ export function Rail({
   const toLand = landing && board.stack.length > 0 && question?.context === "priority";
   const myPriority = question?.context === "priority" && !toLand;
   const words = passWords(board, mySeat);
+  // The stack entry a click goes on past, while it rests.
+  const goOn =
+    resting && !over && !question && !board.spectator && top?.rest?.click ? top.id : null;
   // (owner: A) your own turn passing for you, nothing
   // you can play: the act button says why, during that turn only (a step
   // moving on to the next turn takes it away before the next board does).
@@ -353,6 +365,20 @@ export function Rail({
         <span className="gs-act-sub">Resolve When Ready</span>
       </span>
     </button>
+  ) : goOn ? (
+    // Nobody else here is a person: no need to wait the rest out.
+    <button
+      type="button"
+      className="gs-act gs-act-window"
+      onClick={() => onGoOn(goOn)}
+      {...noteAttrs(GO_ON_WORDS.word, GO_ON_WORDS.note)}
+    >
+      <Coin emblem="resolve" />
+      <span className="gs-act-text">
+        <span className="gs-act-word">{GO_ON_WORDS.word}</span>
+        <span className="gs-act-sub">{GO_ON_WORDS.sub}</span>
+      </span>
+    </button>
   ) : myPriority ? (
     <div className="gs-act-group">
       {/* A spell the game took back says why, where the
@@ -473,6 +499,20 @@ export function Rail({
         <CatchUpAct progress={catchingUp.progress} onSkip={catchingUp.onSkip} />
       ) : (
         (pauseAct ?? steadyAct)
+      )}
+      {onPassHold && !over && canHold(board) && (
+        <button
+          type="button"
+          className={`gs-act-all gs-act-until${passHold ? " is-on" : ""}`}
+          data-over={board.stack.length > 1 ? "" : undefined}
+          onClick={onPassHold}
+          {...noteAttrs(
+            (passHold ? PASSING_UNTIL : PASS_UNTIL).word,
+            (passHold ? PASSING_UNTIL : PASS_UNTIL).note,
+          )}
+        >
+          {(passHold ? PASSING_UNTIL : PASS_UNTIL).word}
+        </button>
       )}
 
       {me && (

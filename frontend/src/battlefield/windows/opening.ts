@@ -18,6 +18,9 @@
 import { curveOf, paced } from "../motion/motion";
 import { EASE, T } from "../look/lookValues";
 
+/** What a hand is for once its chosen cards are put back: the answer to "Keep this hand?". */
+export type HandAfter = "mulligan:keep" | "mulligan:again";
+
 /** One card dealt to the next (the canvas's 0.1 s); each glides 0.5 s. */
 export const DEAL_BEAT_MS = paced(T[100]);
 export const DEAL_MS = paced(T[500]);

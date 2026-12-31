@@ -10,13 +10,14 @@
 // Alice's own Grizzly Bears, resting, flies to the stack (never
 // straight onto the battlefield) and then glides out of the stack card.
 
-import { act, render } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby/state";
 import { reduceMatch, type MatchState } from "../match/state";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
+  wentOn: [] as string[],
 }));
 vi.mock("../match/connection", async (original) => ({
   ...(await original<typeof import("../match/connection")>()),
@@ -28,6 +29,7 @@ vi.mock("../match/connection", async (original) => ({
       concede: () => {},
       endForAway: () => {},
       reportsClosed: () => {},
+      restOver: (entry: string) => socket.wentOn.push(entry),
       close: () => {},
     };
   },
@@ -229,6 +231,20 @@ describe("the ring runs from landing; the stack card leaves with the next board"
     expect(ring(c)).toBeNull();
     expect(record()[0]!.left).not.toBeNull();
     expect(actSays(c)).not.toContain("Nobody can respond");
+  });
+
+  it("against the computer the button goes on at once, and only where the game says a click may", () => {
+    const c = open("u-1");
+    const alone = { ...victim, rest: { ms: 3200, arriveMs: 700, click: true } };
+    send(state(1, { battlefield: [bears] }));
+    send(state(1, { battlefield: [bears], stack: [victim] }));
+    advance(3000);
+    expect(c.querySelector(".gs-act")).toBeNull();
+    send(state(1, { battlefield: [bears], stack: [alone] }));
+    advance(3000);
+    expect(actSays(c)).toBe("Resolving…Click to go on");
+    fireEvent.click(c.querySelector<HTMLElement>(".gs-act")!);
+    expect(socket.wentOn).toEqual(["stack:6"]);
   });
 
   it("no rest, no ring: an entry without `rest` never wears one", () => {

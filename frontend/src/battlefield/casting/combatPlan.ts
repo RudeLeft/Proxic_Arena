@@ -91,6 +91,15 @@ export function combatTargets(decision: Decision, board: Snapshot): Set<string> 
 }
 
 /**
+ * The owner's choice: the 1 thing there is to attack, so a clicked creature
+ * attacks it at once. Null while there is a choice, and for blocks.
+ */
+export function onlyTarget(decision: Decision): string | null {
+  const attack = decision.kind === "declareAttackers" ? (decision.arrange?.attack ?? []) : [];
+  return attack.length === 1 ? attack[0]! : null;
+}
+
+/**
  * The selection pointed at a target. A pile of attackers takes one blocker
  * on each, in turn; anything else takes them all. "All attack" is used
  * when every creature the game offers goes to the same place.

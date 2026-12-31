@@ -164,6 +164,8 @@ export function YourRoom({
       ? closesIn(listed.clearsAt, now)
       : null;
   const full = room.members.length >= room.desiredPlayerCount;
+  // Against the computer nobody waits for you to say you are ready.
+  const alone = full && room.members.every((m) => m === myMember || m.computer);
   const deckDone = !!myMember?.selectedDeckId;
   const readyDone = !!myMember?.ready;
   // The room's status from the room the server sent YOU (always the
@@ -177,7 +179,9 @@ export function YourRoom({
     : !full
       ? "Waiting for a second player"
       : !readyDone
-        ? "Waiting for you to be ready"
+        ? alone
+          ? "Waiting for your deck"
+          : "Waiting for you to be ready"
         : other && !other.ready
           ? other.computer
             ? "Waiting for the computer's deck"
@@ -406,23 +410,25 @@ export function YourRoom({
                 </span>
               )}
             </li>
-            <li className={`pa-step${readyDone ? " pa-step-done" : ""}`}>
-              <span className="pa-step-key">2 · Ready{readyDone ? " ✓" : ""}</span>
-              {myMember && (
-                <button
-                  type="button"
-                  className={`pa-btn pa-ready${myMember.ready ? " pa-ready-on" : ""}`}
-                  disabled={
-                    busy || preparing || starting || (!myMember.ready && !myMember.selectedDeckId)
-                  }
-                  onClick={() => onReady(!myMember.ready)}
-                >
-                  {myMember.ready ? "Ready ✓" : "I'm Ready"}
-                </button>
-              )}
-            </li>
+            {!alone && (
+              <li className={`pa-step${readyDone ? " pa-step-done" : ""}`}>
+                <span className="pa-step-key">2 · Ready{readyDone ? " ✓" : ""}</span>
+                {myMember && (
+                  <button
+                    type="button"
+                    className={`pa-btn pa-ready${myMember.ready ? " pa-ready-on" : ""}`}
+                    disabled={
+                      busy || preparing || starting || (!myMember.ready && !myMember.selectedDeckId)
+                    }
+                    onClick={() => onReady(!myMember.ready)}
+                  >
+                    {myMember.ready ? "Ready ✓" : "I'm Ready"}
+                  </button>
+                )}
+              </li>
+            )}
             <li className={`pa-step${checking ? " pa-step-done" : ""}`}>
-              <span className="pa-step-key">3 · Start</span>
+              <span className="pa-step-key">{alone ? 2 : 3} · Start</span>
               {checking ? (
                 // Both players see the game is on its way.
                 <span className="pa-start-row">

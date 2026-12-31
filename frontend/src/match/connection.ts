@@ -67,6 +67,8 @@ export interface MatchSocket {
    * window it was is the session's.
    */
   reportsClosed(upTo: number): void;
+  /** Go on without waiting for stack entry [entry] ("stack:7") to finish resting. */
+  restOver(entry: string): void;
   /**
    * The table is live again after a catch-up (CAUGHT_UP).
    * Nothing else is said; the server only notes it.
@@ -383,6 +385,10 @@ export function connectMatch(
     reportsClosed(upTo) {
       if (socket.readyState !== WebSocket.OPEN) return;
       socket.send(JSON.stringify({ type: "REPORTS_CLOSED", upTo }));
+    },
+    restOver(entry) {
+      if (socket.readyState !== WebSocket.OPEN) return;
+      socket.send(JSON.stringify({ type: "REST_OVER", entry: Number(entry.split(":")[1]) }));
     },
     caughtUp() {
       if (socket.readyState !== WebSocket.OPEN) return;

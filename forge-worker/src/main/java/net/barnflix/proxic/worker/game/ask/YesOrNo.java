@@ -210,6 +210,11 @@ final class YesOrNo {
         if (sa.hasParam("Cost") && !"0".equals(sa.getParam("Cost"))) {
             return true;
         }
+        // Rebound: casting the card is the whole trigger, and that is asked
+        // as it resolves. Asking here too would be the same question twice.
+        if (YesNoWords.castsAgain(sa)) {
+            return true;
+        }
         String card = CardNames.nameFor(wrapper.getTrigger().getHostCard(), player.getView());
         // The bubble shows the card asking, by name.
         seat.host.questionFacts.offerSubject(wrapper, player.getView());
@@ -280,7 +285,10 @@ final class YesOrNo {
             return askCommander("confirmAction", sa.getHostCard(), sa.getHostCard().getZone().getZoneType());
         }
         // The owner's choice: our sentence for the ability's kind when there is one.
-        YesNoWords.Words ours = YesNoWords.forAction(sa, mode);
+        YesNoWords.Words ours = YesNoWords.castsAgain(sa) && cardToShow != null
+                ? YesNoWords.castAgain(CardNames.nameFor(cardToShow, player.getView()))
+                : YesNoWords.forAction(sa, mode);
+        seat.host.questionFacts.offerSubject(sa, player.getView());
         if (ours != null) {
             return askYesNo("confirmAction", ours, false);
         }
@@ -300,6 +308,16 @@ final class YesOrNo {
             Object to = move instanceof java.util.Map<?, ?> m ? m.get(forge.game.ability.AbilityKey.Destination) : null;
             return askCommander("confirmReplacementEffect", commander,
                     to instanceof forge.game.zone.ZoneType zone ? zone : null);
+        }
+        if (replacement != null) {
+            seat.host.questionFacts.offerSubject(replacement.getHostCard());
+            // Dredge, by the engine's own keyword; its number is the cards its ability mills.
+            if (replacement.isKeyword(forge.game.keyword.Keyword.DREDGE)) {
+                YesNoWords.Words ours = YesNoWords.dredge(CardNames.nameFor(replacement.getHostCard(), player.getView()));
+                seat.host.questionFacts.offerEffect(YesNoWords.dredgeLine(
+                        replacement.getOverridingAbility().getParam("NumCards")));
+                return askYesNo("confirmReplacementEffect", ours, false);
+            }
         }
         return askYesNo("confirmReplacementEffect",
                 engineWords("confirmReplacementEffect", replacement == null ? null : replacement.getHostCard(), question),

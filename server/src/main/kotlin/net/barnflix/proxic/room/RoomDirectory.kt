@@ -109,7 +109,7 @@ fun Room.directoryEntry(): DirectoryRoom =
                     seatNumber = it.seatNumber,
                     userId = it.userId.toString(),
                     displayName = it.displayName,
-                    ready = it.ready,
+                    ready = isReady(it),
                     isHost = it.isHost,
                 )
             },

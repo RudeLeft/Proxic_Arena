@@ -3,6 +3,7 @@ package net.barnflix.proxic.match.live
 import net.barnflix.proxic.match.launch.Match
 import net.barnflix.proxic.match.worker.concede
 import net.barnflix.proxic.match.worker.reportsClosed
+import net.barnflix.proxic.match.worker.restOver
 import java.time.Duration
 import java.util.UUID
 
@@ -57,6 +58,16 @@ fun LiveMatch.reportsClosed(
 ): String? {
     val seat = seatOf(userId) ?: return "NOT_A_PLAYER"
     return if (send(seat, upTo)) null else "UNREACHABLE"
+}
+
+/** [userId] goes on without waiting for stack entry [entry]'s rest: their own seat's word only. */
+fun LiveMatch.restOver(
+    userId: UUID,
+    entry: Int,
+    send: (Int, Int) -> Boolean = worker::restOver,
+): String? {
+    val seat = seatOf(userId) ?: return "NOT_A_PLAYER"
+    return if (send(seat, entry)) null else "UNREACHABLE"
 }
 
 /**

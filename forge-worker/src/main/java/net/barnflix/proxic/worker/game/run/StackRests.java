@@ -58,8 +58,11 @@ public final class StackRests {
     /** An ability or trigger rising to the stack (Board.tsx RISE_MS, 520 ms; 650 at the 1.25 pace); a copy too. */
     public static final long ARRIVE_ABILITY_MS = 700;
 
-    /** One rest: the stack entry, the whole sleep, and the arrival allowance it includes. */
-    public record Rest(int entry, long ms, long arriveMs) {}
+    /**
+     * One rest: the stack entry, the whole sleep, the arrival allowance it includes, and whether a click
+     * ends it (one person at the table, so nobody else is still looking at the card).
+     */
+    public record Rest(int entry, long ms, long arriveMs, boolean click) {}
 
     /** Any seat follows the stops rule ({@link PriorityStops#active}). */
     private final java.util.function.BooleanSupplier ruled;
@@ -76,6 +79,8 @@ public final class StackRests {
     private boolean inRun;
     /** The rest the boards are saying now, or null. */
     private volatile Rest resting;
+    /** The person at the table went on without waiting for the rest being said now. */
+    private volatile boolean wentOn;
 
     public StackRests(java.util.function.BooleanSupplier ruled) {
         this.ruled = ruled;
@@ -112,9 +117,9 @@ public final class StackRests {
      * `seat` passes with `entry` on top (`players` seats in the game, the
      * top a spell that flies there, or not). The rest to take now, when this
      * pass is the one that lets the top resolve with nobody having been asked
-     * about it; null otherwise.
+     * about it; null otherwise. `onePerson`: everyone else here is a computer.
      */
-    synchronized Rest passing(int seat, int entry, int players, boolean flies) {
+    synchronized Rest passing(int seat, int entry, int players, boolean flies, boolean onePerson) {
         see(entry);
         if (entry < 0) {
             return null;
@@ -127,7 +132,7 @@ public final class StackRests {
         long arrive = inRun ? 0 : flies ? ARRIVE_SPELL_MS : ARRIVE_ABILITY_MS;
         long ms = inRun ? REST_NEXT_MS : arrive + REST_MS;
         inRun = true;
-        return new Rest(entry, ms, arrive);
+        return new Rest(entry, ms, arrive, onePerson);
     }
 
     /** The stack instance on top of `game`'s stack, -1 when it is empty. */
@@ -158,7 +163,20 @@ public final class StackRests {
 
     /** The boards now say `rest` (null: no rest). */
     void show(Rest rest) {
+        wentOn = false;
         resting = rest;
+    }
+
+    /** A click on the act button: the rest of `entry` is over. A click for an earlier rest does nothing. */
+    void goOn(int entry) {
+        Rest now = resting;
+        if (now != null && now.click() && now.entry() == entry) {
+            wentOn = true;
+        }
+    }
+
+    boolean wentOn() {
+        return wentOn;
     }
 
     public Rest resting() {
@@ -167,7 +185,8 @@ public final class StackRests {
 
     /**
      * Mark the resting entry in one snapshot's stack: {@code rest: {ms,
-     * arriveMs}}, nothing else -- no reason, no seat, no card (HID-005).
+     * arriveMs}}, and {@code click: true} when a click ends it; nothing else
+     * -- no reason, no seat, no card (HID-005).
      */
     void mark(JsonObject snapshot) {
         Rest now = resting;
@@ -182,6 +201,9 @@ public final class StackRests {
                 JsonObject rest = new JsonObject();
                 rest.addProperty("ms", now.ms());
                 rest.addProperty("arriveMs", now.arriveMs());
+                if (now.click()) {
+                    rest.addProperty("click", true);
+                }
                 entry.add("rest", rest);
             }
         }

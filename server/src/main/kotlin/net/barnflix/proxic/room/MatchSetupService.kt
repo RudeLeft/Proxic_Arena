@@ -251,7 +251,7 @@ class MatchSetupService(
                     SeatProblem(member.userId, DeckVerdict.INVALID_FOR_PRESET.name, room.wrongDeck)
                 }
 
-                !member.ready -> {
+                !room.isReady(member) -> {
                     SeatProblem(member.userId, "NOT_READY", "Mark yourself ready.")
                 }
 

@@ -8,6 +8,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import net.barnflix.proxic.auth.signin.SESSION_COOKIE
@@ -22,6 +23,7 @@ import net.barnflix.proxic.match.live.concedeAcceptedMessage
 import net.barnflix.proxic.match.live.concedeRefusedMessage
 import net.barnflix.proxic.match.live.endForAway
 import net.barnflix.proxic.match.live.reportsClosed
+import net.barnflix.proxic.match.live.restOver
 import net.barnflix.proxic.match.live.search
 import net.barnflix.proxic.match.worker.DecisionRefusal
 import java.util.UUID
@@ -239,6 +241,14 @@ internal fun handle(
         "REPORTS_CLOSED" -> {
             val upTo = runCatching { message.getValue("upTo").jsonPrimitive.long }.getOrNull() ?: return null
             runtime.reportsClosed(matchId, userId, upTo)
+            null
+        }
+
+        // The act button clicked while the top of the stack rested. Only
+        // which entry is read; whose click it was is the session's. No reply.
+        "REST_OVER" -> {
+            val entry = runCatching { message.getValue("entry").jsonPrimitive.int }.getOrNull() ?: return null
+            runtime.restOver(matchId, userId, entry)
             null
         }
 

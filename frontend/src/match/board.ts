@@ -624,6 +624,8 @@ export interface StackEntry {
 export interface StackRest {
   ms: number;
   arriveMs: number;
+  /** A click on the act button goes on at once: nobody else at this table is a person. */
+  click?: boolean | undefined;
 }
 
 /** One mode of a modal spell. */

@@ -25,6 +25,29 @@ fun MatchRuntime.reportsClosed(
     return running.reportsClosed(userId, upTo)
 }
 
+/**
+ * [userId] clicked on while the top of the stack rested ([LiveMatch.restOver]). Whether that ends the rest is
+ * the worker's: only the one person at a table with computers may.
+ */
+fun MatchRuntime.restOver(
+    matchId: UUID,
+    userId: UUID,
+    entry: Int,
+): String? {
+    val running = liveMatch(matchId) ?: return "UNREACHABLE"
+    return running.restOver(userId, entry)
+}
+
+/** Going on, for the seat the SERVER resolved. */
+fun restOverFrame(
+    seat: Int,
+    entry: Int,
+): JsonObject =
+    envelope("REST_OVER") {
+        put("seat", seat)
+        put("entry", entry)
+    }
+
 /** A closed report window, for the seat the SERVER resolved. */
 fun reportsClosedFrame(
     seat: Int,

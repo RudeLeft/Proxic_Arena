@@ -47,7 +47,8 @@ round (one stateRevision), what each seat was sent:
              reveal in the prompt); no board, for any seat, carries such
              reasons (they travel with the question, to the chooser alone)
   rests      a stack entry's `rest` (the top of the stack resting,
-             nobody able to answer it) is {ms, arriveMs} and nothing else --
+             nobody able to answer it) is {ms, arriveMs}, and click: true
+             where a click ends it, and nothing else --
              no card, no reason, no seat -- only on the top entry, and every
              seat's board of that round carries the same rest on the same
              entry (it does not vary with what any player holds, HID-005)
@@ -176,8 +177,9 @@ def rest_problems(seats):
             rest = e.get("rest")
             if rest is None:
                 continue
-            if set(rest) != {"ms", "arriveMs"} or not all(isinstance(rest[k], int) for k in ("ms", "arriveMs")):
-                problems.append(f"seat {seat}: a rest carries {sorted(rest)}: only ms and arriveMs may be sent")
+            if set(rest) - {"click"} != {"ms", "arriveMs"} or rest.get("click", True) is not True \
+                    or not all(isinstance(rest[k], int) for k in ("ms", "arriveMs")):
+                problems.append(f"seat {seat}: a rest carries {sorted(rest)}: only ms, arriveMs and click: true may be sent")
             if i != 0:
                 problems.append(f"seat {seat}: {e.get('id')} rests below the top of the stack")
             said[seat] = (e.get("id"), json.dumps(rest, sort_keys=True))

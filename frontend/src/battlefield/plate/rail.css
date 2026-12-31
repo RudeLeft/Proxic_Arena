@@ -772,6 +772,21 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   top: 444px;
   width: 216px;
 }
+/* "Pass Until My Turn", in the same place; one place higher while
+   "Let It All Resolve" has it. */
+.gs-act-until {
+  position: absolute;
+  left: 9.7px;
+  top: 444px;
+  width: 216px;
+}
+.gs-act-until[data-over] {
+  top: 404px;
+}
+.gs-act-until.is-on {
+  background: var(--c-gold);
+  color: var(--c-main-ink);
+}
 .gs-act-all:hover:not(:disabled) {
   background: var(--c-sand-13);
 }

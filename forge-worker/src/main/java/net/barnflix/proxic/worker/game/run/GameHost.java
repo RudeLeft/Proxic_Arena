@@ -207,6 +207,8 @@ public final class GameHost {
         // actually playing is the one that hears about it.
         GeneratedControllerBase.onStubReached(gameEnd::failUnsupported);
 
+        List<Seat> people = seats.stream().filter(seat -> seat.computer == null).toList();
+        onePerson = people.size() == 1 && seats.size() > 1 ? people.get(0).seatNumber : 0;
         boolean commander = isCommanderGame(seats);
         List<RegisteredPlayer> registered = new ArrayList<>();
         for (Seat seat : seats) {
@@ -654,6 +656,32 @@ public final class GameHost {
         return rests;
     }
 
+    /** The seat of the only person here, everyone else being a computer; 0 when there are more, or none. */
+    private int onePerson;
+
+    /**
+     * Whether the top of the stack is a spell somebody else's screen has to turn over and fly there. The one
+     * person at a table with computers has already seen their own.
+     */
+    private boolean fliesForSomebody(Game current) {
+        if (!StackRests.flies(current)) {
+            return false;
+        }
+        Player caster = current.getStack().peek().getActivatingPlayer();
+        return onePerson == 0 || caster == null
+                || !Integer.valueOf(onePerson).equals(seatOf.get(caster.getOriginalLobbyPlayer()));
+    }
+
+    /**
+     * The person at `seat` doesn't wait for the rest of stack entry `entry`. Only when nobody else here is a
+     * person: with 2, each sees it for the whole time. Nothing in the game changes.
+     */
+    public void restOver(int seat, int entry) {
+        if (seat == onePerson) {
+            rests.goOn(entry);
+        }
+    }
+
     /**
      * `seat` was asked the priority question and passed: counted
      * as Forge counts it (every player passing in succession resolves the
@@ -663,7 +691,7 @@ public final class GameHost {
         Game current = game;
         if (current != null) {
             rests.passing(seat, StackRests.topOf(current), current.getPlayers().size(),
-                    StackRests.flies(current));
+                    fliesForSomebody(current), onePerson != 0);
         }
     }
 
@@ -680,7 +708,7 @@ public final class GameHost {
             return false;
         }
         StackRests.Rest rest = rests.passing(seat, StackRests.topOf(current),
-                current.getPlayers().size(), StackRests.flies(current));
+                current.getPlayers().size(), fliesForSomebody(current), onePerson != 0);
         if (rest == null) {
             return false;
         }
@@ -690,7 +718,8 @@ public final class GameHost {
             long rested = Timing.now();
             // Held while the game is paused, then the
             // whole rest again (StackRests#again), as each screen's ring.
-            java.util.function.BooleanSupplier over = () -> gate.closed() || current.isGameOver();
+            java.util.function.BooleanSupplier over =
+                    () -> gate.closed() || current.isGameOver() || rests.wentOn();
             gate.waitOut(rest.ms(), StackRests.again(rest.ms()), over,
                     piece -> rests.piece(piece, gate::interjectionsNow, over));
             // (test only) a deliberate wait, not Forge deciding.

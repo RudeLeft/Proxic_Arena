@@ -449,6 +449,19 @@ class LiveMatchTest {
         assertEquals("UNREACHABLE", match.reportsClosed(alice, 3) { _, _ -> false })
     }
 
+    /** Going on past a resting spell is a player's word for their own seat; a stranger has none. */
+    @Test
+    fun `going on is said for the player's own seat`() {
+        val told = mutableListOf<Pair<Int, Int>>()
+        val match = live()
+        val send = { seat: Int, entry: Int -> told.add(seat to entry) }
+
+        assertNull(match.restOver(bob, 7, send))
+        assertEquals("NOT_A_PLAYER", match.restOver(stranger, 7, send))
+        assertEquals(listOf(2 to 7), told)
+        assertEquals("UNREACHABLE", match.restOver(alice, 7) { _, _ -> false })
+    }
+
     /** The public view stops being refreshed once nobody watches, and Karn's restart begins the turns again. */
     @Test
     fun `the turn is the newest board's`() {

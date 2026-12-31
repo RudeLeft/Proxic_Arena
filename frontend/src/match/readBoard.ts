@@ -107,7 +107,7 @@ function asRest(value: unknown): StackRest | undefined {
   const ms = row["ms"];
   const arriveMs = row["arriveMs"];
   if (typeof ms !== "number" || typeof arriveMs !== "number" || ms <= 0) return undefined;
-  return { ms, arriveMs };
+  return { ms, arriveMs, ...(row["click"] === true ? { click: true } : {}) };
 }
 
 /** The wire's `skipped`, kept to its shape; undefined for none. */

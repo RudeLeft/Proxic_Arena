@@ -33,26 +33,26 @@ class StackRestsTest {
     @Test
     void theSecondPassRestsASpellNobodyWasAskedAbout() {
         StackRests rests = ruled();
-        assertNull(rests.passing(1, 7, 2, true), "the caster's own pass: the other seat has not passed yet");
-        StackRests.Rest rest = rests.passing(2, 7, 2, true);
+        assertNull(rests.passing(1, 7, 2, true, false), "the caster's own pass: the other seat has not passed yet");
+        StackRests.Rest rest = rests.passing(2, 7, 2, true, false);
         assertNotNull(rest);
-        assertEquals(new StackRests.Rest(7, 5900, 3400), rest);
-        assertNull(rests.passing(1, 7, 2, true), "it rests once");
+        assertEquals(new StackRests.Rest(7, 5900, 3400, false), rest);
+        assertNull(rests.passing(1, 7, 2, true, false), "it rests once");
     }
 
     @Test
     void anAbilityOrTriggerRestsItsOwnAllowance() {
         StackRests rests = ruled();
-        rests.passing(1, 3, 2, false);
-        assertEquals(new StackRests.Rest(3, 3200, 700), rests.passing(2, 3, 2, false));
+        rests.passing(1, 3, 2, false, false);
+        assertEquals(new StackRests.Rest(3, 3200, 700, false), rests.passing(2, 3, 2, false, false));
     }
 
     @Test
     void anyQuestionWhileItIsOnTopMeansNoRest() {
         StackRests rests = ruled();
-        rests.passing(1, 7, 2, true);
+        rests.passing(1, 7, 2, true, false);
         rests.asked(7);
-        assertNull(rests.passing(2, 7, 2, true));
+        assertNull(rests.passing(2, 7, 2, true, false));
     }
 
     @Test
@@ -60,52 +60,75 @@ class StackRestsTest {
         StackRests rests = ruled();
         rests.asked(5);
         rests.see(-1);
-        rests.passing(1, 6, 2, true);
-        assertNotNull(rests.passing(2, 6, 2, true));
+        rests.passing(1, 6, 2, true, false);
+        assertNotNull(rests.passing(2, 6, 2, true, false));
     }
 
     @Test
     void severalInARowRestTheFullTimeFirstThenEightTenths() {
         StackRests rests = ruled();
-        rests.passing(1, 9, 2, false);
-        assertEquals(3200, rests.passing(2, 9, 2, false).ms());
-        rests.passing(1, 8, 2, false);
-        StackRests.Rest second = rests.passing(2, 8, 2, false);
-        assertEquals(new StackRests.Rest(8, 800, 0), second);
-        rests.passing(1, 7, 2, false);
-        assertEquals(800, rests.passing(2, 7, 2, false).ms());
+        rests.passing(1, 9, 2, false, false);
+        assertEquals(3200, rests.passing(2, 9, 2, false, false).ms());
+        rests.passing(1, 8, 2, false, false);
+        StackRests.Rest second = rests.passing(2, 8, 2, false, false);
+        assertEquals(new StackRests.Rest(8, 800, 0, false), second);
+        rests.passing(1, 7, 2, false, false);
+        assertEquals(800, rests.passing(2, 7, 2, false, false).ms());
     }
 
     @Test
     void aQuestionOrAnEmptyStackEndsTheRun() {
         StackRests rests = ruled();
-        rests.passing(1, 9, 2, false);
-        rests.passing(2, 9, 2, false);
+        rests.passing(1, 9, 2, false, false);
+        rests.passing(2, 9, 2, false, false);
         rests.asked(-1);
-        rests.passing(1, 8, 2, false);
-        assertEquals(3200, rests.passing(2, 8, 2, false).ms(), "a question between: the full rest");
+        rests.passing(1, 8, 2, false, false);
+        assertEquals(3200, rests.passing(2, 8, 2, false, false).ms(), "a question between: the full rest");
         rests.see(-1);
-        rests.passing(1, 4, 2, true);
-        assertEquals(5900, rests.passing(2, 4, 2, true).ms(), "the stack emptied between: the full rest");
+        rests.passing(1, 4, 2, true, false);
+        assertEquals(5900, rests.passing(2, 4, 2, true, false).ms(), "the stack emptied between: the full rest");
     }
 
     @Test
     void playingSomethingStartsTheCountAgain() {
         StackRests rests = ruled();
-        rests.passing(1, 7, 2, true);
+        rests.passing(1, 7, 2, true, false);
         rests.acted(7); // seat 2 tapped a land for mana: Forge resets who has passed
-        assertNull(rests.passing(2, 7, 2, true));
-        assertNotNull(rests.passing(1, 7, 2, true));
+        assertNull(rests.passing(2, 7, 2, true, false));
+        assertNotNull(rests.passing(1, 7, 2, true, false));
     }
 
     @Test
     void noRestWithoutTheStopsRuleOrWithAnEmptyStack() {
         StackRests off = new StackRests(() -> false);
-        off.passing(1, 7, 2, true);
-        assertNull(off.passing(2, 7, 2, true), "a Lab game with no stops never rests");
+        off.passing(1, 7, 2, true, false);
+        assertNull(off.passing(2, 7, 2, true, false), "a Lab game with no stops never rests");
         StackRests rests = ruled();
-        assertNull(rests.passing(1, -1, 2, false));
-        assertNull(rests.passing(2, -1, 2, false));
+        assertNull(rests.passing(1, -1, 2, false, false));
+        assertNull(rests.passing(2, -1, 2, false, false));
+    }
+
+    @Test
+    void aClickEndsOnlyTheRestItWasFor() {
+        StackRests rests = ruled();
+        rests.passing(1, 7, 2, false, true);
+        StackRests.Rest rest = rests.passing(2, 7, 2, false, true);
+        assertEquals(new StackRests.Rest(7, 3200, 700, true), rest);
+        rests.show(rest);
+        rests.goOn(6);
+        assertFalse(rests.wentOn(), "a late click for the spell before it");
+        rests.goOn(7);
+        assertTrue(rests.wentOn());
+        rests.show(null);
+        assertFalse(rests.wentOn(), "the next rest starts whole");
+    }
+
+    @Test
+    void betweenTwoPeopleAClickEndsNothing() {
+        StackRests rests = ruled();
+        rests.show(new StackRests.Rest(7, 5900, 3400, false));
+        rests.goOn(7);
+        assertFalse(rests.wentOn());
     }
 
     @Test
@@ -122,7 +145,7 @@ class StackRestsTest {
         board.add("stack", stack);
         rests.mark(board);
         assertFalse(top.has("rest"), "nothing resting: nothing said");
-        rests.show(new StackRests.Rest(7, 5900, 3400));
+        rests.show(new StackRests.Rest(7, 5900, 3400, false));
         rests.mark(board);
         JsonObject rest = top.getAsJsonObject("rest");
         assertEquals(5900, rest.get("ms").getAsLong());

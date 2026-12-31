@@ -651,6 +651,13 @@ public final class OneChoice {
                 && (sa.hasParam("Separator") || sa.hasParam("Chooser"))) {
             return candidates.get(0);
         }
+        // One card you may play: the engine takes it here and then asks "do
+        // you want to play it" (PlayEffect's singleOption). That is the question.
+        if (!isOptional && candidates.size() == 1 && sa != null
+                && sa.getApi() == forge.game.ability.ApiType.Play && sa.hasParam("Optional")
+                && !sa.hasParam("Amount")) {
+            return candidates.get(0);
+        }
         // The same thing asked twice: Forge's attach effect
         // asks "which one" over the target the player has already clicked
         // (Bonesplitter's equip: "Attach to a creature you control", then a

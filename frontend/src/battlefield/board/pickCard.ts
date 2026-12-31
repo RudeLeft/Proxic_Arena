@@ -4,10 +4,12 @@ import type { Decision, DecisionOption } from "../../match/decision";
 import type { Dispatch, RefObject, SetStateAction } from "react";
 import { dealClick, dealIds, type Dealing } from "../casting/dealing";
 import { type PayMark, paysMana, withoutPick, withPick } from "../casting/payPicks";
+import { pileToPay } from "../casting/payPile";
 import { clickOn, type Question } from "./interaction";
 import {
   type CombatPlan,
   DECLARE_KINDS,
+  onlyTarget,
   planAnswer,
   planFor,
   toggleSelected,
@@ -41,6 +43,7 @@ export function pickCard({
   setDiscardPick,
   nameCardRef,
   planRef,
+  pileRef,
   aimAt,
   refusedWhilePaused,
   marked,
@@ -75,6 +78,8 @@ export function pickCard({
   setDiscardPick: Dispatch<SetStateAction<string[]>>;
   nameCardRef: RefObject<(objectId: string) => void>;
   planRef: RefObject<CombatPlan | null>;
+  /** The pile of lands paying for what is being cast. */
+  pileRef: RefObject<ReadonlySet<string> | null>;
   aimAt: Set<string> | null;
   refusedWhilePaused: () => boolean;
   marked: string[];
@@ -92,6 +97,23 @@ export function pickCard({
 }) {
   // The answer is on its way: the table holds too.
   if (decision && answered.current === decision.decisionId) return;
+  // Sends the selected creatures to what they attack or block.
+  const sendThere = (creatures: readonly string[], targets: readonly string[]) => {
+    // Paused: stay selected.
+    if (!decision || refusedWhilePaused()) return;
+    const move = planAnswer(decision, planFor(decision, creatures, targets));
+    planRef.current = move.plan;
+    planHandled.current = move.plan ? decision.decisionId : null;
+    setSelected(null);
+    setOffer(null);
+    setMarked(move.left);
+    setCombatNote(
+      move.left.length > 0
+        ? (move.why ?? `${nameOf(board, move.left[0]!)} can't go there. Still chosen.`)
+        : null,
+    );
+    if (move.answer) answer(move.answer);
+  };
   // The owner's choice: dealing damage: a blocker, a target or a
   // life total clicked gets 1 more, while any is left.
   if (dealing) {
@@ -142,26 +164,18 @@ export function pickCard({
     const ids = members && members.length > 0 ? members : [objectId];
     // Pointed at a target: the selection goes there.
     if (aimAt && ids.some((id) => aimAt.has(id))) {
-      const targets = ids.filter((id) => aimAt.has(id));
-      // Paused, or the last answer still on its way: stay selected.
-      if (answered.current === decision.decisionId || refusedWhilePaused()) return;
-      planRef.current = planFor(decision, marked, targets);
-      planHandled.current = null;
-      setMarked([]);
-      setCombatNote(null);
-      setSelected(null);
-      setOffer(null);
-      const move = planAnswer(decision, planRef.current);
-      planRef.current = move.plan;
-      if (move.plan) planHandled.current = decision.decisionId;
-      if (move.left.length > 0) {
-        setMarked(move.left);
-        setCombatNote(move.why ?? `${nameOf(board, move.left[0]!)} can't go there. Still chosen.`);
-      }
-      if (move.answer) answer(move.answer);
+      sendThere(
+        marked,
+        ids.filter((id) => aimAt.has(id)),
+      );
       return;
     }
     const next = toggleSelected(decision, ids, marked);
+    const only = onlyTarget(decision);
+    if (next && only && next.length > marked.length) {
+      sendThere(next, [only]);
+      return;
+    }
     if (next) {
       setMarked(next);
       setCombatNote(null);
@@ -195,6 +209,7 @@ export function pickCard({
   if (result.kind === "answer") {
     // The card picked is marked at once, before the game asks again.
     const pickedId = decision?.options.find((o) => o.actionId === result.actionId)?.objectId;
+    pileRef.current = decision ? pileToPay(decision, members, board) : null;
     if (answer(result.actionId) && decision?.picking && pickedId)
       setHeldPicks(withPick(payPicks, decision.picking, pickedId, paysMana(decision)));
     return;

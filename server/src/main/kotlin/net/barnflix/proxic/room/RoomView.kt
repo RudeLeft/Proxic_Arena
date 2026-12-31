@@ -119,7 +119,7 @@ fun Room.viewFor(
                     userId = member.userId.toString(),
                     displayName = member.displayName,
                     seatNumber = member.seatNumber,
-                    ready = member.ready,
+                    ready = isReady(member),
                     isHost = member.isHost,
                     deckSelected = member.selectedDeckId != null,
                     // The deck you chose, and only that one.

@@ -8,6 +8,7 @@ import type { Decision } from "../../match/decision";
 import {
   ALL_ATTACK,
   combatTargets,
+  onlyTarget,
   planAnswer,
   planFor,
   toggleSelected,
@@ -54,6 +55,20 @@ const defender = decision({
   kind: "chooseDefender",
   mandatory: true,
   options: [option("defender:player:0", "player:2"), option("defender:card:9", "card:9")],
+});
+
+describe("1 thing to attack", () => {
+  const asked = (kind: string, ...attack: string[]) =>
+    onlyTarget(
+      decision({ kind, arrange: { attack } as unknown as NonNullable<Decision["arrange"]> }),
+    );
+
+  it("is known without pointing; with 2, or for a block, the player points", () => {
+    expect(asked("declareAttackers", "player:2")).toBe("player:2");
+    expect(asked("declareAttackers", "player:2", "card:9")).toBeNull();
+    expect(asked("declareBlockers", "player:2")).toBeNull();
+    expect(onlyTarget(attackers(1))).toBeNull();
+  });
 });
 
 describe("selecting", () => {

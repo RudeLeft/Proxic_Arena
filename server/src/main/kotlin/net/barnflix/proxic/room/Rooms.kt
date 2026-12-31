@@ -116,7 +116,11 @@ data class Room(
      * match is not a match, and "ready" with an empty seat opposite
      * is a lobby waiting, not a lobby finished.
      */
-    fun everyoneReady(): Boolean = members.size == desiredPlayerCount && members.all { it.ready }
+    fun everyoneReady(): Boolean = members.size == desiredPlayerCount && members.all(::isReady)
+
+    /** Said so, or has a deck and nobody else to tell: against the computer Start Game is enough. */
+    fun isReady(member: RoomMember): Boolean =
+        member.ready || (people == 1 && members.size > 1 && member.selectedDeckId != null)
 }
 
 /**

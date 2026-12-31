@@ -4,6 +4,7 @@
 // enough to read. The game still asks one question at a time; the page
 // answers the later ones from what was clicked here (GameScreen).
 
+import type { HandAfter } from "./opening";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import cardBack from "../../assets/card-back.webp";
 import type { Snapshot, SnapshotCard } from "../../match/board";
@@ -119,7 +120,8 @@ export function OpeningHand({
   artUrl: (art: string) => string;
   onAnswer: (actionId: string | null) => void;
   /** The cards to put back, in the order clicked: the first now, the rest as asked. */
-  onPutBack: (cards: string[]) => void;
+  /** Put these back, and what the hand that is left is for: kept, or dealt again. */
+  onPutBack: (cards: string[], then: HandAfter) => void;
   /** The cards to begin in play, in the order ticked; then no more. */
   onBegin: (cards: string[]) => void;
   /**
@@ -244,9 +246,22 @@ export function OpeningHand({
               key: "put-back",
               word: `Keep these ${numberWord(hand.length - most)}`,
               sub: `${most === 1 ? "The one" : `The ${numberWord(most)}`} you chose go${most === 1 ? "es" : ""} to the bottom`,
-              act: () => onPutBack(picked),
+              act: () => onPutBack(picked, "mulligan:keep"),
             },
           ];
+    // Dealt again, they are shuffled in: which ones go back is no matter.
+    if (most < hand.length)
+      buttons.push({
+        key: "again",
+        word: "Mulligan",
+        sub: `Draw 7 again and put ${numberWord(most + 1)} back`,
+        quiet: true,
+        act: () =>
+          onPutBack(
+            hand.slice(0, most).map((card) => card.id),
+            "mulligan:again",
+          ),
+      });
   } else {
     // Leyline of the Void and the like: begin the game with it in play.
     most = hand.length;

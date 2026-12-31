@@ -52,6 +52,29 @@ final class YesNoWords {
         return new Words("Where does " + name + " go?", "Command Zone", stay);
     }
 
+    /**
+     * Whether [sa] only lets a player cast the one card a delayed trigger remembers, if they want to
+     * (Rebound): the engine asks "do you want to play it" as it resolves.
+     */
+    static boolean castsAgain(SpellAbility sa) {
+        return sa != null && sa.getApi() == ApiType.Play && sa.hasParam("Optional")
+                && sa.hasParam("WithoutManaCost") && sa.getSubAbility() == null
+                && "DelayTriggerRememberedLKI".equals(sa.getParam("Defined"));
+    }
+
+    static Words castAgain(String card) {
+        return new Words("Cast " + card + " again for free?", "Cast it", "Don't cast it");
+    }
+
+    static Words dredge(String card) {
+        return new Words("Dredge " + card + "?", "Dredge", "Draw a card");
+    }
+
+    static String dredgeLine(String cards) {
+        return "Mill " + PlainWords.count(Integer.parseInt(cards), "card")
+                + " and return it to your hand instead of drawing.";
+    }
+
     /** The engine's own question, cleaned: "Yes" and "No" (the fallback, recorded by the caller). */
     static Words plain(String title) {
         return new Words(title, "Yes", "No");

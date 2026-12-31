@@ -6,6 +6,7 @@ import type { Geometry } from "../board/layoutTypes";
 import type { Question } from "../board/interaction";
 import type { Dispatch, SetStateAction } from "react";
 import type { DISCARD_KIND } from "../casting/discard";
+import type { HandAfter } from "./opening";
 import { OPENING_KINDS, OpeningHand, optionFor } from "./OpeningHand";
 import { BURST_MS } from "./LoadingRing";
 import { pictureUrl } from "../../cards/closeUp";
@@ -20,6 +21,7 @@ export function openingWindowAt({
   vortex,
   question,
   setOpeningHeld,
+  setHandAfter,
   busy,
   artUrl,
   answer,
@@ -32,6 +34,7 @@ export function openingWindowAt({
   geometry: Geometry;
   vortex: { show: boolean; ready: boolean; done: () => void };
   question: Question | null;
+  setHandAfter: (answer: HandAfter) => void;
   setOpeningHeld: Dispatch<
     SetStateAction<{ decision: Decision; mode: "waiting" | "closing" } | null>
   >;
@@ -90,11 +93,13 @@ export function openingWindowAt({
         if (answer(actionId) && decision.kind === "mulliganKeepHand")
           hold(actionId === "mulligan:again" ? "waiting" : "closing");
       }}
-      onPutBack={(cards) => {
+      onPutBack={(cards, then) => {
         const [first, ...rest] = cards;
         const now = first ? optionFor(decision, { id: first } as SnapshotCard) : undefined;
         if (!now || !answer(now.actionId)) return;
         if (rest.length > 0) setOpeningQueue({ kind: "tuckCardsViaMulligan", cards: rest });
+        // The game asks "keep this hand?" once they are back: said already.
+        setHandAfter(then);
         hold("waiting");
       }}
       onBegin={(cards) => {

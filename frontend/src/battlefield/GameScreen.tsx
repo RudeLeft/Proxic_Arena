@@ -44,7 +44,9 @@ import { fanCards } from "./board/pileFan";
 import { sameProps } from "./board/sameProps";
 import { PRIORITY_KIND, questionOf } from "./board/interaction";
 import { DISCARD_KIND, discardCount, discardWords } from "./casting/discard";
-import { NO_MARKS, PAY_HOLD_MS, type PayMark, payMarks } from "./casting/payPicks";
+import { NO_MARKS, PAY_HOLD_MS, type PayMark, payMarks, withPick } from "./casting/payPicks";
+import { nextOfPile } from "./casting/payPile";
+import { holdEnds, holdFrom, type PassHold } from "./plate/passUntil";
 import { GemTone } from "./casting/PickGem";
 import {
   dealIds,
@@ -124,7 +126,7 @@ import { STEPS } from "./plate/stops";
 import { commandCardBox } from "./board/companion";
 import type { ZoneName } from "./board/zoneTray";
 import { OPENING_KINDS, optionFor } from "./windows/OpeningHand";
-import { KEEP_MS } from "./windows/opening";
+import { type HandAfter, KEEP_MS } from "./windows/opening";
 import { useBiggerText } from "./board/biggerText";
 import { uiScaleStyle, useUiScale } from "./board/uiScale";
 import { type ReplayPair, replayPairOf } from "./board/replay";
@@ -134,7 +136,9 @@ import {
   combatTargets,
   DECLARE_KINDS,
   joinable,
+  onlyTarget,
   planAnswer,
+  planFor,
 } from "./casting/combatPlan";
 import { T } from "./look/lookValues";
 import { OwnNames } from "./windows/Titled";
@@ -1135,6 +1139,8 @@ export function GameScreen({
       | typeof DISCARD_KIND;
     cards: string[];
   } | null>(null);
+  // What the hand is for once the chosen cards are back on the library.
+  const [handAfter, setHandAfter] = useState<HandAfter | null>(null);
   // The answers a card tray gave for the game's one-card-at-a-time questions
   // still to come (cardPlans.ts). A question a step does not fit ends the plan.
   // (Brainstorm's put-back is picked with gems and Done, then the order window
@@ -1144,6 +1150,8 @@ export function GameScreen({
   // pressed. The page passes while only those are left; anything new on
   // the stack, or an empty one, ends it.
   const [resolveAll, setResolveAll] = useState<Set<string> | null>(null);
+  // "Pass Until My Turn", while it holds (passUntil.ts).
+  const [passHold, setPassHold] = useState<PassHold | null>(null);
 
   // The spell being cast floats on its own (CastingCard):
   // it rises from where it was clicked, and when it is cast (or cancelled)
@@ -1762,6 +1770,17 @@ export function GameScreen({
         return;
       }
     }
+    if (handAfter && decision.kind !== "tuckCardsViaMulligan") {
+      setHandAfter(null);
+      if (decision.kind === "mulliganKeepHand") {
+        if (answer(handAfter))
+          setOpeningHeld({
+            decision,
+            mode: handAfter === "mulligan:again" ? "waiting" : "closing",
+          });
+        return;
+      }
+    }
     if (decision.kind === "chooseModeForAbility" && modeQueue !== null) {
       if (modeQueue.length === 0) {
         setModeQueue(null);
@@ -1794,15 +1813,21 @@ export function GameScreen({
     orderQueue,
     modeQueue,
     openingQueue,
+    handAfter,
     plan,
     answer,
     gamePaused,
   ]);
   // The plan the page is answering combat from (below).
   const planRef = useRef<CombatPlan | null>(null);
+  const pileRef = useRef<ReadonlySet<string> | null>(null);
   const answeredForYou =
     !!decision &&
-    (autoAnswer(decision, copies, board?.stack) !== null ||
+    ((!!passHold &&
+      !!board &&
+      decision.kind === "chooseSpellAbilityToPlay" &&
+      !holdEnds(passHold, board, decision)) ||
+      autoAnswer(decision, copies, board?.stack) !== null ||
       (copyAnswered === decision.decisionId && game.awaiting === decision.decisionId) ||
       (decision.kind === "orderSimultaneousAbilities" && orderQueue.length > 0) ||
       (decision.kind === "chooseModeForAbility" &&
@@ -1811,6 +1836,7 @@ export function GameScreen({
           ? !decision.mandatory
           : decision.options.some((o) => o.label === modeQueue[0]))) ||
       (!!openingQueue && decision.kind === openingQueue.kind) ||
+      (handAfter !== null && decision.kind === "mulliganKeepHand") ||
       (plan.length > 0 && stepAnswer(plan[0]!, decision) !== undefined) ||
       // The game's "What does X attack?" while a plan answers it.
       (planRef.current !== null && !DECLARE_KINDS.has(decision.kind)));
@@ -2015,6 +2041,7 @@ export function GameScreen({
         setDiscardPick,
         nameCardRef,
         planRef,
+        pileRef,
         aimAt,
         refusedWhilePaused,
         marked,
@@ -2096,9 +2123,30 @@ export function GameScreen({
   );
 
   // "All attack" selects every creature that can attack; you then point.
+  // With 1 thing to attack there is nothing to point at: they attack it.
   const selectAll = useCallback(() => {
-    if (decision) setMarked(joinable(decision));
-  }, [decision]);
+    if (!decision) return;
+    const only = onlyTarget(decision);
+    if (!only) return setMarked(joinable(decision));
+    if (refusedWhilePaused()) return;
+    const move = planAnswer(decision, planFor(decision, joinable(decision), [only]));
+    planRef.current = move.plan;
+    planHandled.current = decision.decisionId;
+    setMarked(move.left);
+    if (move.answer) answer(move.answer);
+  }, [decision, refusedWhilePaused, answer]);
+
+  // A pile of lands goes on paying, 1 land for each time the game asks.
+  useEffect(() => {
+    const pile = pileRef.current;
+    if (!pile || !decision || game.awaiting !== null) return;
+    const next = gamePaused ? null : nextOfPile(decision, pile);
+    if (!next || !answer(next.actionId)) {
+      pileRef.current = null;
+      return;
+    }
+    if (decision.picking) setHeldPicks(withPick(payPicks, decision.picking, next.objectId!, true));
+  }, [decision, game.awaiting, answer, gamePaused, payPicks]);
 
   // The plan answers each question the game asks next.
   useEffect(() => {
@@ -2134,10 +2182,13 @@ export function GameScreen({
     setOrderQueue([]);
     setModeQueue(null);
     setOpeningQueue(null);
+    setHandAfter(null);
     setOpeningHeld(null);
     setCopies(null);
     setCopyAnswered(null);
     setResolveAll(null);
+    setPassHold(null);
+    pileRef.current = null;
     const left = planRef.current;
     planRef.current = null;
     // Combat: the creatures not yet sent are selected again, to be pointed again.
@@ -2334,6 +2385,14 @@ export function GameScreen({
     if (gamePaused) return;
     if (decision?.kind === "chooseSpellAbilityToPlay" && game.awaiting === null) answer(null);
   }, [resolveAll, board, decision, game.awaiting, answer, gamePaused]);
+
+  // While "Pass Until My Turn" holds: no to every "respond?", and nothing else.
+  useEffect(() => {
+    if (!passHold || !board) return;
+    if (holdEnds(passHold, board, decision)) return setPassHold(null);
+    if (gamePaused) return;
+    if (decision?.kind === "chooseSpellAbilityToPlay" && game.awaiting === null) answer(null);
+  }, [passHold, board, decision, game.awaiting, answer, gamePaused]);
 
   const busy = game.awaiting !== null;
 
@@ -2564,6 +2623,7 @@ export function GameScreen({
       vortex,
       question,
       setOpeningHeld,
+      setHandAfter,
       busy,
       artUrl,
       answer,
@@ -2929,6 +2989,9 @@ export function GameScreen({
                       onResolveAll={() => {
                         if (answer(null)) setResolveAll(new Set(board.stack.map((e) => e.id)));
                       }}
+                      passHold={passHold !== null}
+                      onPassHold={() => setPassHold(passHold ? null : holdFrom(board))}
+                      onGoOn={(entry) => socketRef.current?.restOver(entry)}
                       resting={restingNow}
                       onView={setViewer}
                       over={over}

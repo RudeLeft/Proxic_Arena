@@ -767,6 +767,14 @@ public final class WorkerMain {
                     GAME.reportsClosed(request.get("seat").getAsInt(), request.get("upTo").getAsLong());
                 }
             }
+            case "REST_OVER" -> {
+                // The one person at a table with computers clicked the act
+                // button while `entry` rested on the stack: go on now
+                // (GameHost#restOver). No reply: the next board says it.
+                if (GAME != null && request.has("seat") && request.has("entry")) {
+                    GAME.restOver(request.get("seat").getAsInt(), request.get("entry").getAsInt());
+                }
+            }
             case "HOLD", "GO" -> {
                 // The game is paused while a player's
                 // connection is down (HOLD), and goes on (GO). They name no

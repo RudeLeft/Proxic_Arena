@@ -206,6 +206,13 @@ export function passWords(board: Snapshot, mySeat: number): ActWords {
 /** The act line while the top of the stack rests; its note. */
 export const RESTING_WORDS = "Resolving. Nobody can respond.";
 
+/** The act button while it rests, where a click ends the wait. */
+export const GO_ON_WORDS = {
+  word: "Resolving…",
+  sub: "Click to go on",
+  note: "Nobody can respond. Click to go on without waiting.",
+};
+
 /** The canvas's eight steps; Forge's phase names fold into them. */
 export const STEPS: { label: string; phases: string[] }[] = [
   { label: "Untap", phases: ["UNTAP"] },
