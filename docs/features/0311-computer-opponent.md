@@ -2,7 +2,7 @@
 
 **Status:** **Approved by the owner 2026-12-30 (by prompt)**: Canvas 112, choices 1 A, 2 A, 3 A, 4 A and 6 A; 5 as the owner
 changed it: the same pace as the table, no setting.
-**Owner decisions:** Decision 195.
+**Owner decisions:** Decision 195. Released in 1.156.0.
 
 ## What the player sees
 You open a room. The empty seat has a button, "Play the Computer". You press it and The Computer sits down, with a cog for a

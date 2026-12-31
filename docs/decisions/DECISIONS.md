@@ -1074,4 +1074,6 @@ allowed or not part of the roadmap it is now".
   from a deck ("Test This Deck"). Q3 A, it plays any deck its player can play. Q4 A, Easy and Hard. Q5, the owner asked why
   the pace had a setting; it has none and plays at the table's own pace. Q6 A, its games count for nothing but a line of
   their own on the deck.
-- **Built** as spec 0311: "Approve, build it".
+- **Built** as spec 0311: "Approve, build it". Released in 1.156.0.
+- **It guesses fairly** (owner, by prompt, 2026-12-30: "Make it guess fairly"): a card that has it name a card, or choose the
+  most common type, must not make it read the other player's library. A patch of its own (VEND-002), in the release after.

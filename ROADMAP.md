@@ -23,7 +23,7 @@ history under the Git tags `with-old-papers` and `phase-15-papers`.
 | What | Status |
 |---|---|
 | **Phase 14: sound effects** (sound effects only, no music); its own paper when it starts | Next; the owner approves its plan first |
-| A computer opponent: the rules engine's own computer player in a seat, for testing decks. In a folder of its own, with a folder for its patches | Building (`docs/features/0311-computer-opponent.md`; owner, 2026-12-30, Decision 195) |
+| A computer opponent: the rules engine's own computer player in a seat, for testing decks. In a folder of its own, with a folder for its patches | Offered from 1.156.0 (`docs/features/0311-computer-opponent.md`; owner, 2026-12-30, Decision 195). Next for it: when a card has it name a card or choose the most common type, it guesses from what it has seen, not from the other player's library (the owner's choice, 2026-12-30): the first patch in `computer-player/patches/` |
 | Commander for 3 and 4 players (2 players: 1.155.0, `docs/features/0310-commander-two-players.md`) | After the computer opponent (owner, 2026-12-30, Decision 193), with a canvas and a spec of its own |
 | Two-Headed Giant | Planned (owner, 2026-10-17; not scoped) |
 | Planechase: a planar deck (173 planes and phenomena) beside the library, and the planar die | Planned (owner, 2026-12-16, Decision 88; a possible later mode, not scoped) |
