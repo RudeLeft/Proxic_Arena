@@ -863,8 +863,10 @@ def e10_discard_hand():
 
 @scenario
 def e10_discard_random():
+    # 7 different cards: 2 of the same (Mountains) have no order to ask for.
     return discard("e10_discard_random", {"battlefield": lands(M, 2) + lands(F, 2) + ["Meteor Storm"],
-                                  "hand": ["Nether Shadow", BOLT, "Shivan Dragon"]}, "Meteor Storm", M, 2)
+                                  "hand": ["Nether Shadow", BOLT, "Shivan Dragon", "Grizzly Bears", "Hill Giant",
+                                           "Raging Goblin", "Giant Growth"]}, "Meteor Storm", M, 2)
 
 
 # --- an open window follows the card (HID-001, both seats) ----------------------------

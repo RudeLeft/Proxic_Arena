@@ -202,7 +202,7 @@ test("states as sigils with their notes; the blue block tether; a chosen name; f
       r.send(snap);
     };
     const card = (page: Page, id: string) => page.locator(`button.bf-card[data-object-id="${id}"]`);
-    /** The empty run between two cards straight down (or up) the line x. */
+    /** The empty run between two cards straight down (or up) the line x; the size plaque hangs a little over a card's edge. */
     const gapAt = (page: Page, x: number, one: string, other: string) =>
       page.evaluate(
         ([x, one, other]) => {
@@ -211,6 +211,7 @@ test("states as sigils with their notes; the blue block tether; a chosen name; f
             ids.push(
               document
                 .elementsFromPoint(x, y)
+                .filter((e) => !e.closest(".bf-plaque"))
                 .map((e) => e.closest<HTMLElement>("button.bf-card")?.dataset.objectId ?? null)
                 .find((id) => id === one || id === other) ?? null,
             );
