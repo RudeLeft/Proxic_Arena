@@ -1,6 +1,8 @@
 package net.barnflix.proxic.match.live
 
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.put
 import net.barnflix.proxic.match.launch.AbandonPress
 import net.barnflix.proxic.match.launch.Match
@@ -8,8 +10,8 @@ import net.barnflix.proxic.match.launch.MatchControl
 import net.barnflix.proxic.match.socket.envelope
 import java.util.UUID
 
-// Abandon Game once a game is being played (the owner's choice): both players must agree, so nobody
-// gets out of a loss alone. One asks; the other ends it or plays on. With no answer for
+// Abandon Game once a game is being played (the owner's choice): everyone still playing must agree, so
+// nobody gets out of a loss alone. One asks; each other ends it or plays on. With no answer for
 // [AbandonAsk.ALONE_MS] the asker may end it alone, which is what a stuck game or a player who
 // left needs.
 
@@ -24,6 +26,9 @@ class AbandonAsk(
 ) {
     private var asked: AbandonQuestion? = null
 
+    /** Who said yes to it, the asker included. */
+    private val yes = sortedSetOf<Int>()
+
     /** The turn a seat was last told no on: it may ask again on another. */
     private val refusedOn = HashMap<Int, Int?>()
 
@@ -31,11 +36,12 @@ class AbandonAsk(
     val waiting: AbandonQuestion?
         @Synchronized get() = asked
 
-    /** [seat] pressed Abandon Game: a yes to the other's question, or a question of its own. */
+    /** [seat] pressed Abandon Game: a yes to another's question, or a question of its own to all who are [playing]. */
     @Synchronized
     fun press(
         seat: Int,
         turn: Int?,
+        playing: Set<Int>,
     ): AbandonPress {
         val now = clock()
         val question = asked
@@ -46,15 +52,15 @@ class AbandonAsk(
 
             question == null -> {
                 asked = AbandonQuestion(seat, now + ALONE_MS)
+                yes.clear()
+                yes += seat
                 AbandonPress.ASKED
-            }
-
-            question.seat != seat || now >= question.aloneAt -> {
-                AbandonPress.ENDED
             }
 
             else -> {
-                AbandonPress.ASKED
+                yes += seat
+                val alone = question.seat == seat && now >= question.aloneAt
+                if (alone || yes.containsAll(playing)) AbandonPress.ENDED else AbandonPress.ASKED
             }
         }
     }
@@ -76,6 +82,9 @@ class AbandonAsk(
         envelope("ABANDON_ASKED") {
             put("seat", question.seat)
             put("aloneAt", question.aloneAt)
+            // Who agreed besides the one who asked (a game for 3 or 4).
+            val agreed = synchronized(this@AbandonAsk) { yes - question.seat }
+            if (agreed.isNotEmpty()) put("agreed", JsonArray(agreed.map(::JsonPrimitive)))
             // The server's clock as it is sent: the page turns aloneAt into its own time.
             put("now", clock())
         }
@@ -84,10 +93,14 @@ class AbandonAsk(
         /** The owner's choice: 2 minutes with no answer, and the asker may end it alone. */
         const val ALONE_MS = 2 * 60_000L
 
-        /** ABANDON_DECLINED: the player who asked is told the other plays on. */
-        fun declined(question: AbandonQuestion): JsonObject =
+        /** ABANDON_DECLINED: the player who asked is told that [by] plays on. */
+        fun declined(
+            question: AbandonQuestion,
+            by: Int,
+        ): JsonObject =
             envelope("ABANDON_DECLINED") {
                 put("seat", question.seat)
+                put("by", by)
             }
     }
 }
@@ -98,16 +111,22 @@ internal class Abandoning(
     private val decisions: DecisionAnnouncer,
     private val ending: MatchControl,
 ) : MatchControl by ending {
-    /** One that is still starting, has no worker any more, or is against the computer, ends at once. */
+    /** One that is still starting, has no worker any more, or has no other player left in it, ends at once. */
     override suspend fun abandonPressed(
         match: Match,
         userId: UUID,
     ): AbandonPress {
-        // Nobody is there to agree when the computer plays.
-        val alone = match.participants.any { it.computer != null }
-        val playing = live(match.matchId)?.takeIf { !alone && it.running && it.worker.isAlive() }
+        val playing = live(match.matchId)?.takeIf { it.running && it.worker.isAlive() }
         val seat = playing?.seatOf(userId)
-        val press = if (seat == null) AbandonPress.ENDED else playing.abandonAsk.press(seat, playing.turn)
+        // The computer has nothing to agree to, and who is out has no more say.
+        val asked = match.participants.filter { it.computer == null }.map { it.seatNumber }
+        val still = asked.filterNot { playing?.links?.leaving?.isOut(it) == true }.toSet()
+        val press =
+            when {
+                seat == null || still == setOf(seat) -> AbandonPress.ENDED
+                seat !in still -> AbandonPress.REFUSED
+                else -> playing.abandonAsk.press(seat, playing.turn, still)
+            }
         when (press) {
             AbandonPress.ENDED -> ending.abandon(match)
             AbandonPress.ASKED -> playing?.run { abandonAsk.waiting?.let { tell(match, abandonAsk.message(it)) } }
@@ -121,9 +140,17 @@ internal class Abandoning(
         userId: UUID,
     ) {
         val playing = live(match.matchId) ?: return
-        val seat = playing.seatOf(userId) ?: return
-        playing.abandonAsk.playOn(seat, playing.turn)?.let { tell(match, AbandonAsk.declined(it)) }
+        val seat = playing.seatOf(userId)?.takeUnless(playing.links.leaving::isOut) ?: return
+        playing.abandonAsk.playOn(seat, playing.turn)?.let { tell(match, AbandonAsk.declined(it, seat)) }
     }
+
+    override fun isOut(
+        match: Match,
+        userId: UUID,
+    ): Boolean =
+        live(match.matchId)?.let { playing ->
+            playing.seatOf(userId)?.let(playing.links.leaving::isOut)
+        } ?: false
 
     private suspend fun tell(
         match: Match,

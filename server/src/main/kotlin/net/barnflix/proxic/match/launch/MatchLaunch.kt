@@ -193,6 +193,12 @@ fun interface MatchControl {
         userId: UUID,
     ) = Unit
 
+    /** [userId] is out of [match], a game the others play on: they may go. */
+    fun isOut(
+        match: Match,
+        userId: UUID,
+    ): Boolean = false
+
     companion object {
         val NONE = MatchControl { }
     }

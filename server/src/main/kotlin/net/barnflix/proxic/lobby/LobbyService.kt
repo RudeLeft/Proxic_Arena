@@ -288,7 +288,10 @@ class LobbyService(
         outcome: GameOutcome?,
         awaySeat: Int?,
     ) {
+        // Not to a player who was out of it and left: they are in the lobby, or another room.
+        val here = if (match.participants.size > 2) rooms.find(match.roomId)?.members?.map { it.userId } else null
         for (viewer in match.participants) {
+            if (here != null && viewer.userId !in here) continue
             if (awaySeat == null) {
                 hub.sendTo(viewer.userId, matchFor(match, viewer.userId, failureCode, outcome))
                 continue

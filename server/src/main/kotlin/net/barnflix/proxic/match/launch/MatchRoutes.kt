@@ -14,6 +14,9 @@ import net.barnflix.proxic.base.warnCoded
 import net.barnflix.proxic.deck.pictures.ArtStore
 import net.barnflix.proxic.match.records.MatchStore
 import net.barnflix.proxic.match.socket.mayWatch
+import net.barnflix.proxic.room.RoomResult
+import net.barnflix.proxic.room.RoomStatus
+import net.barnflix.proxic.room.leaveGame
 import net.barnflix.proxic.start.callerId
 import net.barnflix.proxic.web.ErrorWords
 import net.barnflix.proxic.web.respondError
@@ -112,8 +115,8 @@ fun Route.matchRoutes(
          * ANY PARTICIPANT may ask, not just the host: the trapped case is
          * precisely the one where somebody's browser or connection is gone.
          * An abandoned match records no winner, so a game being played ends
-         * this way only when both agree (the owner's choice), or when the
-         * other player has not answered for 2 minutes: the server decides
+         * this way only when everyone in it agrees (the owner's choice), or when
+         * somebody has not answered for 2 minutes: the server decides
          * ([MatchControl.abandonPressed]). A losing player concedes.
          */
         post("/{$MATCH_ID}/abandon") {
@@ -135,7 +138,11 @@ fun Route.matchRoutes(
                     call.respondError(
                         HttpStatusCode.Conflict,
                         "ABANDON_REFUSED",
-                        "The other player wants to keep playing. You can ask again next turn.",
+                        if (match.participants.size > 2) {
+                            "Another player wants to keep playing. You can ask again next turn."
+                        } else {
+                            "The other player wants to keep playing. You can ask again next turn."
+                        },
                     )
                 }
             }
@@ -147,6 +154,8 @@ fun Route.matchRoutes(
             control.playOn(match, callerId())
             call.respond(HttpStatusCode.NoContent)
         }
+
+        leaveRoute(matches, rooms, roomAnnouncer, control)
 
         watchRoute(matches, rooms, assets)
 
@@ -177,6 +186,36 @@ private suspend fun tellOrLog(
     runCatching { tell() }.onFailure {
         val id = match.matchId
         log.warnCoded("MESSAGE_NOT_DELIVERED", "match $id: its launch was not told", it, match = id)
+    }
+}
+
+/** Out of a game the others play on: back to the lobby, and free to join another room. */
+private fun Route.leaveRoute(
+    matches: MatchStore,
+    rooms: net.barnflix.proxic.room.RoomService?,
+    roomAnnouncer: net.barnflix.proxic.room.RoomAnnouncer,
+    control: MatchControl,
+) {
+    post("/{$MATCH_ID}/leave") {
+        val match = playedByCaller(matches) ?: return@post
+        val left = if (control.isOut(match, callerId())) rooms?.leaveGame(match.roomId, callerId()) else null
+        if (left !is RoomResult.Ok) {
+            return@post call.respondError(
+                HttpStatusCode.Conflict,
+                "STILL_PLAYING",
+                "You're still in this game. Concede to leave it.",
+            )
+        }
+        val closed = left.room.status == RoomStatus.CLOSED
+        tellOrLog(match) {
+            if (closed) {
+                roomAnnouncer.roomClosed(match.roomId, listOf(callerId()), "HOST_LEFT")
+            } else {
+                roomAnnouncer.roomChanged(left.room)
+            }
+            roomAnnouncer.leftRoom(callerId(), match.roomId, closed)
+        }
+        call.respond(HttpStatusCode.NoContent)
     }
 }
 

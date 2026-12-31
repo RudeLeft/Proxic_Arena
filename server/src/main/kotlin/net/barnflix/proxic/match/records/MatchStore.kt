@@ -26,6 +26,8 @@ class MatchStore(
      * browser back into a game that is over, which is the opposite of what
      * a refresh is for.
      *
+     * Nor one they are out of and left (a game for 3 or 4): they have no seat in its room any more.
+     *
      * At most one, because a setup makes one match and a user is in one
      * room. The LIMIT is a belt rather than a rule — if two ever appeared,
      * answering with one of them arbitrarily would hide the fault.
@@ -39,6 +41,7 @@ class MatchStore(
                         SELECT m.match_id
                           FROM match m
                           JOIN match_participant p ON p.match_id = m.match_id
+                          JOIN room_member r ON r.room_id = m.room_id AND r.user_id = p.user_id
                          WHERE p.user_id = ?
                            AND m.status IN ('LAUNCHING', 'RUNNING')
                          ORDER BY m.created_at DESC

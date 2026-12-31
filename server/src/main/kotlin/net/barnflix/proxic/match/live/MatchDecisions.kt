@@ -188,6 +188,8 @@ class MatchDecisions(
         event: WorkerEvent.ConcedeRefused,
     ) {
         val asker = live.awayEnds.remove(event.seat)
+        // Still playing after all.
+        live.links.leaving.out(event.seat, out = false)
         if (asker != null && event.reason == NOT_STARTED) {
             runCatching { endBeforeStart(live, event.seat) }
                 .onFailure {

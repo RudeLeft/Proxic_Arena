@@ -1,6 +1,8 @@
 package net.barnflix.proxic.match.live
 
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import net.barnflix.proxic.base.LogContext
@@ -35,6 +37,8 @@ fun pausedMessage(
     awayAt: Long,
     back: Boolean,
     now: Long = System.currentTimeMillis(),
+    /** Who agreed to play on without them (a game for 3 or 4). */
+    agreed: List<Int> = emptyList(),
 ): JsonObject =
     envelope("MATCH_PAUSED") {
         put("seat", seat)
@@ -44,6 +48,7 @@ fun pausedMessage(
         put("now", now)
         if (awayAt <= now) put("endNow", true)
         if (back) put("back", true)
+        if (agreed.isNotEmpty()) put("agreed", JsonArray(agreed.map(::JsonPrimitive)))
     }
 
 /** MATCH_RESUMED: [seat] is back and the game goes on. */
@@ -148,6 +153,8 @@ class MatchPauses internal constructor(
                 // Each game on its own: one whose look failed
                 // kept every game after it paused, and said nothing.
                 runCatching {
+                    // Somebody who had not agreed may have gone too: then everyone still here has.
+                    p.live.endAgreed(clock())
                     apply(p.live, p.hold) { p.live.links.tick() }
                     // A HOLD the worker could not take yet (still starting): again.
                     synchronized(p.live) { tellWorker(p) }
@@ -168,7 +175,10 @@ class MatchPauses internal constructor(
             ?.links
             ?.pauses()
             .orEmpty()
-            .map { pausedMessage(it.seat, it.since, it.awayAt, it.back, clock()) }
+            .map(::message)
+
+    private fun message(pause: SeatPause): JsonObject =
+        pausedMessage(pause.seat, pause.since, pause.awayAt, pause.back, clock(), pause.agreed)
 
     /** One [change] to a match's links, and everyone told: one at a time, so they hear them in order. */
     private fun apply(
@@ -206,6 +216,7 @@ class MatchPauses internal constructor(
             when (event) {
                 is LinkEvent.Dropped -> listOf(pausedMessage(event.seat, event.since, event.awayAt, false, clock()))
                 is LinkEvent.Returning -> listOf(pausedMessage(event.seat, event.since, event.awayAt, true, clock()))
+                is LinkEvent.Agreed -> listOf(message(event.pause))
                 is LinkEvent.Resumed -> event.seats.sorted().map { resumedMessage(it) }
             }
         val connections = everyone(matchId)

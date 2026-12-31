@@ -130,6 +130,7 @@ class LiveMatch(
         state: kotlinx.serialization.json.JsonObject,
     ) {
         snapshots[seat] = state
+        if (match.goesOnWithout) seatsOut(state).forEach { links.leaving.out(it) }
         // The public view's lines too: the spectators' log.
         playLogs.keep(seat, state)
     }
