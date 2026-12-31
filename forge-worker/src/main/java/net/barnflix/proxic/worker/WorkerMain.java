@@ -461,6 +461,10 @@ public final class WorkerMain {
                             // cannot be paid now (dimmed, still choosable).
                             if (!GAME.questionFacts.payable(id)) {
                                 option.addProperty("payable", false);
+                                Integer missing = GAME.questionFacts.missing(id);
+                                if (missing != null) {
+                                    option.addProperty("missing", missing);
+                                }
                             }
                             // What a spell costs right now (Forge's reckoning).
                             String cost = GAME.questionFacts.costOf(id);

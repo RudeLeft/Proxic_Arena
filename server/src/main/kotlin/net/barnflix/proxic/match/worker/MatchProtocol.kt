@@ -27,6 +27,8 @@ data class DecisionOption(
     val objectId: String? = null,
     /** False when Forge's payment check says it cannot be paid now. */
     val payable: Boolean = true,
+    /** How much more mana it needs, when it cannot be paid and the worker can count it. */
+    val missing: Int? = null,
     /** What a spell costs right now, Forge's reckoning ("{R}"); null for anything else. */
     val cost: String? = null,
     /** A named card's type line ("Creature — Goblin Scout"); null otherwise. */
@@ -58,6 +60,7 @@ data class DecisionOption(
             // first build of the board found they stopped here.
             objectId?.let { put("objectId", it) }
             if (!payable) put("payable", false)
+            missing?.let { put("missing", it) }
             cost?.let { put("cost", it) }
             types?.let { put("types", it) }
             // Play it, or discard it for something.

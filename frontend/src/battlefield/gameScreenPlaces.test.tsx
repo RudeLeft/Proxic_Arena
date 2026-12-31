@@ -769,3 +769,68 @@ describe("a required choice with 1 answer", () => {
     expect(socket.answers).toEqual([]);
   });
 });
+
+describe("paying", () => {
+  const land = { actionId: "mana:card:62", label: "Mountain", objectId: "card:62" };
+  const life = { actionId: "mana:life:phyrexian", label: "Pay 2 life instead (you have 20)" };
+  const about = { name: "Dismember", kind: "spell" };
+  const pay = (more: object = {}) =>
+    ask({ kind: "applyManaToCost", owing: "{1}", about, options: [land], ...more });
+
+  it("has no window: the lands and the mana circles say it; life or a yes and no opens one", () => {
+    const c = open();
+    send({ battlefield: [card("card:62", 1, "Mountain", { types: "Basic Land — Mountain" })] });
+    pay();
+    expect(c.querySelector(".gs-bubble, .gs-tray")).toBeNull();
+    pay({ options: [land, life] });
+    expect(c.querySelector(".gs-bubble, .gs-tray")?.textContent).toContain("2 life");
+    pay({ about: { ...about, cancel: "decline", unless: "Dismember" } });
+    expect(c.querySelector(".gs-bubble, .gs-tray")).not.toBeNull();
+  });
+
+  it("which mana: each color a big symbol with its name, and what it costs besides", () => {
+    const c = open();
+    send({ battlefield: [card("card:62", 1, "Aether Hub", { types: "Land" })] });
+    ask({
+      kind: "chooseManaAbility",
+      about: { name: "Aether Hub", kind: "card", card: "card:62" },
+      options: ["Red: Pay 1 energy", "Colorless"].map((label, i) => ({
+        actionId: `mana:ability:${i}:card:62`,
+        label,
+        objectId: "card:62",
+      })),
+    });
+    const win = c.querySelector(".gs-bubble")!;
+    expect(win.querySelector(".gs-question-title")?.textContent).toBe("Which Mana?");
+    const colors = [...win.querySelectorAll<HTMLElement>(".gs-win-colour")];
+    expect(colors.map((b) => b.querySelector("span")?.textContent)).toEqual(["Red", "Colorless"]);
+    expect(colors[0]!.querySelector("small")?.textContent).toBe("Pay 1 energy");
+    expect(win.textContent).not.toContain("highlighted");
+    fireEvent.click(colors[1]!);
+    expect(socket.answers).toEqual(["mana:ability:1:card:62"]);
+  });
+
+  it("a hand card you can't pay for: a click says how much is missing, a second tries it anyway", () => {
+    const c = open();
+    send({ hand: [card("card:30", 1, "Karn Liberated")] });
+    ask({
+      kind: "chooseSpellAbilityToPlay",
+      options: [
+        {
+          actionId: "action:0:card:30",
+          label: "Karn Liberated",
+          objectId: "card:30",
+          payable: false,
+          missing: 3,
+        },
+      ],
+    });
+    const karn = () => c.querySelector<HTMLElement>('[data-object-id="card:30"]')!;
+    expect(karn().classList.contains("bf-unpayable")).toBe(true);
+    fireEvent.click(karn());
+    expect(c.querySelector(".gs-wrong-note")?.textContent).toBe("3 more mana");
+    expect(socket.answers).toEqual([]);
+    fireEvent.click(karn());
+    expect(socket.answers).toEqual(["action:0:card:30"]);
+  });
+});

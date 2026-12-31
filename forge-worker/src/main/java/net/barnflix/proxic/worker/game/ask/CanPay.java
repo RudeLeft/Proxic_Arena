@@ -47,6 +47,25 @@ public final class CanPay {
     }
 
     /**
+     * How much more mana [sa] needs than all of [payer]'s untapped sources
+     * make, as the engine counts both; 0 when the amount is there (the
+     * colors are not) or it can't be counted.
+     */
+    static int manaMissing(SpellAbility sa, Player payer) {
+        boolean wasChecking = CHECKING.get();
+        CHECKING.set(true);
+        try {
+            int needed = forge.ai.ComputerUtilMana.calculateManaCost(sa.getPayCosts(), sa, payer, true, 0, false)
+                    .getConvertedManaCost();
+            return Math.max(0, needed - forge.ai.ComputerUtilMana.getAvailableManaEstimate(payer));
+        } catch (RuntimeException e) {
+            return 0;
+        } finally {
+            CHECKING.set(wasChecking);
+        }
+    }
+
+    /**
      * Payable once K'rrik pays some of its {B} with 2 life
      * each, which Forge's test payment leaves out. (Phyrexian symbols it
      * counts itself.)

@@ -11,7 +11,6 @@ import { ManaText, symbolUrl } from "../card/ManaCost";
 import { payMarks, type PayTone } from "../casting/payPicks";
 import { PaySign, SIGN_COLOUR } from "../casting/PaySign";
 import { PickGem } from "../casting/PickGem";
-import { noteAttrs } from "../sigils/ControlNote";
 import { BigCard, cardNote, cardOf, Picture } from "./windowParts";
 import { labelOf, NO_LABEL } from "./noLabel";
 import { withoutReminder } from "../card/abilities";
@@ -20,7 +19,7 @@ import { Titled } from "./Titled";
 import {
   beingCast,
   CHIP,
-  colourSymbol,
+  manaChoice,
   costHint,
   fitsBubble,
   gridWidth,
@@ -162,7 +161,9 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
       : words
         ? ""
         : costHint(decision),
-    question.onBoard.size > 0 ? "Or choose a highlighted card or player on the battlefield." : "",
+    question.onBoard.size > 0 && decision.kind !== "chooseManaAbility"
+      ? "Or choose a highlighted card or player on the battlefield."
+      : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -179,7 +180,7 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
       />
     </>
   );
-  const colours = choices.length > 0 && choices.every((o) => colourSymbol(o.label) !== null);
+  const colours = choices.length > 0 && choices.every((o) => manaChoice(o) !== null);
   const chips = choices.every((o) => (o.label ?? NO_LABEL).length <= CHIP);
   const chipList = (list: readonly DecisionOption[]) => (
     <ul className="gs-win-list gs-win-chips">
@@ -205,7 +206,7 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
   // Not a mana payment's picks (lands tapped for it, on the table).
   const holding =
     !!tray || (decision.kind !== "applyManaToCost" && (decision.picking?.picked.length ?? 0) > 0);
-  if (fitsBubble(choices, board) && !holding) {
+  if ((colours || fitsBubble(choices, board)) && !holding) {
     return (
       <Bubble
         anchor={props.anchor}
@@ -230,17 +231,22 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
         {colours ? (
           <ul className="gs-win-list gs-win-colours">
             {choices.map((o) => {
-              const symbol = colourSymbol(o.label)!;
+              const { symbol, name: color, extra } = manaChoice(o)!;
               return (
                 <li key={o.actionId}>
                   <button
                     type="button"
                     className="gs-option gs-win-colour"
                     disabled={busy}
-                    {...noteAttrs(o.label ?? symbol)}
                     onClick={() => onAnswer(o.actionId)}
                   >
                     <img src={symbolUrl(symbol)} alt="" />
+                    <span>{color}</span>
+                    {extra && (
+                      <small>
+                        <ManaText text={extra} />
+                      </small>
+                    )}
                   </button>
                 </li>
               );

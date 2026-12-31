@@ -469,6 +469,7 @@ export function asOptions(value: unknown): DecisionOption[] {
       objectId: asText(row["objectId"]),
       // Only an explicit false dims: absent means payable.
       payable: row["payable"] !== false,
+      ...(typeof row["missing"] === "number" ? { missing: row["missing"] } : {}),
       cost: asText(row["cost"]),
       types: asText(row["types"]),
       use: asUse(row["use"]),

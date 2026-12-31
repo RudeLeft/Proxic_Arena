@@ -26,7 +26,7 @@ export function headingFor(kind: string): string {
     case "getAbilityToPlay":
       return "Choose which ability";
     case "chooseManaAbility":
-      return "Choose which mana to make";
+      return "Which mana?";
     case "applyManaToCost":
       // The owner's words.
       return "Pay the mana";
@@ -223,8 +223,10 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
       return "";
     case "getAbilityToPlay":
       return "That card can do more than one thing. Cancel (or Esc) backs out.";
-    case "applyManaToCost":
     case "chooseManaAbility":
+      // The symbols say it.
+      return "";
+    case "applyManaToCost":
       // The card shows what is still due, so the hint says what the choice
       // IS.
       return "Tap a land or another mana source, or use mana you already made. Cancel (or Esc) takes back the whole spell.";

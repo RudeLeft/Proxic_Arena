@@ -299,10 +299,24 @@
     animation-timing-function: var(--ease-steps-1-end);
   }
 }
+/* The owner's choice: a hand card you can't pay for is much darker, its cost in
+   red. Still clickable: the game has the last word. */
 .bf-card.bf-unpayable {
-  filter: saturate(0.5) brightness(0.8);
-  /* Dimmed, no glow, still clickable -- Forge has the last word. */
   cursor: pointer;
+}
+.bf-card.bf-unpayable > .bf-window,
+.bf-card.bf-unpayable .bf-name,
+.bf-card.bf-unpayable .bf-bar-bottom {
+  filter: saturate(0.4) brightness(0.45);
+}
+.bf-card.bf-unpayable .bf-cost {
+  padding: var(--space-1) var(--space-4);
+  background: var(--c-red-46);
+  box-shadow: var(--shadow-cost-up);
+}
+.bf-card.bf-unpayable.bf-shake-0,
+.bf-card.bf-unpayable.bf-shake-1 {
+  outline: var(--border-3) solid var(--c-red-46);
 }
 /* Selected to attack or block, not yet pointed: lifted,
    a solid bright ring (not the dashed "can choose" one), and a check in

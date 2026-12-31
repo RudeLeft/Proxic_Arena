@@ -149,7 +149,7 @@ It reaches only the player Forge is waiting on. `actedForSeat` says whose decisi
 | Field | Meaning |
 | --- | --- |
 | `decisionId`, `actedForSeat`, `kind`, `stateVersion`, `gameEpoch`, `mandatory`, `prompt?` | the question |
-| `options` | `[{actionId, label, objectId?, payable?, cost?, types?, use?, fight?, role?}]`; `role` is a yes/no question's `yes` or `no` |
+| `options` | `[{actionId, label, objectId?, payable?, missing?, cost?, types?, use?, fight?, role?}]`; `missing` is how much more mana an option that can't be paid needs; `role` is a yes/no question's `yes` or `no` |
 | `searchable?`, `optionCount?` | answered by searching |
 | `resolving?` | `"stack:N"`: the stack entry the question belongs to while it resolves |
 | `unavailable?` | `{objectId: reason}`: why each of your cards NOT offered cannot act now |

@@ -36,6 +36,17 @@ public final class QuestionFacts {
         return !unpayable.contains(actionId);
     }
 
+    /** How much mana is missing for those, where it is known: "3 more mana". Same lifetime. */
+    volatile java.util.Map<String, Integer> missing = java.util.Map.of();
+
+    public void offerMissing(java.util.Map<String, Integer> byId) {
+        missing = byId;
+    }
+
+    public Integer missing(String actionId) {
+        return missing.get(actionId);
+    }
+
     /** The owner's choice: what each offered spell costs right now, as Forge works it out. */
     volatile java.util.Map<String, String> costs = java.util.Map.of();
 

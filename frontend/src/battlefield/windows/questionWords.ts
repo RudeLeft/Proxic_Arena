@@ -50,6 +50,20 @@ export function colourSymbol(label: string | null): string | null {
   return colourLetter(word) ?? null;
 }
 
+/** A choice of 1 color: its symbol, its name, and what it costs besides ("Red: Pay 1 energy"). */
+export function manaChoice(
+  option: DecisionOption,
+): { symbol: string; name: string; extra: string | null } | null {
+  const [color = "", ...extra] = (option.label ?? "").split(": ");
+  const symbol = colourSymbol(color);
+  if (!symbol) return null;
+  return {
+    symbol,
+    name: color.charAt(0).toUpperCase() + color.slice(1),
+    extra: extra.join(": ") || null,
+  };
+}
+
 /** Whether these choices go in a bubble (else the tray). */
 export function fitsBubble(options: readonly DecisionOption[], board: Snapshot): boolean {
   return (

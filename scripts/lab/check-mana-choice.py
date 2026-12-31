@@ -10,10 +10,11 @@ and ENDED THE MATCH after eight. The guard exists for automation that
 spins without a person (679,963 identical attempts were measured);
 a person declining is waited for every time and is not that.
 
-Shivan Reef ("{T}: Add {C}." and "{T}: Add {U} or {R}.") pays the {1}
-of Bonesplitter, so the question is always real. Seat 1 declines it
+Shivan Reef ("{T}: Add {C}." and "{T}: Add {U} or {R}.", 1 damage) pays for
+the {1}{R} of Goblin Piker, so the question is real: red hurts, colorless
+does not. (For {1} alone nothing is asked: colorless is free.) Seat 1 declines it
 ten times running, then answers; the game must still be running and
-Bonesplitter must resolve.
+Goblin Piker must resolve.
 
 Exit 0 when it held, 1 when the match failed or the spell did not
 resolve, 2 when the question never came up.
@@ -29,7 +30,7 @@ from lab import Frames, card_of, verdict  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 TRACE = sys.argv[3] if len(sys.argv) > 3 else None
-DECK = [("Shivan Reef", 30), ("Bonesplitter", 30)]
+DECK = [("Shivan Reef", 30), ("Goblin Piker", 30)]
 DECLINES = 10
 MAX_TURN = 12
 
@@ -37,7 +38,7 @@ MAX_TURN = 12
 # opening hand and the draws after it, so the scenario reaches its moment on
 # the first game instead of waiting on Forge's shuffle.
 DEAL = {
-    1: {"hand": ["Shivan Reef", "Bonesplitter", "Shivan Reef", "Shivan Reef"]},
+    1: {"hand": ["Shivan Reef", "Goblin Piker", "Shivan Reef", "Shivan Reef"]},
 }
 
 proc = subprocess.Popen(
@@ -80,7 +81,7 @@ for line in Frames(proc):
     if kind == "MATCH_SNAPSHOT":
         s = frame.get("state") or {}
         state[s.get("seat")] = s
-        if s.get("seat") == 1 and any(c.get("name") == "Bonesplitter" and c.get("seat") == 1
+        if s.get("seat") == 1 and any(c.get("name") == "Goblin Piker" and c.get("seat") == 1
                                       for c in s.get("battlefield", [])):
             found["resolved"] = True
             break
@@ -105,10 +106,10 @@ for line in Frames(proc):
     if dkind == "chooseSpellAbilityToPlay" and seat == 1:
         hand = {c["id"]: c["name"] for c in state.get(1, {}).get("hand", [])}
         land = [o for o, label in zip(options, labels) if "Play land" in label]
-        cast = [o for o in options if hand.get(card_of(o["actionId"])) == "Bonesplitter"]
+        cast = [o for o in options if hand.get(card_of(o["actionId"])) == "Goblin Piker"]
         untapped = [c for c in state.get(1, {}).get("battlefield", [])
                     if c.get("seat") == 1 and c.get("name") == "Shivan Reef" and not c.get("tapped")]
-        pick = land[0] if land else (cast[0] if cast and untapped else None)
+        pick = land[0] if land else (cast[0] if cast and len(untapped) > 1 else None)
     elif dkind == "chooseManaAbility" and seat == 1:
         found["ability_options"] = labels
         if found["declined"] < DECLINES:

@@ -2087,6 +2087,7 @@ export function GameScreen({
         setSelected,
         setOffer,
         setWhy,
+        wrong,
         setWrong,
         payPicks,
         setHeldPicks,
@@ -2112,6 +2113,7 @@ export function GameScreen({
       });
     },
     [
+      wrong,
       refusedWhilePaused,
       question,
       answer,
@@ -2656,7 +2658,16 @@ export function GameScreen({
     question.listed.length === 0 &&
     !game.notice &&
     !decision.prompt;
-  const noWindow = !!decision && !listOpen && (quietMove || DECLARE_KINDS.has(decision.kind));
+  // The owner's choice: paying has no window (the glowing lands and the mana circles say it) unless
+  // there is something else to choose: life, mana already made, or whether to pay at all.
+  const quietPay =
+    decision?.kind === "applyManaToCost" &&
+    question?.listed.length === 0 &&
+    decision.about?.cancel !== "decline" &&
+    !decision.prompt &&
+    !game.notice;
+  const noWindow =
+    !!decision && !listOpen && (quietMove || quietPay || DECLARE_KINDS.has(decision.kind));
   const windowed = !!decision && (answeredForYou || !noWindow);
   const artUrl = pictureUrl;
   // The start of the game, the opening hand laid out.

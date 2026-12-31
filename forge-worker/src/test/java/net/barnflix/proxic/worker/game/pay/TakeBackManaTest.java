@@ -106,7 +106,7 @@ class TakeBackManaTest {
     }
 
     /** A land of Alice's, on the battlefield of a new game, to make the mana. */
-    private static Card land(String name) {
+    static Card land(String name) {
         Game game = game();
         return onBattlefield(game, game.getPlayers().get(0), name);
     }

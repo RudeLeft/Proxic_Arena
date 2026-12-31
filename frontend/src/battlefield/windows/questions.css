@@ -262,25 +262,33 @@
 .gs-win-colours {
   flex-direction: row;
   flex-wrap: wrap;
-  gap: var(--space-10);
+  gap: var(--space-16);
 }
+/* The owner's choice: each color as its big symbol, its name under it. */
 .gs-win-colour {
   display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
+  justify-items: center;
+  gap: var(--space-6);
+  min-width: 84px;
   margin: 0;
-  padding: 0;
-  border: var(--border-1) solid var(--c-moss-30);
-  border-radius: var(--radius-round);
-  background: var(--c-moss-13b);
+  padding: var(--space-4);
+  border: 0;
+  background: none;
+  color: var(--c-grey-92);
+  font-size: var(--pa-size-base);
   cursor: pointer;
 }
 .gs-win-colour img {
-  width: 36px;
-  height: 36px;
+  width: 76px;
+  height: 76px;
+  border: var(--border-3) solid var(--c-moss-30);
+  border-radius: var(--radius-round);
 }
-.gs-win-colour:hover:not(:disabled) {
+.gs-win-colour small {
+  max-width: 160px;
+  font-size: var(--pa-size-md);
+}
+.gs-win-colour:hover:not(:disabled) img {
   border-color: var(--c-hover);
 }
 .gs-win-search {

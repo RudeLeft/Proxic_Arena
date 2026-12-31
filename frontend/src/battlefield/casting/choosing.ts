@@ -322,6 +322,12 @@ export function wrongWords(decision: Decision | null | undefined, objectId: stri
   return nothingWords(decision, objectId, false);
 }
 
+/** "3 more mana": what the cheapest way to play it lacks; else that the colors are not there. */
+export function missingWords(options: readonly DecisionOption[]): string {
+  const least = Math.min(...options.map((o) => o.missing ?? Infinity));
+  return Number.isFinite(least) ? `${least} more mana` : "Not enough mana right now";
+}
+
 /** The owner's choice: no reason from the game, on your own move. */
 export const NOTHING_NOW = "This card can't do anything right now";
 /** The owner's choice: no reason from the game, on the other player's move. */

@@ -235,12 +235,18 @@ final class Playing {
         // filter: COST stays unscreened (see describe()), and choosing an
         // unpayable option still goes to Forge, which refuses it.
         java.util.Set<String> unpayable = new java.util.HashSet<>();
+        java.util.Map<String, Integer> missing = new java.util.HashMap<>();
         for (java.util.Map.Entry<String, SpellAbility> option : byId.entrySet()) {
             if (!CanPay.payable(option.getValue(), player)) {
                 unpayable.add(option.getKey());
+                int more = CanPay.manaMissing(option.getValue(), player);
+                if (more > 0) {
+                    missing.put(option.getKey(), more);
+                }
             }
         }
         seat.host.questionFacts.offerUnpayable(unpayable);
+        seat.host.questionFacts.offerMissing(missing);
 
         // The owner's choice: what each spell costs RIGHT NOW: Forge's own
         // reckoning (the AI's, in test mode -- what payable() above

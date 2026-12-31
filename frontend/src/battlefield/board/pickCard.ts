@@ -17,7 +17,13 @@ import {
 import type { Snapshot } from "../../match/board";
 import type { Box } from "./layoutTypes";
 import type { MatchState } from "../../match/state";
-import { isWrongClick, nothingWords, targetTakeBack, wrongWords } from "../casting/choosing";
+import {
+  isWrongClick,
+  missingWords,
+  nothingWords,
+  targetTakeBack,
+  wrongWords,
+} from "../casting/choosing";
 import { DISCARD_KIND, discardCount, togglePick } from "../casting/discard";
 import { nameOf } from "../plate/seats";
 import { othersMove, passingOf } from "../plate/steadyAct";
@@ -35,6 +41,7 @@ export function pickCard({
   setSelected,
   setOffer,
   setWhy,
+  wrong,
   setWrong,
   payPicks,
   setHeldPicks,
@@ -69,6 +76,7 @@ export function pickCard({
   setSelected: (next: SetStateAction<string | null>) => void;
   setOffer: (next: SetStateAction<DecisionOption[] | null>) => void;
   setWhy: Dispatch<SetStateAction<{ objectId: string; text: string } | null>>;
+  wrong: { objectId: string; n: number } | null;
   setWrong: Dispatch<SetStateAction<{ objectId: string; text: string; n: number } | null>>;
   payPicks: ReadonlyMap<string, PayMark>;
   setHeldPicks: Dispatch<SetStateAction<ReadonlyMap<string, PayMark>>>;
@@ -204,6 +212,23 @@ export function pickCard({
     (decision?.kind === "chooseModeForAbility" || !question?.onBoard.has(objectId))
   )
     return;
+  // The owner's choice: a hand card you can't pay for shakes and says how much mana is missing;
+  // clicked again while it says so, it is tried anyway (it may be paid in another way).
+  const offered = question?.onBoard.get(objectId) ?? [];
+  if (
+    decision?.kind === "chooseSpellAbilityToPlay" &&
+    offered.length > 0 &&
+    offered.every((o) => !o.payable) &&
+    wrong?.objectId !== objectId &&
+    board?.hand.some((c) => c.id === objectId)
+  ) {
+    setSelected(null);
+    setOffer(null);
+    setWhy(null);
+    setNothing(null);
+    setWrong({ objectId, text: missingWords(offered), n: (wrong?.n ?? 0) + 1 });
+    return;
+  }
   const result = clickOn(question, objectId, decision?.notNow?.[objectId]?.length ?? 0);
   // Where a card rose from, if this click casts it.
   const box = result.kind === "select" ? null : atRef.current?.(objectId);
@@ -211,6 +236,7 @@ export function pickCard({
   const reason = result.kind === "select" ? decision?.unavailable[objectId] : undefined;
   setWhy(reason ? { objectId, text: reason } : null);
   if (result.kind === "answer") {
+    setWrong(null);
     // The card picked is marked at once, before the game asks again.
     const pickedId = decision?.options.find((o) => o.actionId === result.actionId)?.objectId;
     pileRef.current = decision ? pileToPay(decision, members, board) : null;

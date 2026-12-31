@@ -375,7 +375,7 @@ export function questionWindowAt({
   }
   // Everything asked is on the table (a target, a land to tap): a
   // bubble asking, the table is the answer.
-  if (onTheTable(question)) {
+  if (onTheTable(question) && decision.kind !== "chooseManaAbility") {
     return <TableQuestionWindow key={decision.decisionId} {...common} />;
   }
   // The owner's choice: the count reached, waiting for Done: the same

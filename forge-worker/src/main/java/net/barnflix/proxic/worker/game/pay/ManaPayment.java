@@ -426,7 +426,17 @@ public final class ManaPayment {
             return null;
         }
 
-        SpellAbility chosen = usable.size() == 1 ? usable.get(0) : chooseAbility(card, usable, paidFor);
+        SpellAbility chosen;
+        byte only = 0;
+        List<ManaWays.Way> ways = usable.stream().allMatch(ManaWays::makesOne)
+                ? ManaWays.of(usable, canUse, needed, ManaWays.countsColors(paidFor)) : List.of();
+        if (!ways.isEmpty()) {
+            ManaWays.Way way = ways.size() == 1 ? ways.get(0) : chooseWay(card, ways);
+            chosen = way == null ? null : way.ability();
+            only = way == null ? 0 : way.color();
+        } else {
+            chosen = usable.size() == 1 ? usable.get(0) : chooseAbility(card, usable, paidFor);
+        }
         if (chosen == null) {
             return null;
         }
@@ -434,7 +444,7 @@ public final class ManaPayment {
         // Which colours this ability may produce for this payment.
         // Forge reads this when the ability can make more than one.
         int producible = 0;
-        ColorSet wanted = ColorSet.fromMask(needed == 0 ? canUse : needed);
+        ColorSet wanted = ColorSet.fromMask(only != 0 ? only : needed == 0 ? canUse : needed);
         for (byte color : ManaAtom.MANATYPES) {
             if (chosen.canProduce(MagicColor.toShortString(color)) && wanted.hasAnyColor(color)) {
                 producible |= color;
@@ -547,6 +557,28 @@ public final class ManaPayment {
         return CardNames.nameFor(card, player.getView()) + " · " + ability;
     }
 
+    /** Which color a source makes, each shown as its symbol; Cancel leaves the source alone. */
+    private ManaWays.Way chooseWay(Card card, List<ManaWays.Way> ways) throws InterruptedException {
+        LinkedHashMap<String, ManaWays.Way> byId = new LinkedHashMap<>();
+        LinkedHashMap<String, String> labels = new LinkedHashMap<>();
+        java.util.Map<String, String> symbols = new java.util.HashMap<>();
+        for (ManaWays.Way way : ways) {
+            String id = "mana:ability:" + byId.size() + ":" + CardNames.choiceId(card);
+            byId.put(id, way);
+            labels.put(id, way.words());
+            symbols.put(id, "{" + MagicColor.toShortString(way.color()) + "}");
+        }
+        host.questionFacts.offerCosts(symbols);
+        host.questionFacts.offerSubject(card);
+        String choice = askAbility(labels);
+        return DecisionGate.PASS.equals(choice) ? null : byId.get(choice);
+    }
+
+    private String askAbility(LinkedHashMap<String, String> labels) throws InterruptedException {
+        return host.gate().ask(actedForSeat, authorisedSeat, "chooseManaAbility", new ArrayList<>(labels.keySet()),
+                pending -> host.publishDecision(pending, labels));
+    }
+
     /**
      * Which of this card's abilities — asked, never guessed.
      *
@@ -567,13 +599,7 @@ public final class ManaPayment {
         }
         host.questionFacts.offerSubject(paidFor);
         host.questionFacts.dressPayment(paidFor);
-        String choice =
-                host.gate().ask(
-                        actedForSeat,
-                        authorisedSeat,
-                        "chooseManaAbility",
-                        new ArrayList<>(byId.keySet()),
-                        pending -> host.publishDecision(pending, labels));
+        String choice = askAbility(labels);
         return DecisionGate.PASS.equals(choice) ? null : byId.get(choice);
     }
 
