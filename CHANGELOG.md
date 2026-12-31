@@ -4,6 +4,11 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.156.1 — 2026-12-30
+
+- **The computer guesses fairly.** When a card has it name a card, a creature type or a color, it goes by the cards it has seen, or by its own deck. Before, it could count the cards in your hand and library.
+- **For whoever runs a server already:** nothing to do, and no setting changes.
+
 ## 1.156.0 — 2026-12-30
 
 - **Play against the computer.** In your room, click Play the Computer on the empty seat, then choose its deck and Easy or Hard. It can play any deck you can: your own and the ones shared with you.
