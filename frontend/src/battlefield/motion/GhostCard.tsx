@@ -17,6 +17,8 @@ import {
   PULL_ARC,
   PULL_MS,
   RETURN_MS,
+  HOME_FADE_FROM,
+  lateFade,
   returnBackFrames,
   returnFrames,
 } from "./motion";
@@ -140,7 +142,9 @@ export function GhostCard({
       : null;
     const turned = ghost.turn
       ? turnUp(
-          glideFrames(ghost.box, ghost.to, cardW, cardH, ghost.origin, ghost.toOrigin),
+          glideFrames(ghost.box, ghost.to, cardW, cardH, ghost.origin, ghost.toOrigin, null, null, {
+            about: ghost.origin,
+          }),
           ghost.turn,
         )
       : null;
@@ -156,23 +160,24 @@ export function GhostCard({
           ghost.returning.seen,
         )
       : null;
+    const glide = glideFrames(
+      ghost.box,
+      ghost.to,
+      cardW,
+      cardH,
+      ghost.origin,
+      ghost.toOrigin,
+      { from: ghost.faint ? 0.2 : 1, to: ghost.fade && !ghost.lift ? 0.15 : 1 },
+      null,
+      // Pulled along its chain.
+      { about: ghost.origin, ...(ghost.chained ? { arc: PULL_ARC } : {}) },
+    );
     const animation = element.animate(
       fated?.frames ??
         returned ??
         made ??
         turned ??
-        glideFrames(
-          ghost.box,
-          ghost.to,
-          cardW,
-          cardH,
-          ghost.origin,
-          ghost.toOrigin,
-          { from: ghost.faint ? 0.2 : 1, to: ghost.fade && !ghost.lift ? 0.15 : 1 },
-          null,
-          // Pulled along its chain.
-          ghost.chained ? { arc: PULL_ARC } : {},
-        ),
+        (ghost.home ? lateFade(glide, 1, 0, HOME_FADE_FROM) : glide),
       {
         duration:
           fated?.duration ??

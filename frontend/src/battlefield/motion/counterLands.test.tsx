@@ -243,3 +243,49 @@ describe("pointing at the stack lights its cards where they are", () => {
     expect(arrow?.body).toMatch(/z-index:\s*var\(--inside-high\)/);
   });
 });
+
+describe("the ability's card goes home", () => {
+  const point = (transform: string, origin: string, x: number, y: number) => {
+    const m =
+      /translate3d\(([-\d.e]+)px, ([-\d.e]+)px, 0(?:px)?\) rotate\([^)]*\) scale\(([\d.]+)\)/.exec(
+        transform,
+      )!;
+    const [ox, oy] = origin.split(" ").map(parseFloat) as [number, number];
+    return [
+      Number(m[1]) + ox + Number(m[3]) * (x - ox),
+      Number(m[2]) + oy + Number(m[3]) * (y - oy),
+    ];
+  };
+  it("lands exactly on its creature, with no owner's edge, and fades into it", () => {
+    const pictured = { ...ABILITY, art: "dogs.jpg" };
+    const view = render(draw([WATCHDOGS], [pictured]));
+    calls.length = 0;
+    view.rerender(draw([GROWN], [], changesOf([WATCHDOGS], [GROWN])));
+    const ghost = view.container.querySelector<HTMLElement>('[data-ghost-of="stack:1"]')!;
+    expect(ghost.querySelector(".bf-stack-mine, .bf-stack-theirs")).toBeNull();
+    const run = calls.find((c) => c.element === ghost)!;
+    const last = run.frames.at(-1)!;
+    expect(Number(run.frames[10]!.opacity)).toBe(1);
+    expect(Number(last.opacity)).toBe(0);
+    const creature = view.container
+      .querySelector('[data-object-id="card:1"]')!
+      .closest<HTMLElement>(".bf-slot")!;
+    for (const [x, y] of [
+      [0, 0],
+      [90, 130],
+    ] as const) {
+      const at = point(String(last.transform), ghost.style.transformOrigin, x, y);
+      const its = point(creature.style.transform, creature.style.transformOrigin, x, y);
+      expect(at[0]).toBeCloseTo(its[0]!, 3);
+      expect(at[1]).toBeCloseTo(its[1]!, 3);
+    }
+  });
+
+  it("a creature that joins a pile as its counter comes never shows a smaller size", () => {
+    const first = { ...GROWN, id: "card:2" };
+    const view = render(draw([first, WATCHDOGS], [ABILITY]));
+    view.rerender(draw([first, GROWN], [], changesOf([WATCHDOGS], [GROWN])));
+    const joining = view.container.querySelector('[data-ghost-of="card:1"] .bf-pt')!;
+    expect(joining.textContent).toBe("3/3");
+  });
+});

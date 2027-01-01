@@ -26,6 +26,8 @@ export interface Ghost extends Drawn {
   to: Box;
   toOrigin: { x: number; y: number };
   fade: boolean;
+  /** An ability's card going back to the creature it came from: it fades into it. */
+  home?: boolean;
   /** Held in place this long first: a creature killed by damage waits for
    * its impact before it leaves. */
   delay: number;

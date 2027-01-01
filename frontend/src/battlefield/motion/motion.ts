@@ -243,11 +243,23 @@ export function glideFrames(
   toOrigin: { x: number; y: number } = origin,
   opacity: { from: number; to: number } | null = null,
   start: Placed | null = null,
-  /** A merge's pull: a wider bow, and a lean into the turn (degrees). */
-  shape: { arc?: number; lean?: number } = {},
+  /**
+   * A merge's pull: a wider bow, and a lean into the turn (degrees). `about`:
+   * the point the moving element itself turns about, when that is not where
+   * the card it lands on does.
+   */
+  shape: { arc?: number; lean?: number; about?: Point } = {},
 ): Keyframe[] {
   const a = start ?? parts(from, cardW, cardH, origin);
   const b = parts(to, cardW, cardH, toOrigin);
+  if (shape.about) {
+    // The same place on the screen, counted from the element's own turning point.
+    const ox = (toOrigin.x - shape.about.x) * cardW;
+    const oy = (toOrigin.y - shape.about.y) * cardH;
+    const turn = (b.r * Math.PI) / 180;
+    b.x += ox - b.s * (Math.cos(turn) * ox - Math.sin(turn) * oy);
+    b.y += oy - b.s * (Math.sin(turn) * ox + Math.cos(turn) * oy);
+  }
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const distance = Math.hypot(dx, dy);
@@ -332,10 +344,17 @@ export function glideFramesAs(
  * fan, small, rather than as a double picture across the table.
  */
 const LATE_FADE_FROM = 0.75;
-export function lateFade(frames: Keyframe[], from: number, to: number): Keyframe[] {
+/** An ability's card fading into its own creature: over the second half. */
+export const HOME_FADE_FROM = 0.5;
+export function lateFade(
+  frames: Keyframe[],
+  from: number,
+  to: number,
+  since = LATE_FADE_FROM,
+): Keyframe[] {
   return frames.map((frame) => {
     const t = Number(frame.offset ?? 0);
-    const p = Math.min(1, Math.max(0, (t - LATE_FADE_FROM) / (1 - LATE_FADE_FROM)));
+    const p = Math.min(1, Math.max(0, (t - since) / (1 - since)));
     return { ...frame, opacity: from + (to - from) * p };
   });
 }

@@ -439,6 +439,7 @@ export function playResolved(
         });
       }
     }
+    // The owner's choice: an ability's card goes back to the creature it came from.
     const into = s.source ? now.get(s.source) : undefined;
     const whole = drawnWhole(s, box.scale);
     gone.push({
@@ -460,6 +461,7 @@ export function playResolved(
       card: s.card ?? undefined,
       toOrigin: ret ? retOrigin : into ? into.origin : { x: 0, y: 0 },
       fade: !ret,
+      home: !ret && !!into,
       delay: ret ? hold : RESOLVE_MS + hold,
       // The owner's choice: the same card leaves: it lifts a
       // little while its spark runs (RESOLVE_MS), then glides solid all
@@ -478,7 +480,8 @@ export function playResolved(
         ? {
             low: artUrl(s.art),
             high: closeUpOf(artUrl(s.art)),
-            whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
+            // No owner's edge on the way home.
+            whose: into && !ret ? "" : side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
           }
         : undefined,
       zIndex: LEVEL.leaveResolving,

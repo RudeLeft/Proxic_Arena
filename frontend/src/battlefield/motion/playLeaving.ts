@@ -385,9 +385,20 @@ export function playLeaving(
     if (joined) landAt.set(id, delay + MOVE_MS);
     else leaveAt.set(id, breaks);
     const peel = fate ? peelOf.get(id) : undefined;
+    const resized = joined && sizes0078?.changes.find((change) => change.card === id);
     leaving.push(
       joined
-        ? { ...d, id, ...at, to: joined.box, toOrigin: joined.origin, fade: false, delay }
+        ? {
+            ...d,
+            // The number counts back from the size it has now while a change is still to come.
+            ...(d.figure && resized ? { figure: { ...d.figure, size: resized.to } } : {}),
+            id,
+            ...at,
+            to: joined.box,
+            toOrigin: joined.origin,
+            fade: false,
+            delay,
+          }
         : {
             ...shown,
             id,
