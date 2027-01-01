@@ -78,7 +78,7 @@ function hall(over: Partial<Hall> = {}): Hall {
         losses: 0,
         draws: 1,
         form: "WDW",
-        last: { result: "win", opponent: cole.userId, turn: 9, at: at(1) },
+        last: { result: "win", opponents: [cole.userId], turn: 9, at: at(1) },
       }),
     ],
     records: [
@@ -221,11 +221,19 @@ describe("the leaderboard", () => {
   it("the last line says a loss, a draw and a player who has gone", () => {
     const people = peopleOf([pat]);
     expect(
-      lastGameText({ result: "loss", opponent: pat.userId, turn: 14, at: at(3) }, people),
+      lastGameText({ result: "loss", opponents: [pat.userId], turn: 14, at: at(3) }, people),
     ).toBe("Last: lost to Pat on turn 14");
-    expect(lastGameText({ result: "draw", opponent: null, turn: null, at: at(3) }, people)).toBe(
+    expect(lastGameText({ result: "draw", opponents: [], turn: null, at: at(3) }, people)).toBe(
       "Last: drew with a former player",
     );
+    // A game for 3 or 4: everybody the winner beat.
+    const all = {
+      result: "win" as const,
+      opponents: [pat.userId, cole.userId],
+      turn: 40,
+      at: at(3),
+    };
+    expect(lastGameText(all, peopleOf([pat, cole]))).toBe("Last: beat Pat and Cole on turn 40");
   });
 
   it("'How rating works' is a quiet button opening today's words", async () => {

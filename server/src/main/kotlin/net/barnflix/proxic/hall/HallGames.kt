@@ -42,7 +42,7 @@ data class HallSeat(
     val currentDeck: Boolean = true,
 )
 
-/** One finished two-player game. [winnerSeat] null is a draw. */
+/** One finished game for 2, or Commander for 3 or 4. [winnerSeat] null is a draw. */
 data class HallGame(
     val matchId: UUID,
     val endedAt: Instant,
@@ -58,19 +58,27 @@ data class HallGame(
     val lossReason: String? = null,
     /** A Commander game: 40 life to start with, so it has some records and lines of its own. */
     val commander: Boolean = false,
+    /** Who conceded while 2 or more others played on (a game for 3 or 4); [concededSeat] ended the game. */
+    val quitSeats: Set<Int> = emptySet(),
 ) {
     val winner: HallSeat? get() = seats.firstOrNull { it.seat == winnerSeat }
-    val loser: HallSeat? get() = winnerSeat?.let { w -> seats.firstOrNull { it.seat != w } }
+
+    /** Everybody the winner beat, by seat; empty for a draw. */
+    val losers: List<HallSeat> get() = if (winner == null) emptyList() else seats.filter { it.seat != winnerSeat }
 
     fun seatOf(userId: UUID): HallSeat? = seats.firstOrNull { it.userId == userId }
 
     /** Played to its end, not ended by a concession (records and badges count only these). */
     val playedOut: Boolean get() = concededSeat == null
 
+    /** Who played it to its end: nobody in a game a concession ended, and never somebody who left it early. */
+    val playedBy: List<HallSeat> get() = if (playedOut) seats.filter { it.seat !in quitSeats } else emptyList()
+
     companion object {
         private val WIN = Regex("""^winner:seat (\d+) on turn (\d+)""")
         private val DRAW = Regex("""^draw on turn (\d+)""")
         private val CONCEDED = Regex("""\(seat (\d+) conceded\)""")
+        private val QUIT = Regex("""\(seat (\d+) left early\)""")
         private val ALTERNATE = Regex("""^winner:seat \d+ on turn \d+ \(has won due to (?:the )?effect of '(.+?)'\)""")
 
         /**
@@ -78,6 +86,10 @@ data class HallGame(
          * keeps in the summary as Forge said it; null for any other result.
          */
         fun alternateWinCard(summary: String?): String? = summary?.let { ALTERNATE.find(it)?.groupValues?.get(1) }
+
+        /** Who conceded while the others played on, as MatchRecords wrote it. */
+        fun quitSeats(summary: String?): Set<Int> =
+            QUIT.findAll(summary ?: "").map { it.groupValues[1].toInt() }.toSet()
 
         /** The result as MatchRecords wrote it; null for anything that is not a result. */
         fun result(summary: String?): Triple<Int?, Int?, Int?>? {
@@ -104,7 +116,7 @@ private class Head(
     val commander: Boolean,
 )
 
-/** Every finished two-player game, oldest first; and who may appear on the boards. */
+/** Every finished game, oldest first; and who may appear on the boards. */
 class HallGameSource(
     private val dataSource: DataSource,
 ) {
@@ -218,7 +230,7 @@ class HallGameSource(
                         heads.mapNotNull { (matchId, head) ->
                             val (winner, turn, conceded) = HallGame.result(head.summary) ?: return@mapNotNull null
                             val players = seats.getValue(matchId)
-                            if (players.size != 2) return@mapNotNull null
+                            if (players.size < 2) return@mapNotNull null
                             HallGame(
                                 matchId,
                                 head.endedAt,
@@ -230,6 +242,7 @@ class HallGameSource(
                                 HallGame.alternateWinCard(head.summary),
                                 head.lossReason,
                                 head.commander,
+                                HallGame.quitSeats(head.summary),
                             )
                         }
                     }

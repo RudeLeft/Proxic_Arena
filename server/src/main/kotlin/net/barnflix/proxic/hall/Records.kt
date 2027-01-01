@@ -69,7 +69,7 @@ class RecordCounts {
         month: String,
     ) {
         val winner = game.winner!!.userId
-        val beaten = game.loser!!.userId.toString()
+        val beaten = game.losers.ids()
         val at = game.endedAt
         game.turn?.let {
             offer(game.own(FASTEST_WIN), winner, Best(it, at, game.winner!!.deck.name))
@@ -94,7 +94,7 @@ class RecordCounts {
      * winner finished on (detail: who was beaten). A zero sets nothing.
      */
     fun numbers(game: HallGame) {
-        for (seat in game.seats) {
+        for (seat in game.playedBy) {
             val n = seat.numbers ?: continue
             val who = seat.userId
             // One look-up per player and game (the walk reads every
@@ -102,10 +102,7 @@ class RecordCounts {
             // are made only for a new best.
             val mine = numberBests.getOrPut(who) { arrayOfNulls(NUMBER_KEYS.size) }
             val opponent = {
-                game.seats
-                    .firstOrNull { it.userId != who }
-                    ?.userId
-                    ?.toString() ?: ""
+                game.seats.filter { it.userId != who }.ids()
             }
             val deck = { seat.deck.name }
             mine.most(
@@ -262,6 +259,9 @@ class RecordCounts {
         private const val COMMANDER = "commander:"
 
         private fun HallGame.own(key: String) = if (commander) COMMANDER + key else key
+
+        /** The players a record's line names: 1 id, or a game for 3 or 4's others with spaces between. */
+        private fun List<HallSeat>.ids() = joinToString(" ") { it.userId.toString() }
 
         private val LOWEST = setOf(FASTEST_WIN, COMMANDER + FASTEST_WIN, CLOSEST_CALL)
 

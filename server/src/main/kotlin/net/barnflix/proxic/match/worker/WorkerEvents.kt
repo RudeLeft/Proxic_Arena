@@ -59,6 +59,9 @@ data class GameOutcome(
         const val WINNER = "WINNER"
         const val DRAW = "DRAW"
 
+        /** Forge's name for a concession, in [losses]. */
+        const val CONCEDED = "Conceded"
+
         /** The game stopped without Forge reaching a result. */
         const val FAILED = "FAILED"
     }

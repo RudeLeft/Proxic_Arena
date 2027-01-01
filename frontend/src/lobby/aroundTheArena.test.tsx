@@ -41,7 +41,7 @@ const standings: Standings = {
   podium: [],
   last: null,
   belt: "u-gone",
-  results: [{ winner: "u-gone", loser: "u-pat", turn: 9, draw: false, conceded: false }],
+  results: [{ winner: "u-gone", losers: ["u-pat"], turn: 9, draw: false, conceded: false }],
 };
 
 beforeEach(() => {

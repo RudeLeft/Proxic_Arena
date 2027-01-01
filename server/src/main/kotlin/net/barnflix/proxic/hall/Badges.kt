@@ -153,7 +153,7 @@ class BadgeLedger {
  */
 fun BadgeLedger.numbers(game: HallGame) {
     val at = game.endedAt
-    for (seat in game.seats) {
+    for (seat in game.playedBy) {
         val n = seat.numbers ?: continue
         val above = if (game.commander) NumberLines.COMMANDER_EXTRA_LIFE else 0
         anyone(n, above, seat.userId, at)

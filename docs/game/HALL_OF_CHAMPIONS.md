@@ -9,13 +9,17 @@ Code: the server in `server/src/main/kotlin/net/barnflix/proxic/hall/`, with `lo
 
 ## Which games count
 
-- A game counts when Forge ended it with a result and two players sat in it. Arena never decides a winner.
+- A game counts when Forge ended it with a result: a game for 2, or Commander for 3 or 4. Arena never decides a winner.
 - An abandoned, failed or administrator-closed game counts for nobody.
 - **A conceded game counts** for the rating, wins and losses, the last five, seasons, the Belt, Latest, rivalries and a
   deck's record. **It earns no game badge and sets no record (owner).** Season badges come from the season's table, so
   conceded games count there. For Clean Sweep, only a played-out win over each player counts.
 - In a run of wins (On Fire, Longest win streak, Nemesis), a win by concession is passed over: it neither adds nor ends
   the run. Losing by concession ends it.
+- **Commander for 3 or 4:** everybody but the winner lost, whoever went out first **(owner)**. Somebody who conceded while
+  the others played on has a loss and a concession, and earns no badge or record from that game; the others do. The game
+  is "ended by a concession" only when the last one out conceded. Nemesis and rivalries count it between the winner and
+  each player they beat. The Belt goes to whoever wins a game its holder played in **(owner)**.
 - The Hall is worked out from the saved games, so removing games (Admin's purge) changes it.
 
 ## Disabled accounts
@@ -31,6 +35,8 @@ Code: the server in `server/src/main/kotlin/net/barnflix/proxic/hall/`, with `lo
 
 - Everyone starts at 1,000 **(owner)**. A win moves up to 32 points from loser to winner: 16 between equals, more for
   beating a higher-rated player, less for a lower-rated one (Elo, K = 32). A draw changes nothing **(owner)**.
+- In a game for 3 or 4 the winner gains what a game for 2 against the losers' average rating gives, and the losers share
+  that cost evenly **(owner)**; an odd point is the best rated loser's.
 - 5 finished games in the season to be ranked **(owner)**.
 - Order: rating, then wins, then who got there first. "There" is a player's last change of rating, so a draw never
   loses a tie.
@@ -102,7 +108,7 @@ Epic, silver for Rare, bronze for Common, and the tier is also written in words 
 | Alternate Ending | won through a card that says you win the game |
 | By a Thread | won with exactly 1 life |
 | Pacifist | won without attacking |
-| Board Wipe | 5 creatures died at once (both players earn it) |
+| Board Wipe | 5 creatures died at once (everybody in the game earns it) |
 | Mana Screwed | won with 2 lands or fewer |
 
 | Rare | How |
@@ -111,7 +117,7 @@ Epic, silver for Rare, bronze for Common, and the tier is also written in words 
 | Podium | finished a season in the top 3 |
 | Upset | beat a player rated 100 or more above you at the time |
 | Fountain of Youth | reached 40 life, or 60 in Commander |
-| Overkill | won with the opponent at -10 or below |
+| Overkill | won with an opponent at -10 or below |
 | Usurper | took the Belt from its holder |
 | Peacemaker | drew a game |
 | Venomous | won with poison counters |

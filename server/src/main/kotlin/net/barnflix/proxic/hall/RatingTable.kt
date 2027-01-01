@@ -12,6 +12,10 @@ import kotlin.math.roundToInt
 // more never raises a rating by itself; only winning does, and beating
 // a stronger player is worth more than beating a weaker one. A draw
 // changes nothing (owner).
+//
+// In a game for 3 or 4 the winner gains what a game for 2 against the
+// losers' average rating gives, and the losers share that cost; who went
+// out first is no matter (the owner's choice).
 
 object Elo {
     const val START = 1000
@@ -28,6 +32,15 @@ object Elo {
         winner: Int,
         loser: Int,
     ): Int = (K * (1.0 - expected(winner, loser))).roundToInt()
+
+    /** [cost] shared by [ratings]' players, in their order: evenly, an odd point to the best rated first. */
+    fun shares(
+        cost: Int,
+        ratings: List<Int>,
+    ): List<Int> {
+        val odd = ratings.indices.sortedByDescending { ratings[it] }.take(cost % ratings.size)
+        return ratings.indices.map { cost / ratings.size + if (it in odd) 1 else 0 }
+    }
 }
 
 /** One player's line in a table: a season's, or all time. */
@@ -86,21 +99,36 @@ class RatingTable {
 
     val all: Collection<RatingLine> get() = lines.values
 
+    /** How many games it was fed. */
+    var games = 0
+        private set
+
+    /** How much higher the players [game]'s winner beat were rated, on average; 0 for a draw. */
+    fun gap(game: HallGame): Int = game.winner?.let { beaten(game) - line(it.userId).rating } ?: 0
+
+    private fun beaten(game: HallGame): Int =
+        game.losers
+            .map { line(it.userId).rating }
+            .average()
+            .roundToInt()
+
     /** Plays one game; returns the winner's gain (0 for a draw). */
     fun play(game: HallGame): Int {
+        games++
         val winner = game.winner
-        val loser = game.loser
-        if (winner == null || loser == null) {
+        val losers = game.losers
+        if (winner == null || losers.isEmpty()) {
             for (seat in game.seats) line(seat.userId).also { it.draws++ }.played(seat.deck, 'D', 0, game.endedAt)
             return 0
         }
         val w = line(winner.userId)
-        val l = line(loser.userId)
-        val change = Elo.change(w.rating, l.rating)
+        val change = Elo.change(w.rating, beaten(game))
+        val shares = Elo.shares(change, losers.map { line(it.userId).rating })
         w.wins++
-        l.losses++
         w.played(winner.deck, 'W', change, game.endedAt)
-        l.played(loser.deck, 'L', -change, game.endedAt)
+        losers.zip(shares).forEach { (loser, share) ->
+            line(loser.userId).also { it.losses++ }.played(loser.deck, 'L', -share, game.endedAt)
+        }
         return change
     }
 

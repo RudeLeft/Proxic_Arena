@@ -112,7 +112,7 @@ data class LastGameView(
     /** "win", "loss" or "draw" */
     val result: String,
     /** The other player; null for one no longer on the boards (a disabled account). */
-    val opponent: String? = null,
+    val opponents: List<String> = emptyList(),
     val turn: Int? = null,
     val at: String,
 )

@@ -168,7 +168,7 @@ describe("a player who has gone", () => {
       board: [rankedRow(GONE, 1)],
       qualifying: [
         qualifyingRow(mike.userId, {
-          last: { result: "loss", opponent: GONE, turn: 9, at: "2026-12-14T12:00:00Z" },
+          last: { result: "loss", opponents: [GONE], turn: 9, at: "2026-12-14T12:00:00Z" },
         }),
       ],
       records: [recordOf("longest-game", 22, { detail: GONE })],

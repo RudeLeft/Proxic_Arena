@@ -182,7 +182,10 @@ internal class MatchRecords(
             GameOutcome.WINNER -> {
                 "winner:seat ${outcome.winningSeat} on turn ${outcome.turn}" +
                     (outcome.reason?.let { " ($it)" } ?: "") +
-                    (outcome.concededSeat?.let { " (seat $it conceded)" } ?: "")
+                    (outcome.concededSeat?.let { " (seat $it conceded)" } ?: "") +
+                    outcome.losses
+                        .filter { it.reason == GameOutcome.CONCEDED && it.seat != outcome.concededSeat }
+                        .joinToString("") { " (seat ${it.seat} left early)" }
             }
 
             GameOutcome.DRAW -> {

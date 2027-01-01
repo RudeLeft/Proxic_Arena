@@ -72,7 +72,7 @@ export function AroundTheArena({ lobby }: { lobby: LobbyState }) {
                 const words = resultWords(result, people);
                 return (
                   <li
-                    key={`${result.winner}-${result.loser}-${index}`}
+                    key={`${result.winner}-${result.losers.join("-")}-${index}`}
                     className="pa-around-result"
                   >
                     <span className={`pa-around-mark${result.draw ? " pa-around-mark-draw" : ""}`}>

@@ -114,9 +114,9 @@ function patsLobby(over: Partial<LobbyState> = {}): LobbyState {
       beltDefendBy: new Date(NOW + 5 * 86_400_000).toISOString(),
       beltDefences: 2,
       results: [
-        { winner: me.userId, loser: rude.userId, turn: 12, draw: false, conceded: false },
-        { winner: ash.userId, loser: cole.userId, turn: 9, draw: false, conceded: true },
-        { winner: dana.userId, loser: bree.userId, turn: 15, draw: true, conceded: false },
+        { winner: me.userId, losers: [rude.userId], turn: 12, draw: false, conceded: false },
+        { winner: ash.userId, losers: [cole.userId], turn: 9, draw: false, conceded: true },
+        { winner: dana.userId, losers: [bree.userId], turn: 15, draw: true, conceded: false },
       ],
     },
   );
@@ -180,15 +180,15 @@ describe("STANDINGS for Around the Arena", () => {
       belt: "u-pat",
       beltDefences: 2,
       results: [
-        { winner: "u-pat", loser: "u-rude", turn: 12, draw: false, conceded: true },
+        { winner: "u-pat", losers: ["u-rude"], turn: 12, draw: false, conceded: true },
         { winner: "u-ash" },
-        { winner: "u-dana", loser: "u-bree", draw: true },
+        { winner: "u-dana", losers: ["u-bree"], draw: true },
       ],
     });
     expect(state.standings?.beltDefences).toBe(2);
     expect(state.standings?.results).toEqual([
-      { winner: "u-pat", loser: "u-rude", turn: 12, draw: false, conceded: true },
-      { winner: "u-dana", loser: "u-bree", turn: null, draw: true, conceded: false },
+      { winner: "u-pat", losers: ["u-rude"], turn: 12, draw: false, conceded: true },
+      { winner: "u-dana", losers: ["u-bree"], turn: null, draw: true, conceded: false },
     ]);
   });
 

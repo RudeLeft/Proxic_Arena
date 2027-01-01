@@ -160,25 +160,26 @@ class HallConcessionTest {
         assertEquals(listOf(3, 2, 0, 1), listOf(dana.games, dana.wins, dana.losses, dana.draws))
         assertEquals("WDW", dana.form)
         val last = assertNotNull(dana.last)
-        assertEquals(listOf("win", "Cole"), listOf(last.result, name(last.opponent)))
+        assertEquals(listOf("win", "Cole"), listOf(last.result, name(last.opponents.single())))
         assertEquals(9, last.turn)
         val bree = view.qualifying.first { name(it.userId) == "Bree" }
-        assertEquals(listOf("loss", "Pat"), bree.last!!.let { listOf(it.result, name(it.opponent)) })
+        assertEquals(listOf("loss", "Pat"), bree.last!!.let { listOf(it.result, name(it.opponents.single())) })
         assertEquals(14, bree.last!!.turn)
 
         // The rows add nobody to the faces the Hall names (no new pictures).
         val bare = view.copy(qualifying = view.qualifying.map { QualifyingView(it.userId, it.games, it.wins) })
         assertEquals(bare.named(), view.named())
-        val opponents = view.qualifying.mapNotNull { it.last?.opponent }.toSet()
+        val opponents = view.qualifying.flatMap { it.last?.opponents.orEmpty() }.toSet()
         assertTrue(opponents.all { it in view.named() }, "every last opponent is already named")
 
         // A disabled opponent is not sent at all.
         val withoutCole = view(games) { it != id("Cole") }
-        assertNull(
+        assertEquals(
+            emptyList(),
             withoutCole.qualifying
                 .first { name(it.userId) == "Dana" }
                 .last!!
-                .opponent,
+                .opponents,
         )
     }
 

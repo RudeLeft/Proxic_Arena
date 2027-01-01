@@ -26,7 +26,7 @@ const at = "2026-12-15T11:59:00Z";
 const hall = hallOf({
   board: [rankedRow(pat.userId, 1, { badges: [{ key: "belt" }] })],
   qualifying: [
-    qualifyingRow("u-ash", { last: { result: "win", opponent: pat.userId, turn: 9, at } }),
+    qualifyingRow("u-ash", { last: { result: "win", opponents: [pat.userId], turn: 9, at } }),
   ],
   records: [recordOf("deck-count", 3)],
   badges: BADGES.map(({ key }) => ({ key, holders: [{ userId: pat.userId, at }] })),

@@ -337,12 +337,21 @@ describe("item 11: 'could not be reached' goes when the connection is back", () 
 describe("item 10: 'turn' and its number never part", () => {
   it("joins them with a no-break space", () => {
     const words = resultWords(
-      { winner: "u-a", loser: "u-b", draw: false, turn: 41, conceded: false },
+      { winner: "u-a", losers: ["u-b"], draw: false, turn: 41, conceded: false },
       peopleOf([
         { userId: "u-a", displayName: "RudeLeft" },
         { userId: "u-b", displayName: "Pat" },
       ]),
     );
     expect(words.rest).toBe("beat Pat on turn\u00a041");
+  });
+
+  it("a game for 3 or 4 names everybody the winner beat, or who drew", () => {
+    const people = peopleOf(
+      ["Ash", "Pat", "Sam"].map((displayName) => ({ userId: displayName, displayName })),
+    );
+    const game = { winner: "Ash", losers: ["Pat", "Sam"], turn: null, conceded: false };
+    expect(resultWords({ ...game, draw: false }, people).rest).toBe("beat Pat and Sam");
+    expect(resultWords({ ...game, draw: true }, people).rest).toBe("drew with Pat and Sam");
   });
 });

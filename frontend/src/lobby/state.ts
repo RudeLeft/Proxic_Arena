@@ -290,12 +290,12 @@ export interface Standings {
 
 /**
  * One finished game for "Around the Arena": a win (with the
- * loser, and whether they conceded) or a draw (the two players). Results are
+ * losers, and whether the only one conceded) or a draw (the others in `losers`). Results are
  * public; names and faces come from PLAYERS.
  */
 export interface GameResult {
   winner: string;
-  loser: string;
+  losers: string[];
   turn: number | null;
   draw: boolean;
   conceded: boolean;

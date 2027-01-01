@@ -86,8 +86,8 @@ export function RatingHelp() {
           >
             A season is 2 months, and everyone starts it at 1,000. A win adds points and a loss
             takes them away; beating a higher-rated player is worth more (up to 32), a lower-rated
-            one less. A draw changes nothing. You need {RANKED_GAMES} games in a season to be
-            ranked.
+            one less. In a game for 3 or 4 the losers share that loss. A draw changes nothing. You
+            need {RANKED_GAMES} games in a season to be ranked.
           </span>,
           document.body,
         )}

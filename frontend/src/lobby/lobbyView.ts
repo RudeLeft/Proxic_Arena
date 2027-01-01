@@ -16,7 +16,7 @@ import { PICTURE_XS } from "../ui/pictureSizes";
 import { COMPUTER_FACE } from "../ui/avatars";
 import { THE_COMPUTERS } from "./state";
 import type { ChatLine, DirectoryRoom, GameResult, LobbyState, PresenceUser } from "./state";
-import { capital, countWords, lowerFirst, shortTime } from "../base/words";
+import { andList, capital, countWords, lowerFirst, shortTime } from "../base/words";
 
 /** What the Invite control on one player's row is. */
 type InviteControl =
@@ -320,9 +320,9 @@ export function resultWords(
 ): { first: string; rest: string } {
   // A no-break space, so "turn" and its number never part.
   const turn = result.turn !== null ? ` on turn\u00a0${result.turn}` : "";
-  const loser = name(result.loser);
+  const loser = andList(result.losers.map(name));
   const rest = result.draw
-    ? `and ${loser} drew${turn}`
+    ? `${result.losers.length > 1 ? "drew with" : "and"} ${loser}${result.losers.length > 1 ? "" : " drew"}${turn}`
     : `beat ${loser}${turn}${result.conceded ? ` · ${loser} conceded` : ""}`;
   return { first: start(result.winner), rest };
 }

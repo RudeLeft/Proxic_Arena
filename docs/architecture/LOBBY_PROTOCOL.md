@@ -327,7 +327,7 @@ pictures come from `PLAYERS`.
 | `belt` | the Champion's Belt holder's `userId`, for the mark beside their name; absent when nobody holds it |
 | `beltDefendBy` | the holder's defend-by date, for the lobby's reminder |
 | `beltDefences` | how many times the holder has defended it; absent when nobody holds it |
-| `results` | the last three finished games, newest first: `winner`, `loser` (user ids; for a draw, the two players), `turn` (absent when not recorded), `draw`, `conceded` (the loser conceded). Results are public |
+| `results` | the last three finished games, newest first: `winner`, `losers` (user ids: everybody the winner beat; for a draw, the first player and the others), `turn` (absent when not recorded), `draw`, `conceded` (the only loser conceded). Results are public |
 
 All of it is worked out inside the same kept answer (`Standings.kt` `StandingsSource.standings`), so the Lobby makes no `/api/hall` read.
 
@@ -342,7 +342,7 @@ Any signed-in player (`hall/HallView.kt`). What the numbers mean is `docs/game/H
 | `season`, `past` | each season's `number`, `month`, `lastMonth` (only when it is longer than a month), `endsAt`, `games` (its finished games) and `places` (`place`, `userId`, `rating`) |
 | `belt` | `holder`, `since`, `defences`, `defendBy`, `idleDays` (how many days the holder has) |
 | `board`, `allTime` | the leaderboards; each row's `badges` carry every badge the player has, best first |
-| `qualifying` | players not ranked yet: `games`, `wins`, `losses`, `draws`, `form` (the last five) and `last`, their last game this season (`result` win, loss or draw, `opponent`, null for a disabled account, `turn`, `at`). The opponent is always a player the answer already names, so `avatars` gains nobody |
+| `qualifying` | players not ranked yet: `games`, `wins`, `losses`, `draws`, `form` (the last five) and `last`, their last game this season (`result` win, loss or draw, `opponents`, without disabled accounts: who they lost to, else everybody else in it, `turn`, `at`). They are always players the answer already names, so `avatars` gains nobody |
 | `records` | `key`, `label`, `userId`, `value`, `detail`, `at` (when it was set) and, for a run, a Belt reign or the longest game by time, `from`; `commander` is true on Commander's own best for a record it keeps apart |
 | `rivalries`, `rival` | each with `lastWinner` (null: a draw), `lastTurn` and `lastAt`, its last game; `rival` is the viewer's own |
 | `latest` | the latest results |

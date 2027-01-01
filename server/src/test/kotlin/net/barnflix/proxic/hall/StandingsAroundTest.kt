@@ -83,9 +83,9 @@ class StandingsAroundTest {
         assertEquals(2, first.beltDefences, "Pat won the Belt, then defended it twice")
         assertEquals(
             listOf(
-                GameResult(id("Dana"), id("Bree"), 15, draw = true, conceded = false),
-                GameResult(id("Ash"), id("Cole"), 9, draw = false, conceded = false),
-                GameResult(id("Pat"), id("Rude"), 12, draw = false, conceded = true),
+                GameResult(id("Dana"), listOf(id("Bree")), 15, draw = true, conceded = false),
+                GameResult(id("Ash"), listOf(id("Cole")), 9, draw = false, conceded = false),
+                GameResult(id("Pat"), listOf(id("Rude")), 12, draw = false, conceded = true),
             ),
             first.results,
             "the last three finished games, newest first; nothing after now",

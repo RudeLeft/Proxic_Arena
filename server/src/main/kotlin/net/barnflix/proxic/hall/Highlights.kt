@@ -128,11 +128,20 @@ class Highlights(
 
     fun records(counted: (UUID) -> Boolean): List<HallRecord> = walk.records.records(counts, counted)
 
-    /** Every pairing that has played, most games first. */
+    /**
+     * Every pairing that has played, most games first. A game for 3 or 4 is
+     * one between its winner and each player they beat (a draw, between all).
+     */
     fun rivalries(counted: (UUID) -> Boolean): List<Rivalry> =
         all
-            .filter { game -> game.seats.all { counted(it.userId) } }
-            .groupBy { game -> game.seats.map { it.userId }.sorted() }
+            .flatMap { game ->
+                val winner = game.winner?.userId
+                game.seats
+                    .map { it.userId }
+                    .pairs()
+                    .filter { (a, b) -> counted(a) && counted(b) && (winner == null || winner == a || winner == b) }
+                    .map { it to game }
+            }.groupBy({ it.first }, { it.second })
             .map { (pair, games) ->
                 val (a, b) = pair
                 Rivalry(

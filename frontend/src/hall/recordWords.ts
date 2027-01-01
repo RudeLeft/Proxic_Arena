@@ -32,6 +32,9 @@ export function winPercent({ wins, losses, draws }: Pick<HallRow, "wins" | "loss
 
 const onTurn = (turn: number | null) => (turn ? ` on turn ${turn}` : "");
 
+/** The players an id, or ids with spaces between, stand for: "Pat", "Pat, Sam and Ash". */
+const named = (ids: string, name: Names["name"]) => andList(ids.split(" ").map(name));
+
 /** A rivalry's last game: "Last: Pat won on turn 9 · Dec 3", "Last: a draw on turn 15 · Nov 29". */
 export function rivalryLast(rivalry: HallRivalry, { name }: Names): string {
   if (!rivalry.lastAt) return "";
@@ -45,11 +48,15 @@ export function latestCard(
   { name, start }: Names,
   idleDays: number,
 ): { head: string; line: string[] } {
-  const [first, second] = item.players;
+  const [first, second, ...more] = item.players;
+  const beaten = andList([second, ...more].map(name));
   const turn = item.turn ? [`turn ${item.turn}`] : [];
   switch (item.kind) {
     case "draw":
-      return { head: `${start(first)} and ${name(second)} drew`, line: turn };
+      return {
+        head: `${andList([start(first), ...[second, ...more].map(name)])} drew`,
+        line: turn,
+      };
     case "belt":
       return {
         head: `${start(first)} took over the Belt`,
@@ -57,7 +64,7 @@ export function latestCard(
       };
     default:
       return {
-        head: `${start(first)} beat ${name(second)}`,
+        head: `${start(first)} beat ${beaten}`,
         line: [...turn, ...(item.beltTaken ? ["takes the Belt"] : [])],
       };
   }
@@ -73,10 +80,10 @@ export function recordDetail(record: HallRecord, { name }: Names): string {
     case "biggest-upset":
     case "longest-time":
     case "closest-call":
-      return dated(`beat ${name(record.detail)}`);
+      return dated(`beat ${named(record.detail, name)}`);
     case "damage-game":
     case "damage-turn":
-      return dated(`vs ${name(record.detail)}`);
+      return dated(`vs ${named(record.detail, name)}`);
     case "win-streak":
       return from && when && from !== when ? `${from} to ${when}` : when;
     case "deck-count":
@@ -125,5 +132,5 @@ export function recordValue({ key, value }: Pick<HallRecord, "key" | "value">): 
 /** A qualifying player's last game, before its time: "Last: beat Cole on turn 9". */
 export function lastGameText(last: HallLastGame, { name }: Names): string {
   const did = { win: "beat", loss: "lost to", draw: "drew with" }[last.result];
-  return `Last: ${did} ${name(last.opponent)}${onTurn(last.turn)}`;
+  return `Last: ${did} ${named(last.opponents.join(" "), name)}${onTurn(last.turn)}`;
 }

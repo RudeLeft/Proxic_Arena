@@ -99,8 +99,8 @@ export interface HallRecord {
 /** A qualifying player's last game this season. */
 export interface HallLastGame {
   result: "win" | "loss" | "draw";
-  /** null: a player no longer on the boards. */
-  opponent: string | null;
+  /** Who it was with, 1 but in a game for 3 or 4; none: a player no longer on the boards. */
+  opponents: string[];
   turn: number | null;
   at: string;
 }

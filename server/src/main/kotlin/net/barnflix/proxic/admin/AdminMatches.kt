@@ -219,7 +219,7 @@ class AdminMatches(
             val name = names[winner] ?: "Someone"
             val reason =
                 HallGame.alternateWinCard(summary)
-                    ?: REASON.findAll(summary!!).map { it.groupValues[1] }.firstOrNull { !it.endsWith("conceded") }
+                    ?: REASON.findAll(summary!!).map { it.groupValues[1] }.firstOrNull { !it.startsWith("seat ") }
             return buildString {
                 append("$name won on turn $turn")
                 conceded?.let { append(" · ${names[it] ?: "Someone"} conceded") }

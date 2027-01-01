@@ -154,12 +154,14 @@ export function asGameResult(value: unknown): GameResult | null {
   if (typeof value !== "object" || value === null) return null;
   const row = value as Record<string, unknown>;
   const winner = asFilled(row["winner"]);
-  const loser = asFilled(row["loser"]);
-  if (!winner || !loser) return null;
+  const losers = (Array.isArray(row["losers"]) ? row["losers"] : [])
+    .map(asFilled)
+    .filter((id): id is string => !!id);
+  if (!winner || losers.length === 0) return null;
   const turn = row["turn"];
   return {
     winner,
-    loser,
+    losers,
     turn: typeof turn === "number" ? turn : null,
     draw: row["draw"] === true,
     conceded: row["conceded"] === true,

@@ -119,8 +119,7 @@ class Hall(
             season.toString(),
             seasons.endsAt(season).toString(),
             views,
-            // Each game is two lines of the table (a player's games each).
-            table.all.sumOf { it.games } / 2,
+            table.games,
             // A two-month season names its second month too.
             Seasons.lastMonth(season).takeIf { it != season }?.toString(),
         )
@@ -170,7 +169,7 @@ class Hall(
                         LatestView(
                             at = at,
                             kind = "win",
-                            players = listOf(winner.userId.toString(), game.loser!!.userId.toString()),
+                            players = (listOf(winner) + game.losers).map { it.userId.toString() },
                             turn = game.turn,
                             change = gains[game.matchId],
                             beltTaken = (game.endedAt to winner.userId) in taken,
@@ -231,7 +230,13 @@ internal fun qualifyingRows(
     return lines.map { line ->
         val last =
             lastGame[line.userId]?.let { game ->
-                val other = game.seats.firstOrNull { it.userId != line.userId }?.userId
+                val others = game.seats.map { it.userId } - line.userId
+                // Who they lost to, else everybody else in the game.
+                val met =
+                    game.winner
+                        ?.userId
+                        ?.takeIf { it != line.userId }
+                        ?.let(::listOf) ?: others
                 LastGameView(
                     result =
                         when (game.winner?.userId) {
@@ -239,7 +244,7 @@ internal fun qualifyingRows(
                             line.userId -> "win"
                             else -> "loss"
                         },
-                    opponent = other?.takeIf(counted)?.toString(),
+                    opponents = met.filter(counted).map { it.toString() },
                     turn = game.turn,
                     at = game.endedAt.toString(),
                 )

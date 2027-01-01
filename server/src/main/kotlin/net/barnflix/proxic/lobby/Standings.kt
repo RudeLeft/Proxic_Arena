@@ -57,12 +57,12 @@ data class Standings(
 
 /**
  * One finished game, as everybody may see it (results are
- * public): who won and who lost (for a draw, the two players), on which
- * turn, and whether the loser conceded. Names come from `PLAYERS`.
+ * public): who won and who lost (for a draw, the first player and the
+ * others), on which turn, and whether the loser conceded. Names come from `PLAYERS`.
  */
 data class GameResult(
     val winner: UUID,
-    val loser: UUID,
+    val losers: List<UUID>,
     val turn: Int?,
     val draw: Boolean,
     val conceded: Boolean,
@@ -136,13 +136,15 @@ class StandingsSource(
 /** A finished game as STANDINGS says it; null for anything that is not one. */
 private fun resultOf(game: HallGame): GameResult? {
     val winner = game.winner
-    val loser = game.loser
-    if (winner != null && loser != null) {
-        val conceded = game.concededSeat == loser.seat
-        return GameResult(winner.userId, loser.userId, game.turn, draw = false, conceded = conceded)
+    val losers = game.losers.map { it.userId }
+    if (winner != null && losers.isNotEmpty()) {
+        // With 3 or 4, "conceded" would not say who.
+        val conceded = losers.size == 1 && game.concededSeat == game.losers[0].seat
+        return GameResult(winner.userId, losers, game.turn, draw = false, conceded = conceded)
     }
-    if (game.winnerSeat != null || game.seats.size != 2) return null
-    return GameResult(game.seats[0].userId, game.seats[1].userId, game.turn, draw = true, conceded = false)
+    if (game.winnerSeat != null || game.seats.size < 2) return null
+    val players = game.seats.map { it.userId }
+    return GameResult(players[0], players.drop(1), game.turn, draw = true, conceded = false)
 }
 
 /** `STANDINGS` — the same for everybody. */
@@ -171,7 +173,7 @@ fun standingsMessage(standings: Standings): JsonObject =
                 add(
                     buildJsonObject {
                         put("winner", result.winner.toString())
-                        put("loser", result.loser.toString())
+                        putJsonArray("losers") { result.losers.forEach { add(it.toString()) } }
                         result.turn?.let { put("turn", it) }
                         put("draw", result.draw)
                         put("conceded", result.conceded)

@@ -73,10 +73,10 @@ class HallWalk(
         season: String,
     ) {
         val winner = game.winner?.userId
-        val loser = game.loser?.userId
+        val losers = game.losers.map { it.userId }
         // Before the game: the ratings it was played at, and this season's
         // leader as the board shows them (Giant Slayer).
-        val gap = if (winner != null && loser != null) table.line(loser).rating - table.line(winner).rating else 0
+        val gap = table.gap(game)
         val leader =
             if (thisSeason && winner != null) {
                 table.best { it.games >= Seasons.RANKED && counted(it.userId) }?.userId
@@ -86,12 +86,12 @@ class HallWalk(
         gains[game.matchId] = table.play(game)
         allTime.play(game)
         if (thisSeason) seasonGames += game
-        counts.game(game, gap, thisSeason && leader != null && leader == loser, thisSeason)
+        counts.game(game, gap, thisSeason && leader != null && leader in losers, thisSeason)
         if (game.playedOut && winner != null) {
             records.win(game, gap, table.line(winner).rating, season)
-            loser?.let { beaten.getOrPut(winner) { HashSet() } += it }
+            beaten.getOrPut(winner) { HashSet() } += losers
         }
-        if (game.playedOut) game.seats.forEach { records.played(it.userId, counts.playedOut(it.userId), game.endedAt) }
+        game.playedBy.forEach { records.played(it.userId, counts.playedOut(it.userId), game.endedAt) }
         // The game's numbers, where it has them (games from before have none).
         if (game.playedOut) {
             counts.ledger.numbers(game)
@@ -243,13 +243,13 @@ class PlayerCounts(
             val who = seat.userId
             val games = (everyGame[who] ?: 0) + 1
             everyGame[who] = games
-            if (game.concededSeat == seat.seat) conceded += who
+            if (game.concededSeat == seat.seat || seat.seat in game.quitSeats) conceded += who
             if (games == Highlights.NEVER_CONCEDED_GAMES) tenthGame[who] = game.endedAt
             runOf(game, who)
         }
         nemeses.game(game)
         if (!game.playedOut) return
-        for (seat in game.seats) played(game, seat.userId)
+        for (seat in game.playedBy) played(game, seat.userId)
         rivals.game(game)
         val winner = game.winner ?: return
         won(game, winner, gap)
@@ -370,16 +370,30 @@ class Rivals(
 
     /** A played-out game. */
     fun game(game: HallGame) {
-        val (a, b) = game.seats.map { it.userId }.sorted()
+        game.playedBy
+            .map { it.userId }
+            .pairs()
+            .forEach { (a, b) -> pair(a, b, game.endedAt) }
+    }
+
+    private fun pair(
+        a: UUID,
+        b: UUID,
+        at: Instant,
+    ) {
         val count = (pairs[a to b] ?: 0) + 1
         pairs[a to b] = count
         for (who in listOf(a, b)) if (count > (most[who] ?: 0)) most[who] = count
         if (count == PlayerCounts.OLD_RIVALS) {
-            ledger.earn(a, BadgeKind.OLD_RIVALS, game.endedAt)
-            ledger.earn(b, BadgeKind.OLD_RIVALS, game.endedAt)
+            ledger.earn(a, BadgeKind.OLD_RIVALS, at)
+            ledger.earn(b, BadgeKind.OLD_RIVALS, at)
         }
     }
 }
+
+/** Every 2 of these players, each pair in id order. */
+internal fun List<UUID>.pairs(): List<Pair<UUID, UUID>> =
+    sorted().let { all -> all.flatMapIndexed { at, a -> all.drop(at + 1).map { a to it } } }
 
 /** Nemesis: for each pair, who is on a run against the other, and how long. */
 class Nemeses(
@@ -392,9 +406,20 @@ class Nemeses(
 
     /** Nemesis: five played-out wins in a row over the same player (a draw or a loss to them ends it). */
     fun game(game: HallGame) {
-        val (a, b) = game.seats.map { it.userId }.sorted()
-        val key = a to b
         val winner = game.winner?.userId
+        // In a game for 3 or 4, only the winner's own pairs: nothing was settled between 2 who both lost.
+        game.seats
+            .map { it.userId }
+            .pairs()
+            .filter { winner == null || it.first == winner || it.second == winner }
+            .forEach { pair(it, winner, game) }
+    }
+
+    private fun pair(
+        key: Pair<UUID, UUID>,
+        winner: UUID?,
+        game: HallGame,
+    ) {
         val state = pairs[key]
         when {
             winner == null -> {

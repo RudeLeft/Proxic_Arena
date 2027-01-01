@@ -44,7 +44,7 @@ import kotlinx.serialization.json.intOrNull
 /** One player's numbers for one game, as saved (match_player_numbers). */
 data class PlayerNumbers(
     val seat: Int,
-    /** Damage dealt to the opponent by a source this player controlled. */
+    /** Damage dealt to the other players by a source this player controlled. */
     val damageDealt: Int = 0,
     val mostDamageInTurn: Int = 0,
     val highestLife: Int = 0,
@@ -211,7 +211,8 @@ class GameNumbers(
      * shows the source (on the battlefield, the stack or in a graveyard), and
      * nobody when that is [hurt] itself (a pain land, its own Pestilence).
      * Without a source -- Forge names none when several hit at once, as attackers
-     * do -- or with one the board no longer shows, the opponent.
+     * do -- or with one the board no longer shows, the opponent; in a game for 3 or 4,
+     * the player whose turn it is.
      */
     private fun dealer(
         hurt: Int,
@@ -221,11 +222,11 @@ class GameNumbers(
         val source = (change["source"] as? JsonPrimitive)?.content
         val controller = source?.let { controllerOf(it, state) }
         if (controller != null) return controller.takeIf { it != hurt }
-        return opponentOf(hurt)
+        return others(hurt).keys.singleOrNull() ?: int(state["activeSeat"])?.takeIf { it != hurt && it in players }
     }
 
-    /** The other player, in a two-player game; null when that is not one seat. */
-    private fun opponentOf(seat: Int): Int? = players.keys.filter { it != seat }.singleOrNull()
+    /** The other players of the game: 1 in a game for 2. */
+    private fun others(seat: Int): Map<Int, Tally> = players.filterKeys { it != seat }
 
     /** A turn ended: its spells and damage are added up. */
     private fun endTurn() {
@@ -258,7 +259,8 @@ class GameNumbers(
                 tokensCreated = tally.tokens,
                 mulligans = tally.mulligans,
                 lifeAtEnd = tally.life,
-                opponentLifeAtEnd = opponentOf(who)?.let { players.getValue(it).life } ?: 0,
+                // The lowest of them, in a game for 3 or 4.
+                opponentLifeAtEnd = others(who).values.minOfOrNull { it.life } ?: 0,
                 attackTurns = tally.attackTurns,
                 mostDiedAtOnce = mostDied,
                 landsAtEnd = tally.lands,
@@ -307,8 +309,8 @@ class GameNumbers(
  */
 internal object BoardCounts {
     /**
-     * Seats counted for lands, indexed by seat number: a game seats two and
-     * the seat model holds four (FMT-005); eight leaves room past both.
+     * Seats counted for lands, indexed by seat number: a game seats
+     * up to four (FMT-005); eight leaves room past both.
      */
     const val SEATS = 8
 
