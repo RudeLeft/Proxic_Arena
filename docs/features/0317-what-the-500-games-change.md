@@ -1,6 +1,6 @@
 # 0317 — What the 500 games change
 
-**Status:** **Approved by the owner 2027-01-01 (by prompt)**: Canvas 121, 15 of its 17 choices. Being built.
+**Status:** **Approved by the owner 2027-01-01 (by prompt)**: Canvas 121, 15 of its 17 choices. Built; released in 1.162.0.
 **Owner decision:** Decision 204.
 
 ## What the player sees

@@ -1,6 +1,6 @@
 # 0319 — The arrows, the lines and the number mark
 
-**Status:** **Approved by the owner 2027-01-01 (by prompt)**: Canvas 123. Being built.
+**Status:** **Approved by the owner 2027-01-01 (by prompt)**: Canvas 123. Built; released in 1.162.0.
 **Owner decision:** Decision 206.
 
 ## What the player sees

@@ -144,6 +144,11 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
     const q = query.trim().toLowerCase();
     return q ? choices.filter((o) => (o.label ?? "").toLowerCase().includes(q)) : choices;
   }, [choices, query]);
+  // One extra to take or leave (Entwine): its own gold button beside the No.
+  const extra =
+    decision.kind === "chooseOptionalCosts" && choices.length === 1 && props.passWord
+      ? choices[0]!
+      : null;
   // A target list says what the card will do, and what to choose.
   const words = wordsOf(decision, name);
   // The owner's choice: beside your own spell's big card (Counterspell),
@@ -154,7 +159,11 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
   // Said once: not again under a heading that says it,
   // nor under the short window's own "Choose ..." line.
   const told = headingSays(words, title);
-  const said = saidOnce(words?.said ?? promptOf(decision), title);
+  // An extra is its title already ("Entwine {2}?"): never the game's "Pay any optional costs".
+  const said = saidOnce(
+    words?.said ?? (extra && !decision.about?.line ? "" : promptOf(decision)),
+    title,
+  );
   const rest = [
     // The coin words belong to a coin call alone.
     decision.kind === "chooseBinary" &&
@@ -173,11 +182,6 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
   const hint = [told ? "" : saidOnce(words?.hint, title, said), rest].filter(Boolean).join(" ");
   // The tray's prompt already says the short window's "Choose ...".
   const trayHint = short ? rest : hint;
-  // One extra to take or leave (Entwine): its own gold button beside the No.
-  const extra =
-    decision.kind === "chooseOptionalCosts" && choices.length === 1 && props.passWord
-      ? choices[0]!
-      : null;
   const pass = (
     <>
       <DoneButton decision={decision} busy={busy} onAnswer={onAnswer} />

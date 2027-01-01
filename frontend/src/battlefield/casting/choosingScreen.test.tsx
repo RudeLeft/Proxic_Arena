@@ -360,6 +360,19 @@ describe('Esc presses every window\'s "no"', () => {
     expect(socket.answers).toEqual([null]);
   });
 
+  it("an extra named by its title alone never says the game's general line", () => {
+    const c = open();
+    send(board());
+    ask({
+      ...cost,
+      prompt: "Pay any optional costs for Archon's Glory?",
+      options: [{ actionId: "cost:0", label: "Entwine {2}" }],
+    });
+    const window = c.querySelector(".gs-win")!;
+    expect(window.textContent).toContain("Entwine");
+    expect(window.textContent).not.toContain("optional costs");
+  });
+
   it("an extra cost asked by what it does", () => {
     const c = open();
     send(board());

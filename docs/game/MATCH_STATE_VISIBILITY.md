@@ -225,6 +225,7 @@ Public, to everyone:
 - who controls a player under Mindslaver (`controlledBy`, and `controlledFrom`, the card's id, stripped like any id once that
   card is hidden);
 - how cool a player is (`coolness`, Rainbow Dash's score);
+- for a player who lost to a card, that card's name (`lostTo`, Pact of Negation) and whether by a cost not paid (`unpaid`);
 - what each player did this turn (`thisTurn`: spells cast, how many cards were drawn but never which, land played, life gained,
   life lost, attacked, a permanent left the battlefield, crime committed);
 - how many combat phases still wait this turn (`extraCombats`);

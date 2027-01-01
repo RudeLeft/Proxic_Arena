@@ -3712,9 +3712,9 @@
    ],
    "witness": {
     "question": "chooseColor",
-    "card": "-"
+    "card": "Exotic Orchard"
    },
-   "notes": "Exotic Orchard: one mana of a colour a land seat 2 controls could make (green or blue). A mana ability asks about no card (its question names none), so the witness is the game's only chooseColor question."
+   "notes": "Exotic Orchard: one mana of a colour a land seat 2 controls could make (green or blue). The question names its card."
   },
   {
    "group": "EF-GAME-END",
