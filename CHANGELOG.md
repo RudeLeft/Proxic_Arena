@@ -4,6 +4,20 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.161.0 — 2026-12-31
+
+- **Commander for 3 and 4 players.** The host chooses 2, 3 or 4 players. The computer can take any open seat, with its own deck and level.
+- **The table turns.** One player sits across from you with full-size cards; the others are at the sides with every card small. It turns by itself to whoever's turn begins, and a click on a player turns it to them. It never turns while you are choosing something.
+- **Attack more than 1 player.** A creature attacks the player across from you; turn the table to someone else and the next one attacks them. Any card at the side can be chosen with 1 click.
+- **Out of the game, not out of the room.** A player who loses leaves with their cards, and the others play on. They can watch or leave. If someone is gone for 10 minutes, the others can play on without them once everyone agrees.
+- **Games for 3 and 4 count in the Hall.** The winner gains what a game for 2 would give, and the losers share the cost. Whoever wins a game the Belt's holder played in takes the Belt.
+- **Everything on an attacking card moves with it,** its tapped sign included.
+- **The computer waits for your attacks.** Nobody plays a card until the attacks have been shown. A click skips the wait.
+- **A counter no longer draws a gold outline** rising off the card, and an ability flies to the card it came from.
+- **Cards you can play from your graveyard or exile are bigger,** with a name and a picture you can read. Costs in rules text show as mana symbols.
+- **One way to close things.** Every × has the same look and place, with its cross in the middle. A window you only look at has an ×; a window that asks something has a word. Close, Cancel, Stop and Keep are the only words, and a bin deletes.
+- **A click outside never throws away your work.** A question the game asks, or a list you have typed in, stays until you answer or close it.
+
 ## 1.160.0 — 2026-12-31
 
 - **Power and toughness on a plaque.** The numbers sit on a dark plaque with a gold rim at the card's lower right, and damage shows in orange. A Vehicle shows its size before it is crewed.
