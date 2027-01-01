@@ -376,7 +376,7 @@ describe('Esc presses every window\'s "no"', () => {
     expect(said(c)).toContain("No");
   });
 
-  it('a choice titled as a question is refused with "No"', () => {
+  it('a choice titled as a question is refused in words', () => {
     const c = open();
     send(board());
     ask({
@@ -384,7 +384,7 @@ describe('Esc presses every window\'s "no"', () => {
       prompt: "Discard a card to draw one?",
       options: [{ actionId: "card:9", label: "Forest" }],
     });
-    expect(said(c)).toContain("No");
+    expect(said(c)).toContain("Don't Discard");
     expect(said(c)).not.toContain("Pass");
   });
 

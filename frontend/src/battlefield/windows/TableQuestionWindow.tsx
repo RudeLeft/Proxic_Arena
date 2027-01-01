@@ -106,9 +106,9 @@ export function TableQuestionWindow(props: Common) {
       )}
       <ChosenLine decision={decision} board={board} />
       {/* No paragraph at all when the kind has no hint. */}
-      {!headingSays(words, title) && (words?.hint ?? costHint(decision)) && (
+      {!headingSays(words, title) && (words?.hint ?? costHint(decision, board)) && (
         <p className={`gs-win-prompt${short ? " gs-target-short" : ""}`}>
-          <ManaText text={words?.hint ?? costHint(decision)} />
+          <ManaText text={words?.hint ?? costHint(decision, board)} />
         </p>
       )}
       {question.listed.length > 0 && (

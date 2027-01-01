@@ -481,8 +481,10 @@ describe("Mindslaver: 'Playing for Alice'; the chain round the controlled plate"
         objectId: null,
       })),
     });
-    const headings = [...c.querySelectorAll("h2, h3, .gs-win-acting")].map((h) => h.textContent);
-    expect(headings.some((h) => h?.includes("Playing for Alice"))).toBe(true);
+    // The question keeps its own title; whose it is stands above it.
+    const headings = [...c.querySelectorAll("h2, h3, .gs-win-playing")].map((h) => h.textContent);
+    expect(c.querySelector(".gs-win-playing")!.textContent).toBe("Playing for Alice");
+    expect(c.querySelector(".gs-win-title")!.textContent).toBe("Choose a Card");
     expect(headings.some((h) => /seat \d/.test(h ?? ""))).toBe(false);
     const chain = c.querySelector<HTMLElement>('.gs-seat[data-seat="1"] .gs-control')!;
     expect(chain).toBeTruthy();

@@ -80,7 +80,6 @@ describe("the word leftovers (S5)", () => {
     ]) {
       expect(hintFor(kind, 2)).not.toMatch(/line above/i);
     }
-    expect(hintFor("chooseSingleEntityForEffect", 2)).toBe("Only these can be chosen.");
     expect(hintFor("chooseEntitiesForEffect", 2)).toBe("Choose them one at a time.");
     expect(hintFor("arrangeForScry", 2)).toBe("Only you can see these cards.");
     expect(hintFor("chooseCardsForCost", 2)).toBe("Choose the cards to pay with.");

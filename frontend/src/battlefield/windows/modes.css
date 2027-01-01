@@ -61,7 +61,7 @@
   display: block;
   font-size: var(--pa-size-xs);
 }
-/* Answering for another seat (Mindslaver), in every window. */
+/* Whose vote it is, in every window. */
 .gs-win-acting {
   color: var(--c-gold-86);
   font-weight: var(--weight-600);

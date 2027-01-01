@@ -33,6 +33,10 @@ export function passWordFor(
   if (question.context === "priority" || !question.canPass) return null;
   // An optional cost's "no" casts the spell without it.
   if (decision.kind === "chooseOptionalCosts") return "No";
+  // A No that costs something says what.
+  const life = /\(or you lose (\d+) life/.exec(decision.prompt ?? "");
+  if (life) return `Lose ${life[1]} life`;
+  if (/^Discard a card to draw one\?/i.test(decision.prompt ?? "")) return "Don't discard";
   // "Tap a creature to pay less?" is answered No.
   if (askedTitle(decision)?.title.endsWith("?")) return "No";
   if (!cancelKind(decision)) return "Pass";

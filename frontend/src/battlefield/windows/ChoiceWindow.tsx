@@ -161,7 +161,7 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
       ? ""
       : words
         ? ""
-        : costHint(decision),
+        : costHint(decision, board),
     question.onBoard.size > 0 && decision.kind !== "chooseManaAbility"
       ? "Or choose a highlighted card or player on the battlefield."
       : "",
@@ -504,9 +504,9 @@ export function ListTray(props: Common & { onClose: () => void }) {
       )}
       {/* A hint that is the game's question is not said twice. */}
       {decision.kind !== "chooseSpellAbilityToPlay" &&
-        costHint(decision) !== promptOf(decision) && (
+        costHint(decision, board) !== promptOf(decision) && (
           <p className="gs-win-prompt">
-            <ManaText text={costHint(decision)} />
+            <ManaText text={costHint(decision, board)} />
           </p>
         )}
       <div className="gs-win-groups">

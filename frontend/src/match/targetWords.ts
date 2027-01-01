@@ -108,7 +108,7 @@ function askedTarget(sentence: string, { least, most, other, earlier }: TargetCo
   // "Change the target of target spell": the first is a thing the spell has, not what is asked for.
   const asked = every.filter((m) => !/^\s+of\b/i.test(sentence.slice(m.index + m[0].length)));
   const all = asked.length > 0 ? asked : every;
-  if (earlier && all[earlier]) return all[earlier]!;
+  if (earlier && all[earlier]) return all[earlier];
   const said = other && all.length > 1 ? all.filter((m) => m[3]).concat(all) : all;
   const fits = said.find((m) => {
     const [low, high] = countRange(m[1]);

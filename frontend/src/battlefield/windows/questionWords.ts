@@ -369,11 +369,35 @@ export function headingSays(words: { noun: string | null } | null, heading: stri
 }
 
 /**
+ * What to choose and where, when every choice is the same kind of thing:
+ * a card in your hand, a permanent of yours. Empty where the title already
+ * says it, or the choices are mixed.
+ */
+function placeHint(decision: Decision, board: Snapshot): string {
+  const asked = decision.prompt ?? "";
+  if (/^Keep |\byour hand\b/i.test(asked) || decision.options.length === 0) return "";
+  const ids = decision.options.map((o) => o.objectId);
+  const among = (cards: SnapshotCard[]) => {
+    const found = ids.map((id) => cards.find((c) => c.id === id));
+    return found.every((c) => c !== undefined) ? found : null;
+  };
+  if (among(board.hand)) return "Choose a card in your hand.";
+  const table = among(board.battlefield);
+  const noun = (["creature", "land", "artifact", "enchantment"] as const).find((type) =>
+    table?.every((c) => new RegExp(`\\b${type}\\b`, "i").test(c.types ?? "")),
+  );
+  if (noun && / enchants\b/.test(asked)) return `Choose the ${noun} this enchants.`;
+  if (!table?.every((c) => c.seat === board.seat)) return "";
+  return `Choose ${noun ? `${article(noun)} ${noun}` : "a permanent"} of yours.`;
+}
+
+/**
  * The kind's hint; none under a cost named whole, whose own line says what to
  * do, nor once every pick is made ("Choose them
  * one at a time." was for a step already done).
  */
-export function costHint(decision: Decision): string {
+export function costHint(decision: Decision, board: Snapshot): string {
+  if (decision.kind === "chooseSingleEntityForEffect") return placeHint(decision, board);
   // Mana already made has its own rows above this line.
   if (
     decision.kind === "applyManaToCost" &&

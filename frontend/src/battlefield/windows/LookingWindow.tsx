@@ -25,7 +25,7 @@ export function LookingWindow(props: Common) {
   const choosing = decision.looking.some((card) => byCard.has(card.id));
   const rest = decision.options.filter((o) => !o.objectId || !shown.has(o.objectId));
   const small = decision.looking.length > 4;
-  const hint = costHint(decision);
+  const hint = costHint(decision, board);
   return (
     <Tray
       geometry={props.geometry}

@@ -71,6 +71,10 @@ class QuestionWordsTest {
                 EngineWords.attachWords("Hyena Umbra - Select a card to attach to.", "Hyena Umbra"::equals));
         assertEquals("Choose what Bonesplitter is attached to",
                 EngineWords.attachWords("Bonesplitter - Select a card to attach to.", "Hyena Umbra"::equals));
+        assertEquals("Choose one to discard. (or you lose 2 life.)",
+                EngineWords.orYouLose("Choose one to discard. (or: Bree loses 2 life.)", "Bree"));
+        assertEquals("Choose one to discard. (or: Cole loses 2 life.)",
+                EngineWords.orYouLose("Choose one to discard. (or: Cole loses 2 life.)", "Bree"), "it is not theirs");
         String dig = "Choose card(s) to put into Battlefield";
         assertEquals("Put a creature onto the battlefield", EngineWords.ontoBattlefield(dig, 1, "Creature"));
         assertEquals("Put a card onto the battlefield", EngineWords.ontoBattlefield(dig, 1, "Creature.cmcLE3"));

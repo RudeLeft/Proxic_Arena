@@ -261,13 +261,8 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
       // canvas; none is invented yet.
       return mandatory ? "" : "You may pass: then no option is chosen.";
     case "chooseSingleEntityForEffect":
-      // The generic chooser: sacrificing something, exiling
-      // something, searching a library. Forge's own line above
-      // says which, so this says where the list came from -- a
-      // library search shows cards nobody else can see, and that
-      // being deliberate rather than a leak is worth knowing.
-      // The owner's choice: the sentence stops before "the line above".
-      return "Only these can be chosen.";
+      // The window says which, and where (placeHint): it knows the cards.
+      return "";
     case "mulliganKeepHand":
       // Says what mulliganing COSTS, because the prompt gives the
       // hand size and not the consequence.

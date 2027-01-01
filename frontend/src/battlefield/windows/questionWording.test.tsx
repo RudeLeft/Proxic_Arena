@@ -16,6 +16,7 @@ import { headingFor, hintFor } from "../../match/questionWords";
 import { cancelWords } from "../../match/cancelWords";
 import { targetWords } from "../../match/targetWords";
 import { AwayWindow } from "./AwayWindow";
+import { passWordFor } from "../casting/combatWords";
 import { dealLine, dealTitle, dealWhy, dealingOf } from "../casting/dealing";
 import { HiddenZoneTray, OrderCardsTray, PilesTray, RowsTray, SplitTray } from "./CardTrays";
 import { placeWords } from "../casting/cardPlans";
@@ -35,7 +36,7 @@ import { PlayLogView } from "./GameChat";
 import { ChoiceWindow, ListTray } from "./ChoiceWindow";
 import { NameWindow } from "./NameWindow";
 import { NumberWindow } from "./NumberWindow";
-import { chosenTargets, dialWords, optionWords, targetsTitle } from "./questionWords";
+import { chosenTargets, costHint, dialWords, optionWords, targetsTitle } from "./questionWords";
 import { RESTING_WORDS, gameOverWords, passWords, waitingLine } from "../plate/stops";
 import { ConfirmWindow, CopyTargetWindow, OrderTray } from "./TriggerWindows";
 
@@ -190,7 +191,6 @@ describe("W1 the match's words: headings, hints, targets, Cancel, the result", (
     // be made; the pass sentence, without "mode", when passing is possible.
     expect(hintFor("chooseModeForAbility", 2, true)).toBe("");
     expect(hintFor("chooseModeForAbility", 2)).toBe("You may pass: then no option is chosen.");
-    expect(hintFor("chooseSingleEntityForEffect", 2)).toBe("Only these can be chosen.");
     expect(hintFor("mulliganKeepHand", 2)).toBe(
       "A mulligan draws a new hand of 7. Each time, you put one more card back.",
     );
@@ -408,13 +408,47 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
     const none = render(<ChoiceWindow {...common(asked([], 1), table)} />).container;
     expect(text(none, ".gs-targets-done")).toBe("Done with No Target");
   });
+  it.each([
+    ["Discard a card to draw one?", "hand", "Creature", "Choose a card in your hand."],
+    ["Choose a card to pair with", "battlefield", "Creature", "Choose a creature of yours."],
+    [
+      "Choose what Hyena Umbra enchants",
+      "battlefield",
+      "Creature",
+      "Choose the creature this enchants.",
+    ],
+    ["Keep 1 Thalia", "battlefield", "Creature", ""],
+    ["Choose a card", "graveyard", "Creature", ""],
+  ])("%s, from the %s: where to choose", (prompt, zone, types, hint) => {
+    const mine = [card("card:1", "Bears", { types }), card("card:2", "Elves", { types })];
+    const d = decision({
+      kind: "chooseSingleEntityForEffect",
+      prompt,
+      options: mine.map((c) => option(c.id, { objectId: c.id, label: c.name })),
+    });
+    expect(costHint(d, board({ [zone]: mine }))).toBe(hint);
+    // One of theirs among them: nothing is "yours".
+    const theirs = [mine[0]!, { ...mine[1]!, seat: 2 }];
+    expect(costHint(d, board({ battlefield: theirs, hand: [] }))).not.toContain("yours");
+  });
+  it("a No that costs something says what", () => {
+    const no = (kind: string, prompt: string) => {
+      const d = decision({ kind, prompt, options: [option("card:1")] });
+      return passWordFor(d, common(d, table).question, false);
+    };
+    expect(no("chooseSingleEntityForEffect", "Discard a card to draw one?")).toBe("Don't discard");
+    expect(no("chooseCardsForCost", "Choose one to discard. (or you lose 2 life.)")).toBe(
+      "Lose 2 life",
+    );
+    expect(no("chooseCardsForCost", "Choose one to discard.")).toBe("Pass");
+  });
   it("an extra cost is No and a gold answer, side by side", () => {
     const d = decision({
       kind: "chooseOptionalCosts",
       prompt: "Entwine {2}?",
       options: [option("cost:0", { label: "Entwine {2}" })],
       canPass: true,
-    } as never);
+    });
     const c = render(<ChoiceWindow {...common(d, table)} passWord="No" />).container;
     const gold = c.querySelector<HTMLElement>("button.gs-win-btn-main")!;
     expect(gold.textContent).toContain("Entwine");
@@ -591,7 +625,7 @@ describe("W1 TriggerWindows", () => {
         kind: "spell",
         title: "Sacrifice a creature to copy it?",
         line: "The copy can have a new target.",
-      } as never,
+      },
       options: [
         option("yes", { label: "Sacrifice", role: "yes" }),
         option("no", { label: "No", role: "no" }),

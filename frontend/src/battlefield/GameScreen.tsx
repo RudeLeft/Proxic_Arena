@@ -170,7 +170,7 @@ import { cancelKind, combatWords, yourMoveWords } from "./casting/combatWords";
 import { StartBanner, useWonRoll } from "./motion/turnStart";
 import type { PlayAgain } from "../match/playAgain";
 import { endingWords, type GameOver, ResultBanner } from "./windows/ResultBanner";
-import { playingFor, voteTitle } from "./windows/playersWords";
+import { voteTitle } from "./windows/playersWords";
 import { NOTHING_NOTE_MS } from "./windows/ActionPopup";
 import { Inspect, StackInspect } from "./windows/Inspect";
 import { ZoneViewer } from "./windows/ZoneViewer";
@@ -2713,20 +2713,18 @@ export function GameScreen({
   // The question window's title; what "Your move" says the window asks.
   const windowHeading =
     decision && board
-      ? decision.actedForSeat !== mine?.seatNumber
-        ? playingFor(board, decision.actedForSeat)
-        : decision.kind === "chooseOptionalCosts"
-          ? (decision.about?.title ?? optionalCostTitle(decision))
-          : (voteTitle(decision, board) ??
-            decision.about?.title ??
-            payTitle(decision) ??
-            binaryTitle(decision) ??
-            targetsTitle(
-              decision,
-              // The action ("Deal 1 damage"), when the card's words say;
-              // an equip's "Equip Bonesplitter".
-              targetTitle(decision) ?? headingOf(decision) ?? headingFor(decision.kind),
-            ))
+      ? decision.kind === "chooseOptionalCosts"
+        ? (decision.about?.title ?? optionalCostTitle(decision))
+        : (voteTitle(decision, board) ??
+          decision.about?.title ??
+          payTitle(decision) ??
+          binaryTitle(decision) ??
+          targetsTitle(
+            decision,
+            // The action ("Deal 1 damage"), when the card's words say;
+            // an equip's "Equip Bonesplitter".
+            targetTitle(decision) ?? headingOf(decision) ?? headingFor(decision.kind),
+          ))
       : null;
   const quietMove =
     !!decision &&

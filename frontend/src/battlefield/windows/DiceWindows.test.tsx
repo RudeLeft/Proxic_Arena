@@ -661,14 +661,19 @@ describe("every window shows a refusal and who it answers for", () => {
       <WindowFacts.Provider
         value={{
           notice: "The game moved on before that arrived.",
-          actingFor: "Playing for seat 2 (Bob)",
+          playing: "Playing for Bob",
+          vote: "You choose how Bob votes.",
         }}
       >
         <DiceWindow {...common(ignore, board())} />
       </WindowFacts.Provider>,
     ).container;
     expect(c.querySelector(".gs-win-notice")!.textContent).toContain("The game moved on");
-    expect(c.querySelector(".gs-win-acting")!.textContent).toBe("Playing for seat 2 (Bob)");
+    expect(c.querySelector(".gs-win-acting")!.textContent).toBe("You choose how Bob votes.");
+    const playing = c.querySelector(".gs-win-playing")!;
+    expect(playing.textContent).toBe("Playing for Bob");
+    const title = c.querySelector(".gs-win-title")!;
+    expect(playing.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("nothing when there is nothing to say", () => {

@@ -250,6 +250,10 @@
   text-transform: uppercase;
   color: var(--c-gold-line);
 }
+/* Answering for another seat (Mindslaver). */
+.gs-win-playing {
+  color: var(--c-gold-86);
+}
 .gs-win-title {
   margin: 0;
   font-family: var(--pa-card);

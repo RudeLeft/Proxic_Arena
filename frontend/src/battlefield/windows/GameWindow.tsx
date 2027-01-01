@@ -75,30 +75,28 @@ const watchPeek = (watcher: () => void) => {
 /**
  * What every question window shows,
  * whichever window it is: the game's refusal of the last answer (it
- * stays inside its question window) and, under Mindslaver,
- * that the answer is for another seat. Given once, by the game screen,
+ * stays inside its question window), whose vote it is and, under Mindslaver,
+ * that the answer is for another seat (above the title). Given once, by the game screen,
  * around the window; the frame (Bubble, Tray, the opening hand) draws it,
  * so a window built later can't leave it out.
  */
 export const WindowFacts = createContext<{
   notice: string | null;
-  actingFor: string | null;
+  /** "Playing for Alice" (Mindslaver). */
+  playing?: string | null;
+  vote?: string | null;
   /** The stack or casting card asked about: a window of cards stands beside it. */
   beside?: TrayBeside | null;
 }>({
   notice: null,
-  actingFor: null,
 });
 
-/** The refusal and the acting-for line, as the frames draw them. */
-export function WindowFactLines({ title }: { title?: string }) {
-  const { notice, actingFor } = useContext(WindowFacts);
+/** The refusal and whose vote it is, as the frames draw them. */
+export function WindowFactLines() {
+  const { notice, vote } = useContext(WindowFacts);
   return (
     <>
-      {/* Not when the window's own title already says it (the general window; "Playing for Alice"). */}
-      {actingFor && title !== actingFor && (
-        <p className="gs-win-prompt gs-win-acting">{actingFor}</p>
-      )}
+      {vote && <p className="gs-win-prompt gs-win-acting">{vote}</p>}
       {notice && (
         <p className="gs-win-prompt gs-win-notice">
           <ManaText text={notice} />
@@ -502,8 +500,10 @@ export function WindowKicker({
   /** An extra class on the title (the scripted games read it). */
   titleClass?: string | undefined;
 }) {
+  const { playing } = useContext(WindowFacts);
   return (
     <>
+      {playing && <span className="gs-win-from gs-win-playing">{playing}</span>}
       <span className="gs-win-from">{from}</span>
       <h2 className={`gs-win-title${titleClass ? ` ${titleClass}` : ""}`}>
         <Titled>{title}</Titled>
@@ -667,7 +667,7 @@ export function Bubble({
         titleClass={titleClass}
       />
       {children}
-      <WindowFactLines title={title} />
+      <WindowFactLines />
       <WindowActions>{actions}</WindowActions>
     </WindowShell>
   );
@@ -834,7 +834,7 @@ export function Tray({
           </p>
         )}
         {children}
-        <WindowFactLines title={title} />
+        <WindowFactLines />
       </div>
       {onClose && <WindowClose className="gs-ztray-close" onClose={onClose} game />}
       <WindowActions>{actions}</WindowActions>

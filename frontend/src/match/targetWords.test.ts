@@ -286,7 +286,7 @@ describe("target titles are whole sentences", () => {
       prompt: `${name}: ${words}`,
       about: { name },
       arrange: { targets: { least: 1, most: 1, ...targets } },
-    } as never);
+    });
 
   it.each([
     [

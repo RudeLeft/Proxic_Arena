@@ -630,12 +630,11 @@ export function tableOverlay({
       <WindowFacts.Provider
         value={{
           notice: game.notice,
-          actingFor:
+          playing:
             decision && mine && decision.actedForSeat !== mine.seatNumber
               ? playingFor(board, decision.actedForSeat)
-              : decision
-                ? voteLine(decision, board)
-                : null,
+              : null,
+          vote: decision ? voteLine(decision, board) : null,
           beside: traySubject(geometry),
         }}
       >

@@ -486,6 +486,7 @@ final class CardPicks {
                         // Forge's "card(s)" as plain words.
                         .replace(" card(s)", amount == 1 ? "" : " cards");
         boolean saysOr = what.contains("(or:");
+        what = EngineWords.orYouLose(what, player.getName());
         // What the cost does to the cards picked for it.
         CostPicks.Pay pay = CostPicks.of(cost == null ? null : cost.getClass().getSimpleName());
         forge.game.card.CardCollection chosen = new forge.game.card.CardCollection();

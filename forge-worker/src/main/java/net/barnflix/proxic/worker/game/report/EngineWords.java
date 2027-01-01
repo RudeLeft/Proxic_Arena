@@ -223,6 +223,11 @@ public final class EngineWords {
                 .replace(" to null", " to " + (gets == null ? "your opponent" : gets.getName()));
     }
 
+    /** What not paying costs [player], said to them: "(or: Bree loses 2 life.)" is "(or you lose 2 life.)". */
+    public static String orYouLose(String text, String player) {
+        return text.replaceAll("\\(or: " + Pattern.quote(player) + " loses (\\d+) life", "(or you lose $1 life");
+    }
+
     private static final Pattern ATTACH_TO = Pattern.compile("^(.+) - Select a card to attach to\\.$");
 
     /** "Hyena Umbra - Select a card to attach to.": what an Aura enchants, or anything else is attached to. */

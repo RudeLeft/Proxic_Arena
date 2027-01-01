@@ -114,7 +114,8 @@ export function ConfirmWindow({
   const asked = splitQuestion(decision.prompt);
   // An extra cost asked by what it does ("Sacrifice a creature to copy it?").
   const extra = decision.kind === "chooseNumberForKeywordCost" ? decision.about : null;
-  const title = triggerTitle(effect, name) ?? extra?.title ?? asked?.title ?? decision.prompt ?? "Yes or no?";
+  const title =
+    triggerTitle(effect, name) ?? extra?.title ?? asked?.title ?? decision.prompt ?? "Yes or no?";
   // What it does, under a title that doesn't say (Dredge: "Mill 5 cards and return it...").
   const says = effect ?? extra?.line ?? (act ? null : (decision.about?.effect ?? null));
   // The rest of the question, under it ("Bob's bid is 5 life."); never the title again.

@@ -38,7 +38,7 @@ describe("a window of cards stands clear of your hand", () => {
     const g = layoutGeometry({ width: 1920, height: 1080 });
     const card = { x: 1350, y: 340, w: 280, h: 400 };
     const { container } = render(
-      <WindowFacts.Provider value={{ notice: null, actingFor: null, beside: { card, left: 1250 } }}>
+      <WindowFacts.Provider value={{ notice: null, beside: { card, left: 1250 } }}>
         <Tray geometry={g} from="Staggershock" title="Choose a card" actions={null}>
           <p>One</p>
         </Tray>
