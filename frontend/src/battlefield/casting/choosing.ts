@@ -26,7 +26,7 @@ import { paysMana } from "./payPicks";
 import { overlaps, type Rect } from "../windows/chatPlace";
 import type { Snapshot } from "../../match/board";
 import type { Decision, DecisionOption } from "../../match/decision";
-import { countWords } from "../../base/words";
+import { counted } from "../../base/words";
 import type { Question } from "../board/interaction";
 import { T } from "../look/lookValues";
 
@@ -183,10 +183,10 @@ export function noTargetCast(done: Done, decision: Decision): boolean {
   return done.n === 0 && done.noun === "target" && decision.about?.kind === "spell";
 }
 
-/** "Done with 2 targets", "Done with one card", "Done with no target". */
+/** "Done with 2 targets", "Done with 1 card", "Done with no target". */
 export function doneWords(done: Done): string {
   if (done.n === 0) return `Done with no ${done.noun}`;
-  return `Done with ${done.n === 1 ? `one ${done.noun}` : countWords(done.n, done.noun)}`;
+  return `Done with ${counted(done.n, done.noun)}`;
 }
 
 /**

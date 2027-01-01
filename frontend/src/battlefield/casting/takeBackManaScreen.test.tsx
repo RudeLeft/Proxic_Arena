@@ -346,7 +346,7 @@ describe("no numbered gem on creatures tapped for Convoke", () => {
     expect(gemmed(c)).toEqual([]);
     // The Done stays (the owner's choice).
     const done = [...c.querySelectorAll("button")].map((b) => b.textContent);
-    expect(done).toContain("Done with One Card");
+    expect(done).toContain("Done with 1 Card");
   });
 
   it("a second creature clicked, the receipt in: no gem, at once and 1000 ms later", () => {

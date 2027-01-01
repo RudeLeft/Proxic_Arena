@@ -250,7 +250,7 @@ export function questionWindowAt({
         }
         geometry={geometry}
         busy={busy}
-        onStartOver={() => setDealt({ key: dealKey, clicks: [] })}
+        onStartOver={() => setDealt({ key: "", clicks: [] })}
         onDone={dealDone}
       />
     );

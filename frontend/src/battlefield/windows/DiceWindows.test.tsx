@@ -575,7 +575,7 @@ describe("several modes, ticked then Done", () => {
     expect(modes()[0]!.disabled).toBe(true);
     // A tick taken back.
     fireEvent.click(modes()[3]!);
-    expect(title()).toBe("Choose 2 (One Chosen)");
+    expect(title()).toBe("Choose 2 (1 Chosen)");
     fireEvent.click(modes()[2]!);
     fireEvent.click(done());
     expect(onDone).toHaveBeenCalledWith([
@@ -600,7 +600,7 @@ describe("several modes, ticked then Done", () => {
         1,
         0,
       ),
-    ).toBe("Choose one to 3 (one chosen)");
+    ).toBe("Choose one to 3 (1 chosen)");
     expect(
       modesTitle(
         {

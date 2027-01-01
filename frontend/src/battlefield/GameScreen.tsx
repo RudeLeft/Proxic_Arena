@@ -60,6 +60,7 @@ import {
   dealIds,
   dealingOf,
   dealReady,
+  dealStart,
   dealSteps,
   dealTakeBack,
   dealtCounts,
@@ -1966,7 +1967,11 @@ export function GameScreen({
   const [dealt, setDealt] = useState<{ key: string; clicks: string[] }>({ key: "", clicks: [] });
   const dealClicks = useMemo(
     () =>
-      dealing && dealt.key === dealKey && dealt.clicks.length <= dealing.total ? dealt.clicks : [],
+      dealing && dealt.key === dealKey && dealt.clicks.length <= dealing.total
+        ? dealt.clicks
+        : dealing
+          ? dealStart(dealing)
+          : [],
     [dealing, dealt, dealKey],
   );
   // Another question: that deal was taken, and its gems go
@@ -2213,7 +2218,7 @@ export function GameScreen({
       if (!minus || !id) return;
       event.stopPropagation();
       event.preventDefault();
-      setDealt({ key: dealKey, clicks: dealTakeBack(dealClicks, id) });
+      setDealt({ key: dealKey, clicks: dealTakeBack(dealing, dealClicks, id) });
     };
     document.addEventListener("click", onMinus, true);
     return () => document.removeEventListener("click", onMinus, true);

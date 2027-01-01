@@ -14,7 +14,9 @@ import { notePlace } from "./choosing";
 import {
   dealClick,
   dealLeft,
+  dealLine,
   dealReady,
+  dealStart,
   dealSteps,
   dealTakeBack,
   dealtCounts,
@@ -130,10 +132,11 @@ describe("damage dealt by clicking (dealing.ts)", () => {
   });
 
   it("the − takes back one point from that card only", () => {
+    const d = dealingOf(fight(false), board())!;
     const clicks = ["card:1", "card:2", "card:1"];
-    expect(dealTakeBack(clicks, "card:1")).toEqual(["card:1", "card:2"]);
-    expect(dealTakeBack(clicks, "card:7")).toEqual(clicks);
-    expect(dealtCounts(dealTakeBack(clicks, "card:2"))).toEqual(new Map([["card:1", 2]]));
+    expect(dealTakeBack(d, clicks, "card:1")).toEqual(["card:1", "card:2"]);
+    expect(dealTakeBack(d, clicks, "card:7")).toEqual(clicks);
+    expect(dealtCounts(dealTakeBack(d, clicks, "card:2"))).toEqual(new Map([["card:1", 2]]));
   });
 
   it("Done lights only when all is assigned; trample needs lethal on each blocker first", () => {
@@ -182,6 +185,13 @@ describe("damage dealt by clicking (dealing.ts)", () => {
     expect(dealSteps(d, ["card:1", "player:2", "card:1"])).toEqual(
       divideSteps("divideAsYouChoose", 3, [2, 1]),
     );
+    // Each target starts with its 1, which the − never takes.
+    expect(dealStart(d)).toEqual(["card:1", "player:2"]);
+    expect(dealLine(d, dealStart(d))).toBe(
+      "Each target has 1. Choose a target to give it the last 1.",
+    );
+    expect(dealTakeBack(d, ["card:1", "player:2", "card:1"], "player:2")).toHaveLength(3);
+    expect(dealTakeBack(d, ["card:1", "player:2", "card:1"], "card:1")).toEqual(dealStart(d));
     // Not its first share: the page is answering it already.
     const later = { ...split, arrange: { divide: { ...split.arrange!.divide!, at: 1 } } };
     expect(dealingOf(later as Decision, board())).toBeNull();

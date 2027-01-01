@@ -152,7 +152,7 @@ describe("the hand-size discard needs a pick and Discard", () => {
 
   it("the button: grey until picked, then names the card (the canvas's words)", () => {
     expect(discardWords([], 1)).toEqual({
-      word: "Discard one",
+      word: "Discard 1",
       sub: "Choose a card",
       note: "Choose a card in your hand.",
       ready: false,
@@ -173,7 +173,7 @@ describe("the hand-size discard needs a pick and Discard", () => {
     expect(discardWords(["Shock"], 2)).toEqual({
       word: "Discard 2",
       sub: "1 of 2 chosen",
-      note: "One chosen. Choose one more.",
+      note: "1 chosen. Choose 1 more.",
       ready: false,
     });
     expect(discardWords(["Shock", "Overrun"], 2).word).toBe("Discard 2 cards");

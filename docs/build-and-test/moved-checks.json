@@ -1,26 +1,6 @@
 [
   {
-    "was": "expect(box?.x ?? 99, \"the chat should open on the left\").toBeLessThan(10)",
-    "now": "match-concede: the same check allows 40: the chat stands inside the gold edge, and clearOfGoldEdge measures it."
-  },
-  {
-    "was": "expect.soft(looks[0]!.chat?.y ?? 0).toBeGreaterThanOrEqual(1080 - 62)",
-    "now": "match-next-label: the same check with 66: the corner buttons stand 4 px higher, clear of the gold edge."
-  },
-  {
-    "was": "expect(x).toBeVisible()",
-    "now": "deck-builder-looks: the same check on the bin that took the x's place (`bin`)."
-  },
-  {
-    "was": "expect(printWindow(page).getByText(\"Closing the window stops it too.\")).toBeVisible()",
-    "now": "deck-builder-print: the Stop button shows in its place; Stop ends the printing and leaves the window open."
-  },
-  {
-    "was": "expect(note(page)).toContainText(w, QUICK)",
-    "now": "match-states: the same words read by wordsOf, each mana picture as its symbol."
-  },
-  {
-    "was": "expect(line).toContainText(w, QUICK)",
-    "now": "match-states: the same words read by wordsOf, each mana picture as its symbol."
+    "was": "expect(split.locator(\".gs-deal-why\")).toHaveText(\"Each target gets at least 1.\")",
+    "now": "match-ordering: each target starts with its 1, so the split can't lack one; the line \"Each target has 1.\" is read there, and orderingClicks.test.tsx holds that the minus never takes that 1."
   }
 ]

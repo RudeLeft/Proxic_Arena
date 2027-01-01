@@ -343,7 +343,7 @@ describe("picks stay in the window, signed, and can be taken back", () => {
     expect(picked.querySelector(".bf-gem")?.textContent).toBe("1");
     // The gold Done with the count.
     expect(
-      [...c.querySelectorAll("button")].some((b) => b.textContent === "Done with One Card"),
+      [...c.querySelectorAll("button")].some((b) => b.textContent === "Done with 1 Card"),
     ).toBe(true);
     fireEvent.click(picked);
     expect(socket.answers.at(-1)).toEqual([asked, "unpick:card:70"]);

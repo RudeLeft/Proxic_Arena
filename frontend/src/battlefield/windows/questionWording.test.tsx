@@ -373,7 +373,7 @@ describe("W1 discard.ts", () => {
       ready: false,
     });
     expect(discardWords(["Shock"], 2).sub).toBe("1 of 2 chosen");
-    expect(discardWords(["Shock"], 2).note).toBe("One chosen. Choose one more.");
+    expect(discardWords(["Shock"], 2).note).toBe("1 chosen. Choose 1 more.");
     expect(discardWords(["Shock", "Bolt"], 2).word).toBe("Discard 2 cards");
   });
 });
@@ -910,7 +910,7 @@ describe("W1 DiceWindows", () => {
     expect(modesTitle({ ...modes, budget: 5, repeat: true }, 0, 3)).toBe(
       "Choose modes: 3 of 5 paw prints used",
     );
-    expect(modesTitle(modes, 1, 0)).toBe("Choose 2 (one chosen)");
+    expect(modesTitle(modes, 1, 0)).toBe("Choose 2 (1 chosen)");
     expect(modesTitle({ ...modes, num: 3, min: 1 }, 2, 0)).toBe("Choose one to 3 (2 chosen)");
     const d = decision({
       kind: "chooseModeForAbility",
@@ -923,7 +923,7 @@ describe("W1 DiceWindows", () => {
     });
     const c = render(<ModesWindow {...common(d, board())} onDone={vi.fn()} />).container;
     fireEvent.click(c.querySelector(".gs-mode")!);
-    expect(text(c, ".gs-modes-done")).toBe("Choose One More");
+    expect(text(c, ".gs-modes-done")).toBe("Choose 1 More");
   });
   it("a Season mode's paw prints in brackets", () => {
     const d = decision({
@@ -979,7 +979,12 @@ describe("W1 the opening hand window", () => {
     card("card:6", "Giant"),
     card("card:7", "Shock", { kind: "instant", types: "Instant" }),
   ];
-  const opening = (d: Decision, mulligans: number, onPutBack = vi.fn()) =>
+  const opening = (
+    d: Decision,
+    mulligans: number,
+    onPutBack = vi.fn(),
+    more: { others?: object[]; onBegin?: () => void } = {},
+  ) =>
     render(
       <OpeningHand
         area={{ x: 0, w: 1600, h: 1000 }}
@@ -990,13 +995,14 @@ describe("W1 the opening hand window", () => {
           players: [
             { seat: 1, name: "Alice", life: 20, mulligans, counters: [] },
             { seat: 2, name: "Bob", life: 20, mulligans: 3, counters: [] },
+            ...(more.others ?? []),
           ] as never,
         })}
         busy={false}
         artUrl={(a) => a}
         onAnswer={vi.fn()}
         onPutBack={onPutBack}
-        onBegin={vi.fn()}
+        onBegin={more.onBegin ?? vi.fn()}
       />,
     ).container;
   it("keep or mulligan", () => {
@@ -1012,7 +1018,38 @@ describe("W1 the opening hand window", () => {
     expect(text(c, ".gs-opening-line")).toBe("7 cards, 3 lands. Bob mulliganed 3 times.");
     const buttons = [...c.querySelectorAll(".gs-opening-button")].map((b) => b.textContent);
     expect(buttons[0]).toBe("Keep These 7");
-    expect(buttons[1]).toContain("Draw 7 again and put one back");
+    expect(buttons[1]).toContain("Draw 7 again and put 1 back");
+  });
+  it("3 players: the first mulligan is free, and the next costs one card", () => {
+    const keep = decision({
+      kind: "mulliganKeepHand",
+      options: [option("mulligan:keep"), option("mulligan:again")],
+    });
+    const others = [{ seat: 3, name: "Cleo", life: 40, mulligans: 0, counters: [] }];
+    const again = (mulligans: number) =>
+      opening(keep, mulligans, vi.fn(), { others }).querySelectorAll(".gs-opening-button")[1]!
+        .textContent;
+    expect(again(0)).toContain("Draw 7 again, free this time");
+    expect(again(1)).toContain("Draw 7 again and put 1 back");
+  });
+  it("one Leyline: a question about that card, alone and marked, answered by its buttons", () => {
+    const d = decision({
+      kind: "chooseSaToActivateFromOpeningHand",
+      options: [option("opening:card:4", { objectId: "card:4" })],
+    });
+    const onBegin = vi.fn();
+    const c = opening(d, 0, vi.fn(), { onBegin });
+    expect(text(c, ".gs-opening-title")).toBe("Begin with It on the Battlefield?");
+    expect(text(c, ".gs-opening-line")).toBe(
+      "Bear may start the game on your side. Bob mulliganed 3 times.",
+    );
+    expect(c.querySelectorAll(".gs-opening-card")).toHaveLength(1);
+    expect(c.querySelector(".gs-opening-card.gs-opening-on")).not.toBeNull();
+    const buttons = [...c.querySelectorAll<HTMLButtonElement>(".gs-opening-button")];
+    expect(buttons.map((b) => b.textContent)).toEqual(["Begin with It", "Keep It in Hand"]);
+    fireEvent.click(buttons[0]!);
+    fireEvent.click(buttons[1]!);
+    expect(onBegin.mock.calls).toEqual([[["card:4"]], [[]]]);
   });
   it("the cards to put back", () => {
     const d = decision({
@@ -1076,7 +1113,7 @@ describe("W1 the opening hand window", () => {
     );
     expect(text(c, ".gs-opening-button")).toBe("Use None");
     fireEvent.click(c.querySelectorAll<HTMLButtonElement>(".gs-opening-card")[0]!);
-    expect(text(c, ".gs-opening-button")).toBe("Use One");
+    expect(text(c, ".gs-opening-button")).toBe("Use 1");
     expect(c.textContent).not.toMatch(/battlefield/i);
   });
 });

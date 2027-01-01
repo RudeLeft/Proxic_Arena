@@ -301,7 +301,7 @@ test("wrong click, take-back, Enter / Esc, the may once, Cancel's words, Done at
       options: libIds.slice(1).map((id) => ({ actionId: id, label: "a card", objectId: id })),
     });
     await expect(guest.locator(".gs-win-tile-picked .bf-gem").first()).toBeVisible(QUICK);
-    await expect(guest.locator(".gs-targets-done")).toHaveText("Done with One Card");
+    await expect(guest.locator(".gs-targets-done")).toHaveText("Done with 1 Card");
     await shot(guest, join(SHOTS, "7-guest-search-tray-gem-done.png"));
   } finally {
     await clearEverything(host).catch(() => undefined);

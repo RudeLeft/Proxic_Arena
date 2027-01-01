@@ -152,7 +152,7 @@ test("the gold gem, one click for one pick, Done for several, take-back; the oth
     await expect(card(guest, ids[0]!)).toHaveAttribute("data-gem", "1", QUICK);
     await expect(guest.locator(`.bf-gem[data-gem="1"]`)).toHaveCount(1);
     await expect(gPanel.locator(".gs-pick-count")).toHaveText("1 of 2", QUICK);
-    await expect(gPanel.locator(".gs-targets-done")).toHaveText("Done with One Target");
+    await expect(gPanel.locator(".gs-targets-done")).toHaveText("Done with 1 Target");
     h.send({ type: "MATCH_ASKING", seat: g.seat, doing: "Choosing targets", subject: ids[0] });
     await expect(host.locator(`.gs-their-ring[data-subject="${ids[0]}"]`)).toBeVisible(QUICK);
     // The owner's choice: in their colour, red (colours.ts `theirs`), never gold.

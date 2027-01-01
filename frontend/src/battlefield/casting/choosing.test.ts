@@ -150,7 +150,7 @@ describe("one pick is its click; several wait for a gold Done with the count", (
       picking: picking(["card:3"], { most: 3 }),
     });
     expect(doneOf(window)).toEqual({ actionId: null, n: 1, noun: "card" });
-    expect(doneWords(doneOf(window)!)).toBe("Done with one card");
+    expect(doneWords(doneOf(window)!)).toBe("Done with 1 card");
     // A required pick still owed: no Done.
     expect(doneOf({ ...window, mandatory: true })).toBeNull();
   });

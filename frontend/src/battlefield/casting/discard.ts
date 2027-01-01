@@ -11,7 +11,7 @@
 // Pure, so it is tested without a board.
 
 import type { Decision } from "../../match/decision";
-import { capitalNumber, countWords, numberWord } from "../../base/words";
+import { countWords } from "../../base/words";
 import { fitted } from "../plate/actFit";
 
 /** Forge's question: discard down to the maximum hand size. */
@@ -59,16 +59,16 @@ export function discardWords(
   if (k === 0) {
     const sub = count === 1 ? "Choose a card" : `Choose ${countWords(count, "card")}`;
     return {
-      word: `Discard ${numberWord(count)}`,
+      word: `Discard ${count}`,
       sub,
       note: `${sub} in your hand.`,
       ready: false,
     };
   }
   return {
-    word: `Discard ${numberWord(count)}`,
+    word: `Discard ${count}`,
     sub: `${k} of ${count} chosen`,
-    note: `${capitalNumber(k)} chosen. Choose ${numberWord(count - k)} more.`,
+    note: `${k} chosen. Choose ${count - k} more.`,
     ready: false,
   };
 }

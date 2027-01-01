@@ -589,7 +589,7 @@ export async function question(page: Page): Promise<{ heading: string; prompt: s
 /**
  * What this player is asked, read off the screen, for a scripted game to
  * decide its move: the window's title ("Choose a target", "Pay the mana"),
- * the opening window's ("Keep this hand?", "Put one card back", "Your
+ * the opening window's ("Keep this hand?", "Put 1 card back", "Your
  * opening hand", "Play first or draw first?"); with no window, the button
  * that asks, by name -- "Pay the mana" (Cancel), "Declare attackers" or "Declare blockers" (the
  * combat button), "Discard a card" (the discard button), "Your move" (the

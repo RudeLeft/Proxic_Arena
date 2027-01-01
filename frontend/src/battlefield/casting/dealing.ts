@@ -123,6 +123,11 @@ export function dealtCounts(clicks: readonly string[]): Map<string, number> {
   return out;
 }
 
+/** The clicks a deal starts with: a divided split gives each target its 1 (CR 601.2d). */
+export function dealStart(d: Dealing): string[] {
+  return d.kind === "divide" && d.targets.length <= d.total ? d.targets.map((t) => t.id) : [];
+}
+
 /** Points still to give. */
 export function dealLeft(d: Dealing, clicks: readonly string[]): number {
   return d.total - clicks.length;
@@ -137,10 +142,10 @@ export function dealClick(d: Dealing, clicks: readonly string[], id: string): st
   return [...clicks, id];
 }
 
-/** The − on a gem: one point taken back from [id] (its last). */
-export function dealTakeBack(clicks: readonly string[], id: string): string[] {
+/** The − on a gem: one point taken back from [id] (its last), never the 1 it starts with. */
+export function dealTakeBack(d: Dealing, clicks: readonly string[], id: string): string[] {
   const at = clicks.lastIndexOf(id);
-  return at < 0 ? [...clicks] : [...clicks.slice(0, at), ...clicks.slice(at + 1)];
+  return at < dealStart(d).length ? [...clicks] : [...clicks.slice(0, at), ...clicks.slice(at + 1)];
 }
 
 /**
@@ -200,6 +205,8 @@ export function dealLine(d: Dealing, clicks: readonly string[]): string {
   const left = dealLeft(d, clicks);
   if (left === 0) return `All ${d.total} assigned.`;
   const unit = d.what === "counters" ? "1 counter" : d.what === "damage" ? "1 damage" : "1";
+  if (d.kind === "divide" && clicks.length > 0 && clicks.length === dealStart(d).length)
+    return `Each target has 1. Choose a target to give it ${left === 1 ? "the last 1" : `1 more. ${left} left`}.`;
   const lead =
     clicks.length > 0
       ? ""

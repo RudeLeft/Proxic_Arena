@@ -10,7 +10,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import cardBack from "../../assets/card-back.webp";
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { Decision } from "../../match/decision";
-import { capital, capitalNumber, countWords, numberWord, timesWord } from "../../base/words";
+import { headingFor, headingOf } from "../../match/questionWords";
+import { capital, counted, countWords, numberWord, timesWord } from "../../base/words";
 import { cardNoteAttrs } from "../sigils/ControlNote";
 import { PeekHint, WindowButton, WindowFactLines, WindowShell } from "./GameWindow";
 import { PickGem } from "../casting/PickGem";
@@ -62,6 +63,11 @@ export function toGo(decision: Decision): number {
 /** "once", "twice", "3 times" (`timesWord`). */
 export function times(n: number): string {
   return timesWord(n);
+}
+
+/** What another mulligan costs: [back] cards, or none yet. */
+function againWords(back: number): string {
+  return back > 0 ? `Draw 7 again and put ${back} back` : "Draw 7 again, free this time";
 }
 
 /** What the viewer's own hand did this update, before the first turn. */
@@ -145,9 +151,11 @@ export function OpeningHand({
   const winRef = useRef<HTMLDivElement>(null);
   const leaving = useOpeningMotion(winRef, board, closing, delay);
   useHurry(winRef, true);
-  const hand = board.hand;
+  let hand = board.hand;
   const me = board.players.find((p) => p.seat === board.seat);
   const mulligans = me?.mulligans ?? 0;
+  // With 3 or more players the first mulligan is free (CR 103.5c).
+  const free = board.players.length > 2 ? 1 : 0;
   // How many times the other players mulliganed: public.
   const theirs = board.players
     .filter((p) => p.seat !== board.seat && (p.mulligans ?? 0) > 0)
@@ -173,10 +181,11 @@ export function OpeningHand({
   }[];
   let pickable: (card: SnapshotCard) => boolean = () => false;
   let most = 0;
+  let alone: SnapshotCard | null = null;
 
   if (kind === "chooseStartingPlayer") {
     // The owner's choice: the question as the title; the line says why you choose.
-    title = "Play first or draw first?";
+    title = headingOf(decision) ?? headingFor(kind);
     line = decision.prompt ?? "";
     buttons = decision.options.map((o, i) => ({
       key: o.actionId,
@@ -223,7 +232,7 @@ export function OpeningHand({
             {
               key: again.actionId,
               word: "Mulligan",
-              sub: `Draw 7 again and put ${numberWord(mulligans + 1)} back`,
+              sub: againWords(mulligans + 1 - free),
               quiet: true,
               act: () => onAnswer(again.actionId),
             },
@@ -233,10 +242,10 @@ export function OpeningHand({
   } else if (kind === "tuckCardsViaMulligan") {
     most = toGo(decision);
     const left = most - picked.length;
-    title = `Put ${countWords(most, "card")} back`;
+    title = `Put ${counted(most, "card")} back`;
     line =
       left > 0
-        ? `Choose the cards that go to the bottom of your library. ${capitalNumber(left)} more to go.`
+        ? `Choose the cards that go to the bottom of your library. ${left} more to go.`
         : `${most === 1 ? "This one goes" : "These go"} to the bottom of your library.`;
     pickable = (card) => !!optionFor(decision, card);
     buttons =
@@ -255,7 +264,7 @@ export function OpeningHand({
       buttons.push({
         key: "again",
         word: "Mulligan",
-        sub: `Draw 7 again and put ${numberWord(most + 1)} back`,
+        sub: againWords(most + 1),
         quiet: true,
         act: () =>
           onPutBack(
@@ -266,6 +275,8 @@ export function OpeningHand({
   } else {
     // Leyline of the Void and the like: begin the game with it in play.
     most = hand.length;
+    // Only the cards that may be used: the rest of the hand has no part in it.
+    hand = hand.filter((card) => optionFor(decision, card));
     title = "Your opening hand";
     // The owner's choice: the question in the window's line, not on the cards.
     // A Chancellor is only shown, never put onto the battlefield.
@@ -282,10 +293,28 @@ export function OpeningHand({
     buttons = [
       {
         key: "begin",
-        word: `${use ? "Use" : "Begin with"} ${picked.length > 0 ? numberWord(picked.length) : "none"}${use ? "" : " on the battlefield"}`,
+        word: `${use ? "Use" : "Begin with"} ${picked.length || "none"}${use ? "" : " on the battlefield"}`,
         act: () => onBegin(picked),
       },
     ];
+    // One card: the question is about it, and there is nothing to pick.
+    alone = hand.length === 1 ? hand[0]! : null;
+    if (alone) {
+      const id = alone.id;
+      title = use ? "Use it from your opening hand?" : "Begin with It on the Battlefield?";
+      line = [use ? "" : `${alone.name} may start the game on your side.`, theirs]
+        .filter(Boolean)
+        .join(" ");
+      buttons = [
+        { key: "begin", word: use ? "Use it" : "Begin with it", act: () => onBegin([id]) },
+        {
+          key: "keep",
+          word: use ? "Don't use it" : "Keep it in hand",
+          quiet: true,
+          act: () => onBegin([]),
+        },
+      ];
+    }
   }
 
   if (waiting || closing) buttons = [];
@@ -310,10 +339,10 @@ export function OpeningHand({
         <ul className="gs-opening-hand">
           {hand.map((card) => {
             const can = pickable(card);
-            const on = picked.includes(card.id);
+            const on = picked.includes(card.id) || alone === card;
             // A card that can't be chosen now stays
             // reachable by Tab (its name note shows), and a click does nothing.
-            const still = !can || busy || waiting || closing;
+            const still = !can || busy || waiting || closing || alone !== null;
             return (
               <li key={card.id} data-card-id={card.id}>
                 <button
@@ -335,7 +364,9 @@ export function OpeningHand({
                     </span>
                   )}
                   {/* The owner's choice: picked to start on the battlefield: the gold tick gem. */}
-                  {on && kind === "chooseSaToActivateFromOpeningHand" && <PickGem corner="top" />}
+                  {on && !alone && kind === "chooseSaToActivateFromOpeningHand" && (
+                    <PickGem corner="top" />
+                  )}
                   {/* Its back, laid over it while it is face down on its way. */}
                   <img className="gs-opening-cardback" src={cardBack} alt="" draggable={false} />
                 </button>
@@ -598,7 +629,11 @@ function useOpeningMotion(
     const win = winRef.current;
     if (!closing || !win || reducedMotion() || typeof win.animate !== "function") return;
     const wr = win.getBoundingClientRect();
-    win.animate(
+    const fades: Animation[] = [];
+    const fade = (el: Element, frames: Keyframe[], how: KeyframeAnimationOptions) =>
+      fades.push(el.animate(frames, how));
+    fade(
+      win,
       [{ backgroundColor: tint(COLOUR.black, 0.66) }, { backgroundColor: tint(COLOUR.black, 0) }],
       {
         duration: KEEP_FADE_MS,
@@ -607,7 +642,7 @@ function useOpeningMotion(
       },
     );
     for (const part of win.querySelectorAll<HTMLElement>(".gs-opening-head, .gs-opening-buttons"))
-      part.animate([{ opacity: 1 }, { opacity: 0 }], {
+      fade(part, [{ opacity: 1 }, { opacity: 0 }], {
         duration: KEEP_FADE_MS,
         easing: "ease-out",
         fill: "forwards",
@@ -630,7 +665,8 @@ function useOpeningMotion(
           : null;
       const turn = m ? (Math.atan2(m.b, m.a) * 180) / Math.PI : 0;
       const s = ((fan.offsetHeight || to.h) * (m ? Math.hypot(m.a, m.b) : 1)) / at.h;
-      card.animate(
+      fade(
+        card,
         [
           { transform: "none" },
           {
@@ -645,6 +681,8 @@ function useOpeningMotion(
         },
       );
     }
+    // A Leyline in the hand: the same window asks once more, and is there again.
+    return () => fades.forEach((f) => f.cancel());
   }, [closing, winRef]);
   // A ghost is gone once its movement has ended (or long after, hurried or not).
   useEffect(() => {

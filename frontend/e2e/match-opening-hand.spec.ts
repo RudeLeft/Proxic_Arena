@@ -93,7 +93,7 @@ test("the opening hand: play or draw, a mulligan put back by clicking, a Leyline
             const buttons = page.locator(".gs-opening-button");
             // The question's kind, not its words (PROTO-006).
             if ((await window.getAttribute("data-kind", SOON)) === "tuckCardsViaMulligan") {
-              expect(title).toMatch(/^Put one card back/i);
+              expect(title).toMatch(/^Put 1 card back/i);
               await page.locator(".gs-opening-card:not(.gs-opening-still)").first().click(SOON);
               await expect(page.locator(".gs-opening-back")).toHaveCount(1);
               await buttons.first().click(SOON);
@@ -113,19 +113,25 @@ test("the opening hand: play or draw, a mulligan put back by clicking, a Leyline
                   .toMatch(/mulliganed once/i);
                 toldMulligan = true;
               }
-            } else if (/Which cards start on the battlefield\?/i.test(line) && !ticked) {
-              const card = page.locator(".gs-opening-card:not(.gs-opening-still)").first();
+            } else if (/^Begin with it on the battlefield/i.test(title) && !ticked) {
+              // The Leyline alone, in the window Keep had just faded: there to be seen again.
+              const card = page.locator(".gs-opening-card");
+              await expect(card).toHaveCount(1);
               const name = await cardNameOf(card);
-              await card.click(SOON);
-              await expect(buttons.first()).toHaveText(/Begin with one on the battlefield/i);
+              expect(line).toContain(`${name} may start the game on your side.`);
+              for (const part of [".gs-opening-head", ".gs-opening-card", ".gs-opening-buttons"])
+                await expect
+                  .poll(() =>
+                    page
+                      .locator(part)
+                      .first()
+                      .evaluate((el) => getComputedStyle(el).opacity),
+                  )
+                  .toBe("1");
+              await expect(buttons).toHaveText([/Begin with it/i, /Keep it in hand/i]);
               ticked = { page, name };
               await buttons.first().click(SOON);
-            } else if (
-              page === host &&
-              /Keep this hand/i.test(title) &&
-              !mulliganed &&
-              !/start on the battlefield/.test(line)
-            ) {
+            } else if (page === host && /Keep this hand/i.test(title) && !mulliganed) {
               await page.locator(".gs-opening-button", { hasText: "Mulligan" }).click(SOON);
               mulliganed = true;
             } else {

@@ -436,6 +436,9 @@ export function headingOf(decision: {
   // The game's own question as the title.
   const asked = askedTitle(decision);
   if (asked) return asked.title;
+  // With 3 or more players the answers are their names.
+  if (decision.kind === "chooseStartingPlayer" && decision.options.length > 2)
+    return "Who goes first?";
   if (decision.kind !== "chooseModeForAbility") return null;
   const modes = decision.arrange?.modes;
   return modes

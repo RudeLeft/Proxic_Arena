@@ -6,7 +6,14 @@
 
 import type { Geometry } from "../board/layoutTypes";
 import { Bubble, WindowButton, type Anchor } from "./GameWindow";
-import { dealLine, dealReady, dealTitle, dealWhy, type Dealing } from "../casting/dealing";
+import {
+  dealLine,
+  dealReady,
+  dealStart,
+  dealTitle,
+  dealWhy,
+  type Dealing,
+} from "../casting/dealing";
 
 export function DealWindow({
   dealing,
@@ -42,7 +49,7 @@ export function DealWindow({
           <WindowButton
             look="second"
             data-key="esc"
-            disabled={busy || clicks.length === 0}
+            disabled={busy || clicks.length === dealStart(dealing).length}
             onClick={onStartOver}
           >
             Start over

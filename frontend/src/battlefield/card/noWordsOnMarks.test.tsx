@@ -232,11 +232,17 @@ describe("the opening hand: no words on a card, a mark for each pick", () => {
       kind: "chooseSaToActivateFromOpeningHand",
       mandatory: false,
       prompt: "Begin the game with any of these on the battlefield?",
-      options: [{ actionId: "opening:card:30", objectId: "card:30", label: "card:30" }],
+      options: ["card:30", "card:31"].map((id) => ({
+        actionId: `opening:${id}`,
+        objectId: id,
+        label: id,
+      })),
     });
     expect(wordsOf(c.querySelector(".gs-opening-line"))).toBe(
       "Which cards start on the battlefield? They aren't cast, and nothing is paid. Bob mulliganed once.",
     );
+    // Only the cards that may start there, not the whole hand.
+    expect(cards(c)).toHaveLength(2);
     for (const li of cards(c)) expect(wordsOf(li)).toBe("");
     fireEvent.click(cards(c)[0]!.querySelector("button")!);
     for (const li of cards(c)) expect(wordsOf(li)).toBe("");

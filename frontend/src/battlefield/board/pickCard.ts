@@ -121,6 +121,8 @@ export function pickCard({
     );
     if (move.answer) answer(move.answer);
   };
+  // "Which mana?" is open for this land: another click on it changes nothing.
+  if (decision?.kind === "chooseManaAbility" && question?.onBoard.has(objectId)) return;
   // The owner's choice: dealing damage: a blocker, a target or a
   // life total clicked gets 1 more, while any is left.
   if (dealing) {

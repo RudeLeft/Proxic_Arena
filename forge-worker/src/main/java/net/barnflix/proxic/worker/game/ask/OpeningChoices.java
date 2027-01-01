@@ -267,7 +267,7 @@ final class OpeningChoices {
                             "chooseStartingPlayer",
                             new java.util.ArrayList<>(byId.keySet()),
                             true,
-                            why + " Who starts this game?",
+                            why,
                             pending -> seat.host.publishDecision(pending, labels));
             Player chosen = byId.get(choice);
             return chosen == null ? player : chosen;

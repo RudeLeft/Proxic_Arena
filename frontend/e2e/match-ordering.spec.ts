@@ -366,15 +366,11 @@ test("ordering and damage by clicking; the note clear of gems; the title at the 
     const split = gPanel.locator('.gs-win[data-kind="divideAsYouChoose"]');
     await expect(split.locator(".gs-win-title")).toHaveText("Divide 3 Damage", QUICK);
     const splitLeft = split.locator(".gs-deal-left");
-    for (const want of ["2", "1", "0"]) {
-      expect(await realClick(guest, card(guest, theirs[0]!))).toBe(true);
-      await expect(splitLeft).toHaveAttribute("data-left", want, QUICK);
-    }
-    await expect(split.locator(".gs-deal-why")).toHaveText("Each target gets at least 1.");
-    await snap(guest, "6a-guest-divide-each-needs-one.png");
-    await guest.keyboard.press("Escape");
-    for (const t of [card(guest, theirs[0]!), card(guest, theirs[0]!), life])
-      expect(await realClick(guest, t)).toBe(true);
+    // Each target has its 1 from the start: one click gives out the last.
+    await expect(splitLeft).toHaveAttribute("data-left", "1", QUICK);
+    await expect(splitLeft).toContainText("Each target has 1.", QUICK);
+    await snap(guest, "6a-guest-divide-each-has-one.png");
+    expect(await realClick(guest, card(guest, theirs[0]!))).toBe(true);
     await expect(splitLeft).toHaveAttribute("data-left", "0", QUICK);
     await snap(guest, "6b-guest-divide-two-and-one.png");
     expect(await realClick(guest, split.locator("[data-deal-done]"))).toBe(true);

@@ -365,7 +365,7 @@ describe("a choice that can't be picked stands in its place", () => {
     expect(rows(c)).toEqual(MODES);
     const counter = c.querySelector<HTMLElement>(".gs-win .gs-modes > li button")!;
     fireEvent.click(counter);
-    expect(wordsOf(c.querySelector(".gs-modes-done"))).toBe("Choose One More");
+    expect(wordsOf(c.querySelector(".gs-modes-done"))).toBe("Choose 1 More");
   });
 
   it("a choose-one card says it the same way: Izzet Charm with nothing to counter", () => {
@@ -816,6 +816,10 @@ describe("paying", () => {
     expect(colors.map((b) => b.querySelector("span")?.textContent)).toEqual(["Red", "Colorless"]);
     expect(colors[0]!.querySelector("small")?.textContent).toBe("Pay 1 energy");
     expect(win.textContent).not.toContain("highlighted");
+    // The land clicked again: still the one window, and nothing is answered.
+    fireEvent.click(c.querySelector('[data-object-id="card:62"]')!);
+    expect(c.querySelectorAll(".gs-bubble")).toHaveLength(1);
+    expect(socket.answers).toEqual([]);
     fireEvent.click(colors[1]!);
     expect(socket.answers).toEqual(["mana:ability:1:card:62"]);
   });

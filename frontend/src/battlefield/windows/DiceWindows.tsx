@@ -699,7 +699,7 @@ export function RoomWindow(props: Common & { next: NonNullable<ReturnType<typeof
 /**
  * The title of a modes window: what to choose, and how far
  * along. "Choose modes: 3 of 5 paw prints used",
- * "Choose 2 (one chosen)", "Choose one to 3 (2 chosen)"; nothing in
+ * "Choose 2 (1 chosen)", "Choose one to 3 (2 chosen)"; nothing in
  * brackets before the first is chosen.
  */
 export function modesTitle(
@@ -709,7 +709,7 @@ export function modesTitle(
   offered = Infinity,
 ): string {
   if (modes.budget != null) return `Choose modes: ${used} of ${modes.budget} paw prints used`;
-  const so = count > 0 ? ` (${numberWord(count)} chosen)` : "";
+  const so = count > 0 ? ` (${count} chosen)` : "";
   // The owner's choice: the card's own header.
   return `${modesHeading(modes.min, modes.num, offered)}${so}`;
 }
@@ -717,7 +717,7 @@ export function modesTitle(
 /**
  * (owner: tick them, then Done) a card that
  * chooses several modes: every mode in one window, ticked (or counted,
- * when a mode may be taken again), "Choose two (one chosen)"; modes that can't
+ * when a mode may be taken again), "Choose 2 (1 chosen)"; modes that can't
  * be added any more dim; Done gives the screen the modes in order, which
  * answers the game's one-mode-at-a-time questions from them.
  */
@@ -762,7 +762,7 @@ export function ModesWindow(props: Common & { onDone: (labels: string[]) => void
           disabled={busy || !enough}
           onClick={() => onDone(plan())}
         >
-          {enough ? "Done" : `Choose ${numberWord(Math.max(1, modes.min - count))} more`}
+          {enough ? "Done" : `Choose ${Math.max(1, modes.min - count)} more`}
         </WindowButton>
       }
     >
