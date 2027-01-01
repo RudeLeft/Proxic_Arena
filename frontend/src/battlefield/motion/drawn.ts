@@ -36,6 +36,8 @@ export interface Drawn {
   fit?: boolean;
   /** Its rules text, for a card with no picture (CardFace's `text`). */
   text?: string | null | undefined;
+  /** A trigger or ability with no picture: drawn as the stack's plaque, `text` its words. */
+  plaque?: boolean;
   /** A table card with no picture: its name on its colour (CardFace's `hue`). */
   hue?: Hue | undefined;
   /** A token: an engraved plate in place of its name on its colour (CardFace's `engraved`). */

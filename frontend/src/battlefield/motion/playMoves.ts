@@ -27,7 +27,7 @@ import { type Pose, poseOf, SHOW_MS, showAt, showFrames, type TileChange } from 
 import { LEVEL } from "../look/layers";
 import { T } from "../look/lookValues";
 import { drawnWhole } from "./stackPlaces";
-import { STACK_KIND } from "../card/CardFace";
+import { stackFace } from "./stackFace";
 import { closeUpOf } from "../../cards/closeUp";
 import { centreOf } from "./arcs";
 import { TETHERS_GONE_MS } from "./boardTimes";
@@ -264,17 +264,7 @@ export function playMoves(
           const side = s.seat === undefined || s.seat === viewerSeat ? "viewer" : "opponent";
           const whole = drawnWhole(s, onStack.box.scale);
           flips.push({
-            name: s.name,
-            look: "artifact",
-            type: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
-            fit: true,
-            pt: "",
-            art: s.art ? artUrl(s.art) : null,
-            crop: s.crop ? artUrl(s.crop) : null,
-            faceDown: s.name === "Face-down",
-            known: false,
-            cost: s.manaCost ?? null,
-            side,
+            ...stackFace(s, side, artUrl),
             id: s.id,
             box: onStack.box,
             origin: { x: 0, y: 0 },

@@ -20,7 +20,8 @@ import {
 } from "../board/copies";
 import { reducedMotion } from "./reducedMotion";
 import type { BadgeChange } from "../board/piles";
-import { figure, lookOf, shortType, STACK_KIND } from "../card/CardFace";
+import { figure, lookOf, shortType } from "../card/CardFace";
+import { stackFace } from "./stackFace";
 import { LEVEL } from "../look/layers";
 import { closeUpOf } from "../../cards/closeUp";
 import {
@@ -238,17 +239,7 @@ export function playStack({
           }, delay + PEEL_IN_MS),
         );
         peelGhosts.push({
-          name: s.name,
-          look: "artifact",
-          type: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
-          fit: true,
-          pt: "",
-          art: s.art ? artUrl(s.art) : null,
-          crop: s.crop ? artUrl(s.crop) : null,
-          faceDown: false,
-          known: false,
-          cost: s.manaCost ?? null,
-          side,
+          ...stackFace(s, side, artUrl),
           // The copy itself, peeling on: the jump check follows it here.
           id: t,
           box: fromHere,
@@ -477,17 +468,7 @@ export function playStack({
       for (let c = first; c < n; c++) {
         const delay = (c - first + (fresh ? 1 : 0)) * PEEL_BEAT_MS;
         peels.push({
-          name: s.name,
-          look: "artifact",
-          type: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
-          fit: true,
-          pt: "",
-          art: s.art ? artUrl(s.art) : null,
-          crop: s.crop ? artUrl(s.crop) : null,
-          faceDown: false,
-          known: false,
-          cost: s.manaCost ?? null,
-          side,
+          ...stackFace(s, side, artUrl),
           id: `peel:${s.id}:${c}`,
           box: from,
           origin: { x: 0, y: 0 },

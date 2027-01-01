@@ -393,6 +393,23 @@ describe("a countered ability crumbles: no glow, no spark; a resolved one still 
     expect(view.container.querySelector(`[data-spark="${elves.id}"]`)).toBeNull();
   });
 
+  it("a dungeon's room resolving leaves as the plaque it was, words and all", () => {
+    const room: StackView = {
+      ...ping,
+      id: "stack:52",
+      name: "Tomb of Annihilation",
+      kind: "trigger",
+      source: null,
+      targets: [],
+      does: "Each player loses 1 life.",
+    };
+    const view = render(draw([elves], { stack: [room] }));
+    view.rerender(draw([elves]));
+    const ghost = view.container.querySelector(`[data-ghost-of="${room.id}"]`)!;
+    expect(ghost.querySelector(".bf-plaque-name")!.textContent).toBe("Tomb of Annihilation");
+    expect(ghost.querySelector(".bf-plaque-words")!.textContent).toBe("Each player loses 1 life.");
+  });
+
   it("the same ping resolving: it glows and its spark runs to the Elves", () => {
     const view = render(draw([pyro, elves], { stack: [ping] }));
     calls.length = 0;

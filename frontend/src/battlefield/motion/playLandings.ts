@@ -26,7 +26,7 @@ import {
   holdThenFlip,
 } from "../board/copies";
 import { drawnWhole } from "./stackPlaces";
-import { STACK_KIND } from "../card/CardFace";
+import { stackFace } from "./stackFace";
 import { closeUpOf } from "../../cards/closeUp";
 import { LEVEL } from "../look/layers";
 import { T } from "../look/lookValues";
@@ -230,17 +230,7 @@ export function playLandings(
         flipAt - delay,
       );
       joins.push({
-        name: s.name,
-        look: "artifact",
-        type: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
-        fit: true,
-        pt: "",
-        art: s.art ? artUrl(s.art) : null,
-        crop: s.crop ? artUrl(s.crop) : null,
-        faceDown: s.name === "Face-down",
-        known: false,
-        cost: s.manaCost ?? null,
-        side,
+        ...stackFace(s, side, artUrl),
         id: item.id,
         box: cast.box,
         origin: { x: 0, y: 0 },

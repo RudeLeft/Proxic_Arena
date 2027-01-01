@@ -25,6 +25,7 @@ import {
 import { LEAVING_LIFT } from "../look/layers";
 import { PEEL_MS, peelFrames, TOKEN_MS, tokenFrames, turnUp } from "../board/piles";
 import { STRIKE_MS } from "./graves";
+import { StackPlaque } from "../card/StackPlaque";
 import { CardFace } from "../card/CardFace";
 import { SLOT_CARD } from "./drawn";
 import type { Ghost } from "./ghosts";
@@ -305,7 +306,11 @@ export function GhostCard({
         </div>
       ) : (
         <div className={`bf-card bf-look-${ghost.look}`}>
-          <CardFace {...ghost} />
+          {ghost.plaque ? (
+            <StackPlaque name={ghost.name} text={ghost.text ?? ""} kind={ghost.type} />
+          ) : (
+            <CardFace {...ghost} />
+          )}
           {ghost.mark && <CopyMark />}
           {ghost.fate && <FateMarks fate={ghost.fate} />}
           {ghost.returning?.back && <ReturnBack />}

@@ -8,7 +8,8 @@ import type { Dispatch, ReactNode, RefObject, SetStateAction } from "react";
 import type { StackRoll } from "./stackRoll";
 import { type Named, nextSaid, type Speaker } from "./stackRead";
 import type { PayPip } from "../casting/manaBalls";
-import { CardFace, STACK_KIND } from "../card/CardFace";
+import { CardFace } from "../card/CardFace";
+import { plaqueWords, stackKind } from "../motion/stackFace";
 import { StackPlaque } from "../card/StackPlaque";
 import { LEVEL } from "../look/layers";
 import { RESOLVE_MS } from "../motion/boardTimes";
@@ -170,10 +171,8 @@ export function stackViews({
       ) : (
         on
       );
-    const kind = STACK_KIND[s.kind ?? "spell"] ?? "Spell";
-    // No card picture to show (a dungeon's room, The Initiative, a token).
-    const plaque =
-      kind !== "Spell" && !s.art && !s.crop && s.name !== "Face-down" && !!(s.rulesText ?? s.does);
+    const kind = stackKind(s);
+    const plaque = plaqueWords(s);
     // Resting, nobody able to answer: how long its ring runs here.
     const ringMs = restRing(s, i);
     return (
@@ -304,7 +303,7 @@ export function stackViews({
               />
             </>
           ) : plaque ? (
-            <StackPlaque name={s.name} text={s.rulesText ?? s.does ?? ""} kind={kind} />
+            <StackPlaque name={s.name} text={plaque} kind={kind} />
           ) : (
             <CardFace
               name={s.name}

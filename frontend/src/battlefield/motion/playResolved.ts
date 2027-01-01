@@ -19,7 +19,7 @@ import { stackBeam, studAtOf } from "../casting/stackBeam";
 import { centreOf, pathOf, routeAt, TIP_GAP } from "./arcs";
 import { effectSizes, playerPoint } from "./effects";
 import { drawnWhole, seenBox } from "./stackPlaces";
-import { STACK_KIND } from "../card/CardFace";
+import { stackFace } from "./stackFace";
 import { closeUpOf } from "../../cards/closeUp";
 import {
   copyEndFrames,
@@ -188,17 +188,7 @@ export function playResolved(
       gone.push(
         ghostAt(
           {
-            name: s.name,
-            look: "artifact",
-            type: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
-            fit: true,
-            pt: "",
-            art: s.art ? artUrl(s.art) : null,
-            crop: s.crop ? artUrl(s.crop) : null,
-            faceDown: s.name === "Face-down",
-            known: false,
-            cost: s.manaCost ?? null,
-            side,
+            ...stackFace(s, side, artUrl),
           },
           s.id,
           at,
@@ -239,19 +229,7 @@ export function playResolved(
             whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
           }
         : undefined;
-    const lookOfSpell: Drawn = {
-      name: s.name,
-      look: "artifact",
-      type: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
-      fit: true,
-      pt: "",
-      art: s.art ? artUrl(s.art) : null,
-      crop: s.crop ? artUrl(s.crop) : null,
-      faceDown: s.name === "Face-down",
-      known: false,
-      cost: s.manaCost ?? null,
-      side,
-    };
+    const lookOfSpell: Drawn = stackFace(s, side, artUrl);
     const spotOf = before.stack.findIndex((e) => e.s.id === s.id);
     // A spell that did nothing: its beam reaches the
     // place of what it aimed at (held, an outline) and finds nothing; the
@@ -443,17 +421,7 @@ export function playResolved(
     const into = s.source ? now.get(s.source) : undefined;
     const whole = drawnWhole(s, box.scale);
     gone.push({
-      name: s.name,
-      look: "artifact",
-      type: STACK_KIND[s.kind ?? "spell"] ?? "Spell",
-      fit: true,
-      pt: "",
-      art: s.art ? artUrl(s.art) : null,
-      crop: s.crop ? artUrl(s.crop) : null,
-      faceDown: s.name === "Face-down",
-      known: false,
-      cost: s.manaCost ?? null,
-      side,
+      ...stackFace(s, side, artUrl),
       id: s.id,
       box,
       origin: { x: 0, y: 0 },
