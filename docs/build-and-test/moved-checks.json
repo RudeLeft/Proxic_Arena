@@ -14,5 +14,13 @@
   {
     "was": "expect(printWindow(page).getByText(\"Closing the window stops it too.\")).toBeVisible()",
     "now": "deck-builder-print: the Stop button shows in its place; Stop ends the printing and leaves the window open."
+  },
+  {
+    "was": "expect(note(page)).toContainText(w, QUICK)",
+    "now": "match-states: the same words read by wordsOf, each mana picture as its symbol."
+  },
+  {
+    "was": "expect(line).toContainText(w, QUICK)",
+    "now": "match-states: the same words read by wordsOf, each mana picture as its symbol."
   }
 ]

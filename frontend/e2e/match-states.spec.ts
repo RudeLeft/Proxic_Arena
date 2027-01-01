@@ -25,10 +25,17 @@
 // started and the board is said to both pages as the worker says it
 // (routeWebSocket), with the guest's own cards on the table.
 
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, sharedDeck, startAMatch, relay, takeOver } from "./match-helpers";
+import {
+  clearEverything,
+  sharedDeck,
+  startAMatch,
+  relay,
+  takeOver,
+  wordsOf,
+} from "./match-helpers";
 import { still, shot } from "./game-kit";
 import { motionOver } from "./waits";
 
@@ -433,6 +440,9 @@ test("states as sigils with their notes; the blue block tether; a chosen name; f
       note(page)
         .locator(".bf-said-theirs")
         .evaluateAll((els) => els.map((e) => getComputedStyle(e).color));
+    // Its words, each mana picture as its symbol.
+    const says = (at: Locator, words: string) =>
+      expect.poll(async () => (await wordsOf(at)).join(), QUICK).toContain(words);
     await onBoth(async (page, who) => {
       const said: [string, string, string[]][] = [
         [
@@ -456,7 +466,7 @@ test("states as sigils with their notes; the blue block tether; a chosen name; f
       ];
       for (const [id, sigil, words] of said) {
         await point(page, id, sigil);
-        for (const w of words) await expect(note(page)).toContainText(w, QUICK);
+        for (const w of words) await says(note(page), w);
         if (sigil === "protector")
           // The other player's name in their words' colour, only on the other page.
           expect(await theirsColour(page)).toEqual(page === guest ? ["rgb(244, 120, 112)"] : []);
@@ -472,7 +482,7 @@ test("states as sigils with their notes; the blue block tether; a chosen name; f
           .locator(".gs-cu-section")
           .filter({ has: page.locator("h3.gs-cu-title", { hasText: /^Sigils on This Card$/ }) })
           .locator(`[data-sigil-key="state:${sigil}"]`);
-        for (const w of words) await expect(line).toContainText(w, QUICK);
+        for (const w of words) await says(line, w);
         await still(page);
         await page.screenshot({ path: join(SHOTS_0197, `2-${who}-${sigil}-closeup.png`) });
         await page.keyboard.press("Escape");
