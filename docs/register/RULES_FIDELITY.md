@@ -196,6 +196,8 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0312 | Commander for 3 and 4 players (Decision 197) | 103.5c, 103.8, 800.4, 802, 903 | Faithful |
 | 0313 | Playing like a player (Decision 198) | None changed: who may act, attack, block, pay or answer is asked as before. 117.3d (passing), 508.1b (what is attacked), 601.2h (paying), 702.88 (rebound), 103.5 (mulligans) | Faithful |
 | 0314 | What the 100 games change (Decisions 199 and 200) | None changed: a required choice with 1 legal answer is made and shown; every "may" and every target of a cast spell is still asked (601.2c). 603.3b (order of triggers), 702.122 (crew), 508.1 (attackers), 601.2h (paying) | Faithful |
+| 0315 | 4 things seen while playing (Decision 202) | None changed: the game waits after combat damage (510.2) until it has been shown, and only then gives priority (510.3, 117.3a), so who may act and when stays the same. The rest is how cards move and read | Faithful |
+| 0316 | Closing things (Decision 203) | Presentation only: how windows close. A question the game asks is still answered, and a click outside never answers it | Faithful |
 
 ## Summary
 
