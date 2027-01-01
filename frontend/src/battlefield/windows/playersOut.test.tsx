@@ -126,7 +126,7 @@ describe("out of a game the others play on", () => {
     const stay = vi.fn();
     const leave = vi.fn(() => Promise.resolve("That did not reach the game."));
     const c = render(
-      <OutWindow why={outWords("LifeReachedZero", -2)} onStay={stay} onLeave={leave} />,
+      <OutWindow why={outWords("LifeReachedZero", { life: -2 })} onStay={stay} onLeave={leave} />,
     ).container;
     expect(c.textContent).toContain("Your life fell to -2. The others play on.");
     await act(() => {
@@ -136,8 +136,12 @@ describe("out of a game the others play on", () => {
     expect(c.textContent).toContain("That did not reach the game.");
     fireEvent.click(button(c, "Keep Watching"));
     expect(stay).toHaveBeenCalledOnce();
-    expect(outWords("CommanderDamage", 12)).toBe("You took 21 damage from one commander.");
-    expect(outWords("Conceded", 40)).toBe("");
+    expect(outWords("CommanderDamage", { life: 12 })).toBe(
+      "You took 21 damage from one commander.",
+    );
+    expect(outWords("Conceded", { life: 40 })).toBe("");
+    const pact = { life: 20, lostTo: "Pact of Negation", unpaid: true };
+    expect(outWords("SpellEffect", pact)).toBe("You lost: Pact of Negation was not paid.");
   });
 
   it("the end names the last to go out as the loser, not the first who did", () => {

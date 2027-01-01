@@ -8,9 +8,11 @@ import { useContext } from "react";
 import crown from "../../assets/deck-icons/crown.webp";
 import type { CommanderPlace, SnapshotCommander } from "../../match/board";
 import { counted } from "../../base/words";
+import { FitName } from "../../ui/FitName";
 import { ManaCost } from "../card/ManaCost";
 import { useDealt } from "../motion/lifeTicks";
 import type { Side } from "../board/sizes";
+import { noteAttrs } from "../sigils/ControlNote";
 import { CompanionContext } from "./plateIcons";
 import type { Who } from "./plateMarks";
 
@@ -34,7 +36,11 @@ function Damage({ of, who }: { of: SnapshotCommander; who: Pick<Who, "names" | "
   if (landed.length === 0) return <span className="gs-command-none">No damage</span>;
   return landed.map(({ seat, dealt }) => (
     <span key={seat} className={`gs-command-hit${dealt >= DANGER ? " gs-command-danger" : ""}`}>
-      <span className="gs-command-who">{seat === who.viewer ? "You" : who.names[seat]}</span>
+      <FitName
+        className="gs-command-who"
+        name={seat === who.viewer ? "You" : (who.names[seat] ?? "")}
+        note={noteAttrs(who.names[seat] ?? "")}
+      />
       <span>
         {dealt} of {LETHAL}
       </span>

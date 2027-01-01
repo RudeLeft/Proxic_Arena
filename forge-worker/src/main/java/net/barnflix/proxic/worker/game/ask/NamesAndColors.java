@@ -244,7 +244,11 @@ final class NamesAndColors {
         return switch (colors.countColors()) {
             case 0 -> 0;
             case 1 -> colors.getColor();
-            default -> askColor(message, colors, false);
+            default -> {
+                // Named, and beside its card (a Treasure's "Choose a color").
+                seat.host.questionFacts.offerSubject(sa);
+                yield askColor(message, colors, false);
+            }
         };
     }
 
@@ -254,6 +258,7 @@ final class NamesAndColors {
         if (colors.countColors() == 0) {
             return 0;
         }
+        seat.host.questionFacts.offerSubject(c);
         return askColor(message, colors, true);
     }
 

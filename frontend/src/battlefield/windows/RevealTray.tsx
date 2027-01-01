@@ -17,12 +17,13 @@ import type { Geometry } from "../board/layoutTypes";
 import { BigCard } from "./windowParts";
 import { ManaText, symbolUrl } from "../card/ManaCost";
 import { PeekFoot, WindowButton, WindowShell } from "./GameWindow";
+import { useTellsReportPlace } from "./reportPlace";
 import { DungeonPicture } from "../plate/playerMarks";
 import { PICTURE_XS, type PictureSize } from "../../ui/pictureSizes";
 import { COLOUR } from "../look/colours";
 import { noteAttrs } from "../sigils/ControlNote";
 import { EASE, SPACE } from "../look/lookValues";
-import { andList, capital, colourLetter } from "../../base/words";
+import { andList, capital, colourLetter, eachOnce } from "../../base/words";
 import { reducedMotion } from "../motion/reducedMotion";
 import { Titled } from "./Titled";
 
@@ -380,6 +381,7 @@ export function RevealTray({
     const end = wholeRows(rows);
     if (end !== null) rows.style.maxHeight = `${end}px`;
   });
+  useTellsReportPlace(trayRef);
   const scale = geometry.height / UI_BASE_HEIGHT;
   const earlier = reveal.earlierCards ?? [];
   return (
@@ -436,7 +438,7 @@ export function RevealTray({
           onClick={() => onEarlier?.()}
           disabled={!onEarlier}
         >
-          Earlier: {andList(earlier)}, in the play log
+          Earlier: {andList(eachOnce(earlier))}, in the play log
         </button>
       )}
       {/* Peek on the left, Close (all) on the right. */}

@@ -469,6 +469,9 @@ function whatTheyDo(board: Snapshot, mySeat: number, seat: number): Said | null 
 interface Loser {
   you: boolean;
   name: string;
+  /** The card that did it, and whether by a cost not paid. */
+  lostTo?: string | undefined;
+  unpaid?: boolean | undefined;
 }
 
 /**
@@ -480,15 +483,23 @@ const LOSS_WORDS: Record<string, (who: Loser) => string> = {
   LifeReachedZero: (w) => `${w.you ? "Your" : `${w.name}'s`} life reached zero`,
   Poisoned: (w) => `${w.you ? "You" : w.name} got 10 poison counters`,
   CommanderDamage: (w) => `${w.you ? "You" : w.name} took 21 damage from one commander`,
-  SpellEffect: (w) => `${w.you ? "You" : w.name} lost because of a card`,
+  SpellEffect: (w) => {
+    const lost = `${w.you ? "You" : w.name} lost`;
+    return w.unpaid && w.lostTo
+      ? `${lost}: ${w.lostTo} was not paid`
+      : `${lost} because of ${w.lostTo ?? "a card"}`;
+  },
   OpponentWon: (w) =>
     `${w.you ? "You" : w.name} lost because a card made ${w.you ? "your" : "their"} opponent win`,
 };
 
 /** Why you are out of a game the others play on ([out]: the engine's own name for it), or "" for a concession. */
-export function outWords(out: string, life: number): string {
-  if (out === "LifeReachedZero") return `Your life fell to ${life}.`;
-  const why = LOSS_WORDS[out]?.({ you: true, name: "" });
+export function outWords(
+  out: string,
+  me: Pick<SnapshotPlayer, "life" | "lostTo" | "unpaid"> | undefined,
+): string {
+  if (out === "LifeReachedZero") return `Your life fell to ${me?.life ?? 0}.`;
+  const why = LOSS_WORDS[out]?.({ ...me, you: true, name: "" });
   return why ? `${why}.` : "";
 }
 
@@ -539,7 +550,7 @@ export function gameOverWords(
     outcome.lossReason === "LifeReachedZero" && fell
       ? fell
       : why && loser
-        ? why({ you: loser.seat === mySeat, name: loser.name })
+        ? why({ ...loser, you: loser.seat === mySeat })
         : (conceded ??
           (outcome.reason
             ? capital(winWords(won ? "You" : winner, outcome.reason))

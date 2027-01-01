@@ -381,6 +381,9 @@ export interface SnapshotPlayer {
   thisTurn?: ThisTurn | undefined;
   /** Out of the game, in a game of 3 or 4: how (Forge's own name for it). Absent: still playing. */
   out?: string | undefined;
+  /** The card that made this player lose, and whether by a cost they did not pay (Pact of Negation). */
+  lostTo?: string | undefined;
+  unpaid?: boolean | undefined;
   /** Counts, because a hand's SIZE is public and its contents are not. */
   handCount: number;
   libraryCount: number;

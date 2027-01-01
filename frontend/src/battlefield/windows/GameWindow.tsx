@@ -20,6 +20,7 @@
 // UI-016).
 
 import { landTop } from "../board/geometry";
+import { useReportPlace } from "./reportPlace";
 import {
   createContext,
   useContext,
@@ -411,9 +412,16 @@ export function WindowShell({
   // The owner's choice: Escape's one owner at this window's place.
   useKeyOwner("Escape", escape?.rank ?? ESCAPE_ORDER.closeUp, !!escape, escape?.on ?? NOTHING);
   const ask = place ? askOf(place.anchor) : null;
+  const report = useReportPlace();
   const table = place ? tableFor(place.geometry) : null;
   const fresh =
-    place && ask && table ? placeWindow(ask, { w: place.width, h: height }, table) : null;
+    place && ask && table
+      ? placeWindow(
+          report ? { ...ask, keep: [...ask.keep, report] } : ask,
+          { w: place.width, h: height },
+          table,
+        )
+      : null;
   // The owner's choice: placed once its height is measured,
   // a window keeps its place while its words change its height (a name typed,
   // its results coming); it moves up only as far as keeps it on the table.

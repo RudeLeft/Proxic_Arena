@@ -158,6 +158,14 @@ public final class ViewerSnapshot {
             if (game.getRegisteredPlayers().size() > 2 && player.hasLost()) {
                 entry.addProperty("out", player.getOutcome().lossState.name());
             }
+            // The card that made it lose (Pact of Negation), and whether by a cost not paid. Public.
+            String lostTo = player.hasLost() ? player.getOutcome().loseConditionSpell : null;
+            if (lostTo != null) {
+                entry.addProperty("lostTo", lostTo);
+                if (EngineWords.losesUnlessPaid(lostTo)) {
+                    entry.addProperty("unpaid", true);
+                }
+            }
             // "this turn" counts, Forge's own: spells this
             // player cast, life it gained, and whether a permanent it controlled
             // left the battlefield (revolt). Public. No mana spent:
@@ -574,7 +582,7 @@ public final class ViewerSnapshot {
             // Nor Forge's "(Targeting: [[...]])" note (PlainWords#stackText).
             // Never Forge's "Name (115)->" or "Name - Creature 2 / 1" (PlainWords#stackDescription).
             entry.addProperty("description", hidden ? "Face-down spell" : PlainWords.humanise(PlainWords.stackDescription(
-                    PlainWords.stackText(EngineWords.promised(String.valueOf(instance), source)), source == null ? null : source.getName())));
+                    PlainWords.stackText(EngineWords.copiesItself(EngineWords.promised(String.valueOf(instance), source), instance.getSpellAbility())), source == null ? null : source.getName())));
             // The stack as cards: what it is, whose it is, and
             // where it came from, the name as this viewer may know it.
             if (source != null) {

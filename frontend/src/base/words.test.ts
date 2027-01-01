@@ -4,6 +4,7 @@ import {
   article,
   capitalNumber,
   countWords,
+  eachOnce,
   numberWord,
   ordinalWord,
   plural,
@@ -12,6 +13,13 @@ import {
   timesWord,
   withArticle,
 } from "./words";
+
+describe("a list of names", () => {
+  it("names each once, with how often it came", () => {
+    const names = ["Enduring Ideal", "Ponder", "Enduring Ideal", "Enduring Ideal"];
+    expect(eachOnce(names)).toEqual(["Enduring Ideal, 3 times", "Ponder"]);
+  });
+});
 
 // The page's one number-word helper and one mana-words helper.
 describe("numbers in sentences", () => {

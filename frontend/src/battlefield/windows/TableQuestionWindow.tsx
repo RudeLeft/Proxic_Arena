@@ -9,6 +9,7 @@ import {
   beingCast,
   costHint,
   headingSays,
+  saidOnce,
   passUnlessDone,
   payLine,
   shortTargetWindow,
@@ -41,6 +42,10 @@ export function TableQuestionWindow(props: Common) {
   // (option A) beside your own spell's big
   // card the card says what it does: the window says only what to do.
   const short = words !== null && shortTargetWindow(decision, board);
+  const said = saidOnce(words?.said ?? promptOf(decision), title);
+  const hint = headingSays(words, title)
+    ? ""
+    : saidOnce(words?.hint ?? costHint(decision, board), title, said);
   // The owner's choice: one "no": a "may" trigger's decline, named for
   // the effect, only where the game lets it be declined (`may` and `cancel`).
   const declineId = declineOf(decision);
@@ -93,9 +98,9 @@ export function TableQuestionWindow(props: Common) {
         </>
       }
     >
-      {!short && (words?.said ?? promptOf(decision)) && (
+      {!short && said && (
         <p className="gs-win-prompt gs-question-prompt decision-prompt">
-          <ManaText text={words?.said ?? promptOf(decision) ?? ""} />
+          <ManaText text={said} />
         </p>
       )}
       <CostLine decision={decision} />
@@ -106,9 +111,9 @@ export function TableQuestionWindow(props: Common) {
       )}
       <ChosenLine decision={decision} board={board} />
       {/* No paragraph at all when the kind has no hint. */}
-      {!headingSays(words, title) && (words?.hint ?? costHint(decision, board)) && (
+      {hint && (
         <p className={`gs-win-prompt${short ? " gs-target-short" : ""}`}>
-          <ManaText text={words?.hint ?? costHint(decision, board)} />
+          <ManaText text={hint} />
         </p>
       )}
       {question.listed.length > 0 && (

@@ -34,6 +34,7 @@ import type { Question } from "../board/interaction";
 import { OpeningHand, times } from "./OpeningHand";
 import { PlayLogView } from "./GameChat";
 import { ChoiceWindow, ListTray } from "./ChoiceWindow";
+import { saidOnce } from "./questionWords";
 import { NameWindow } from "./NameWindow";
 import { NumberWindow } from "./NumberWindow";
 import { chosenTargets, costHint, dialWords, optionWords, targetsTitle } from "./questionWords";
@@ -348,6 +349,20 @@ describe("W1 stops.ts: the act button, the waiting line, game over", () => {
     expect(lost("Poisoned")).toBe("Bob got 10 poison counters");
     expect(lost("CommanderDamage")).toBe("Bob took 21 damage from one commander");
     expect(lost("SpellEffect")).toBe("Bob lost because of a card");
+    const to = (lostTo: string, unpaid?: boolean) => {
+      const over = board();
+      over.players = over.players.map((p) => (p.seat === 2 ? { ...p, lostTo, unpaid } : p));
+      return gameOverWords(over, 2, {
+        kind: "WINNER",
+        winningSeat: 1,
+        concededSeat: null,
+        endedOnTurn: 4,
+        reason: null,
+        lossReason: "SpellEffect",
+      }).sub;
+    };
+    expect(to("Pact of Negation", true)).toBe("You lost: Pact of Negation was not paid");
+    expect(to("Phage the Untouchable")).toBe("You lost because of Phage the Untouchable");
     expect(lost("OpponentWon")).toBe("Bob lost because a card made their opponent win");
     expect(lost("OpponentWon", 2)).toBe("You lost because a card made your opponent win");
   });
@@ -677,6 +692,14 @@ describe("W1 TriggerWindows", () => {
     expect(text(c, ".gs-win-title")).toBe("Reveal Brainstorm?");
     expect(text(c, ".gs-win-bigcard")).toContain("Brainstorm");
     expect(text(c, ".gs-win-btn-main")).toBe("Reveal It");
+  });
+  it("says a line once (Case of the Gateway Express, Millstone)", () => {
+    const title = "Choose target creature you don't control";
+    expect(saidOnce("Choose target creature you don't control.", title)).toBe("");
+    expect(saidOnce("Choose a target creature you don't control.", title)).toBe("");
+    expect(saidOnce("Choose a target player.", "Target player mills two cards")).toBe(
+      "Choose a target player.",
+    );
   });
   it("7 copies, Yes to all 7, at the other player", () => {
     const c = confirm("confirmTrigger", board({ stack: goblin(7, [{ player: 3 }]) as never }));

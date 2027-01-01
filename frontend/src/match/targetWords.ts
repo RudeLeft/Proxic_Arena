@@ -152,9 +152,8 @@ export function targetWords(
   if (!/\btarget\b/i.test(sentence)) return null;
 
   // A copy's, or a turned-aside spell's: whose it is, then what it targets now.
-  const fresh = /^New target for (the copy|.+?)(?: of .+?)?(?: \(now targeting (.+)\))?\.(.*)$/s.exec(
-    sentence,
-  );
+  const fresh =
+    /^New target for (the copy|.+?)(?: of .+?)?(?: \(now targeting (.+)\))?\.(.*)$/s.exec(sentence);
   if (fresh) {
     const now = fresh[2] ? `It targets ${fresh[2]} now.` : "";
     const keep = fresh[3] ? "Pass to keep it." : "";
@@ -273,7 +272,11 @@ export function targetTitle(decision: {
   const t = decision.arrange?.targets ?? null;
   const words = targetWords(decision.prompt, about?.name ?? null, t);
   // The second of "Target creature you control deals damage equal to its power to target creature …".
-  if (t?.earlier && words?.noun && /\bdeals? damage equal to its power to\b/i.test(decision.prompt!))
+  if (
+    t?.earlier &&
+    words?.noun &&
+    /\bdeals? damage equal to its power to\b/i.test(decision.prompt!)
+  )
     return `Choose the ${words.noun.split(" ")[0]} it damages`;
   // The owner's choice: a modal spell's every target window
   // is headed by its mode's words, whole (a long one wraps).

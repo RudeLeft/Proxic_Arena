@@ -420,7 +420,7 @@ describe("one placement for every pointing window", () => {
     // The one shell places them: the bubble and the pop-up hand it
     // their card and width, and it places by placeWindow at the measured height.
     expect(windowSrc).toMatch(/const ask = place \? askOf\(place\.anchor\)/);
-    expect(windowSrc).toMatch(/placeWindow\(ask, \{ w: place\.width, h: height \}/);
+    expect(windowSrc).toMatch(/placeWindow\([^;]*\{ w: place\.width, h: height \}/);
     expect(windowSrc).toMatch(/place=\{\{ anchor, geometry, width, sized: true \}\}/);
     expect(screenSrc).toMatch(/place=\{\{ anchor, geometry, width: POPUP_W \}\}/);
     const files = gameFiles();

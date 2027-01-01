@@ -368,6 +368,13 @@ export function headingSays(words: { noun: string | null } | null, heading: stri
   return !!words?.noun && heading === `Choose ${article(words.noun)} ${words.noun}`;
 }
 
+/** A line, or "" where [above] already says it ("Choose a target creature." under "Choose target creature."). */
+export function saidOnce(line: string | null | undefined, ...above: (string | null | undefined)[]) {
+  const bare = (text: string | null | undefined) =>
+    (text ?? "").toLowerCase().replace(/\b(an?|the)\s+|[^a-z0-9{}]/g, "");
+  return line && above.some((said) => bare(said) === bare(line)) ? "" : (line ?? "");
+}
+
 /**
  * What to choose and where, when every choice is the same kind of thing:
  * a card in your hand, a permanent of yours. Empty where the title already

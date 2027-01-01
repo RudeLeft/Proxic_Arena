@@ -3068,7 +3068,7 @@ export function GameScreen({
                       <OutWindow
                         why={outWords(
                           iAmOut,
-                          board?.players.find((p) => p.seat === mySeatNow)?.life ?? 0,
+                          board?.players.find((p) => p.seat === mySeatNow),
                         )}
                         onStay={() => setOutTold(true)}
                         onLeave={onLeaveGame}

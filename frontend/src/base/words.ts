@@ -165,6 +165,14 @@ export function andList(names: readonly string[]): string {
   return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
+/** Each name once, with how often it came: "Enduring Ideal, 3 times", "Ponder". */
+export function eachOnce(names: readonly string[]): string[] {
+  return [...new Set(names)].map((name) => {
+    const n = names.filter((other) => other === name).length;
+    return n === 1 ? name : `${name}, ${timesWord(n)}`;
+  });
+}
+
 /** "A", "A or B", "A, B or C". */
 export function orList(names: readonly string[]): string {
   if (names.length <= 1) return names[0] ?? "";

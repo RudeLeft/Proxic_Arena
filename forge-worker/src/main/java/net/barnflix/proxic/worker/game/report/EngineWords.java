@@ -229,6 +229,29 @@ public final class EngineWords {
                 .replace(" to null", " to " + (gets == null ? "your opponent" : gets.getName()));
     }
 
+    /** Whether [card] makes its player lose for a cost they did not pay (the Pacts). */
+    public static boolean losesUnlessPaid(String card) {
+        forge.item.PaperCard paper = forge.StaticData.instance().getCommonCards().getCard(card);
+        if (paper != null) {
+            for (java.util.Map.Entry<String, String> part : paper.getRules().getMainPart().getVariables()) {
+                if (part.getValue().contains("LosesGame") && part.getValue().contains("UnlessCost$")) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** A spell's own "copy it" trigger has no words in the engine (Make Disappear's casualty): what it does. */
+    public static String copiesItself(String text, forge.game.spellability.SpellAbility sa) {
+        if (sa == null || sa.getTrigger() == null || sa.getApi() != forge.game.ability.ApiType.CopySpellAbility
+                || !sa.getTrigger().getParamOrDefault("TriggerDescription", "").isBlank()) {
+            return text;
+        }
+        return "Copy " + PlainWords.said(sa.getHostCard()) + "."
+                + (sa.hasParam("MayChooseTarget") ? " You may choose new targets for the copy." : "");
+    }
+
     /** What not paying costs [player], said to them: "(or: Bree loses 2 life.)" is "(or you lose 2 life.)". */
     public static String orYouLose(String text, String player) {
         return text.replaceAll("\\(or: " + Pattern.quote(player) + " loses (\\d+) life", "(or you lose $1 life");

@@ -416,6 +416,8 @@ function asPlayers(value: unknown): SnapshotPlayer[] {
       controlledFrom: asText(row["controlledFrom"]) ?? undefined,
       thisTurn: asThisTurn(row["thisTurn"]),
       out: asText(row["out"]) ?? undefined,
+      lostTo: asText(row["lostTo"]) ?? undefined,
+      unpaid: row["unpaid"] === true || undefined,
       handCount: asNumber(row["handCount"]) ?? 0,
       libraryCount: asNumber(row["libraryCount"]) ?? 0,
       graveyardCount: asNumber(row["graveyardCount"]) ?? 0,

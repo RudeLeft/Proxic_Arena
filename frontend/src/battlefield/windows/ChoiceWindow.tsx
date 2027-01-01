@@ -27,6 +27,7 @@ import {
   listGroups,
   optionWords,
   passUnlessDone,
+  saidOnce,
   SEARCH_FROM,
   shortTargetWindow,
   sortedChoices,
@@ -153,6 +154,7 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
   // Said once: not again under a heading that says it,
   // nor under the short window's own "Choose ..." line.
   const told = headingSays(words, title);
+  const said = saidOnce(words?.said ?? promptOf(decision), title);
   const rest = [
     // The coin words belong to a coin call alone.
     decision.kind === "chooseBinary" &&
@@ -168,7 +170,7 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
   ]
     .filter(Boolean)
     .join(" ");
-  const hint = [told ? null : words?.hint, rest].filter(Boolean).join(" ");
+  const hint = [told ? "" : saidOnce(words?.hint, title, said), rest].filter(Boolean).join(" ");
   // The tray's prompt already says the short window's "Choose ...".
   const trayHint = short ? rest : hint;
   // One extra to take or leave (Entwine): its own gold button beside the No.
@@ -233,9 +235,9 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
         }
         actions={pass}
       >
-        {!short && (words?.said ?? promptOf(decision)) && (
+        {!short && said && (
           <p className="gs-win-prompt gs-question-prompt decision-prompt">
-            <ManaText text={words?.said ?? promptOf(decision) ?? ""} />
+            <ManaText text={said} />
           </p>
         )}
         <CostLine decision={decision} />

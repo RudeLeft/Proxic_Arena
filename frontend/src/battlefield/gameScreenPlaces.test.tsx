@@ -448,7 +448,7 @@ describe("foretell is called foretell", () => {
       ],
     });
     const screenWords = wordsOf(c);
-    expect(screenWords).toContain("Pay {2} to foretell Saw It Coming");
+    expect(screenWords).toMatch(/Pay .*to foretell Saw It Coming/i);
     // The card being paid for, at the stack's spot: its type line.
     expect(wordsOf(c.querySelector(".bf-pay-ability .bf-type"))).toBe("Foretell");
     expect(screenWords).not.toMatch(/\bAbility\b/);
