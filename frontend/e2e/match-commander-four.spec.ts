@@ -125,6 +125,11 @@ test("a room for 4: a friend and 2 computers sit down, and the game starts", asy
       await expect(across).toHaveAttribute("data-across", seat!);
     }
     await expect(async () => clearOfGoldEdge(host, "the table")).toPass({ timeout: 20_000 });
+    // The words under a commander at the side are whole: Pat has 2.
+    for (const words of await host.locator(".bf-lead-words").all())
+      expect(await words.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(
+        1,
+      );
     await host.screenshot({ path: "test-results/seen/commander-four-table.png" });
     await host.getByRole("button", { name: /^Chat & Log/ }).click();
     await expect(async () => clearOfGoldEdge(host, "the chat")).toPass({ timeout: 20_000 });

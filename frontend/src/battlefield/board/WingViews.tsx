@@ -176,7 +176,7 @@ export function WingViews({
                         ? {
                             x: spot.x,
                             y: spot.y + spot.h + 2 * k,
-                            w: spot.w + WING.leadGap * k,
+                            w: inner.w / 2 - 2 * k,
                             h: WING.partnerWords * k,
                           }
                         : {

@@ -191,14 +191,23 @@ describe("Switch sides", () => {
   } as unknown as Snapshot;
 
   it("turns the table round for a spectator and changes nothing else", () => {
-    const turned = turnedRound(publicView, true)!;
+    const turned = turnedRound(publicView, 1)!;
     expect(turned.seat).toBe(2);
     expect(turned.battlefield).toBe(publicView.battlefield);
     expect(turned.hand).toEqual([]);
-    expect(turnedRound(publicView, false)).toBe(publicView);
+    expect(turnedRound(publicView, 0)).toBe(publicView);
+    expect(turnedRound(publicView, 2)).toBe(publicView);
     // A player's own board is never turned.
     const mine = { ...publicView, spectator: undefined } as unknown as Snapshot;
-    expect(turnedRound(mine, true)).toBe(mine);
+    expect(turnedRound(mine, 1)).toBe(mine);
+  });
+
+  it("in a game for 3, each turn is the next player's side, then the first again", () => {
+    const three = {
+      ...publicView,
+      players: [...publicView.players, { seat: 3, name: "Cole", life: 40, handCount: 7 }],
+    } as unknown as Snapshot;
+    expect([0, 1, 2, 3].map((n) => turnedRound(three, n)!.seat)).toEqual([1, 2, 3, 1]);
   });
 });
 

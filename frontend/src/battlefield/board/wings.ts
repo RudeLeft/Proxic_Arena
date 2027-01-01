@@ -113,8 +113,9 @@ export function wingSlots(
   };
 
   const leadW = WING.leadW * k;
+  // Partners have half the strip each, for the words under them.
   const spots = leads.map((_, i) => ({
-    x: inner.x + i * (leadW + WING.leadGap * k),
+    x: inner.x + (i * inner.w) / leads.length,
     y: WING.leadTop * k,
     w: leadW,
     h: leadW / CARD_ASPECT,

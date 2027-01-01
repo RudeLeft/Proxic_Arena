@@ -421,7 +421,7 @@ export function GameScreen({
   // (checklist 7) "Switch sides": a spectator looks from the
   // other player's side. The public view is the same for both (no hand,
   // nothing face down is named), so this only turns the table round.
-  const [flipped, setFlipped] = useState(false);
+  const [turnsRound, setTurnsRound] = useState(0);
   // The turn: the table fades to the felt, turns round under it, and fades
   // back while the plates glide to their new ends (nothing jumps).
   const [turning, setTurning] = useState(0);
@@ -429,14 +429,14 @@ export function GameScreen({
   const switchSides = useCallback(() => {
     // With reduced motion there is no fade to turn under: at once.
     if (reducedMotion()) {
-      setFlipped((was) => !was);
+      setTurnsRound((n) => n + 1);
       return;
     }
     // Turning already: a second click is not another turn.
     if (isTurning.current) return;
     isTurning.current = true;
     setTurning((n) => n + 1);
-    window.setTimeout(() => setFlipped((was) => !was), SWITCH_SIDES_MS / 2);
+    window.setTimeout(() => setTurnsRound((n) => n + 1), SWITCH_SIDES_MS / 2);
   }, []);
   useEffect(() => {
     if (turning === 0) return undefined;
@@ -556,17 +556,17 @@ export function GameScreen({
   // The owner's choice: a picture that would not load is
   // taken off every card wearing it, so each draws its words instead.
   const pictureFailures = usePictureFailures();
-  // In a game of 3 or 4: who sits across, and who at the sides.
-  const { across, turnTo } = useAcross(
-    shownBoard,
-    askedNow && game.decision?.kind !== PRIORITY_KIND,
+  const round = useMemo(
+    () => turnedRound(shownBoard, watching ? turnsRound : 0),
+    [shownBoard, watching, turnsRound],
   );
+  // In a game of 3 or 4: who sits across, and who at the sides.
+  const { across, turnTo } = useAcross(round, askedNow && game.decision?.kind !== PRIORITY_KIND);
   const board = useMemo(() => {
-    const round = turnedRound(shownBoard, watching && flipped);
     const whole = pictureFailures > 0 ? withoutFailed(round) : round;
     const around = whole ? aroundOf(whole, across) : undefined;
     return whole && around ? { ...whole, around } : whole;
-  }, [shownBoard, watching, flipped, pictureFailures, across]);
+  }, [round, pictureFailures, across]);
   const leads = useMemo(
     () =>
       board?.around
@@ -1035,6 +1035,10 @@ export function GameScreen({
     if (wasOut.current === false && iAmOut) setOutTold(false);
     wasOut.current = iAmOut !== null;
   }, [board, iAmOut]);
+  // Those windows stand beside the plate of the player across: about anyone else, no notch.
+  const besideAcross =
+    !board?.around ||
+    board.around.across === (abandon.shown ? aboutSeat : (theirPause?.seat ?? aboutSeat));
   const pauseWindowShown =
     !abandon.shown &&
     !watching &&
@@ -2860,7 +2864,7 @@ export function GameScreen({
         <GemTone.Provider value={dealing ? "damage" : "gold"}>
           <section
             ref={screenRef}
-            className={`gs-screen${bigger ? " gs-bigger" : ""}`}
+            className={`gs-screen${bigger ? " gs-bigger" : ""}${besideAcross ? "" : " gs-about-side"}`}
             // The style sheets' movements read the table's pace from here.
             // Three times as fast while catching up.
             // The whole screen at height / 1080 (uiScale.ts).

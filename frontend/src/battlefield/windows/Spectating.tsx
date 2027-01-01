@@ -18,13 +18,14 @@ export const SWITCH_SIDES_MS = paced(T[700]);
 
 /**
  * (checklist 7) the public view from the other player's side:
- * the same board, drawn with the other seat at the bottom. Nothing is
+ * the same board, drawn with the seat so many [turns] on at the bottom. Nothing is
  * added or uncovered (a spectator is only ever sent public cards).
  */
-export function turnedRound(board: Snapshot | null, flip: boolean): Snapshot | null {
-  if (!board || !flip || !board.spectator) return board;
-  const other = board.players.find((p) => p.seat !== board.seat);
-  return other ? { ...board, seat: other.seat } : board;
+export function turnedRound(board: Snapshot | null, turns: number): Snapshot | null {
+  if (!board?.spectator) return board;
+  const seats = board.players.map((p) => p.seat).sort((a, b) => a - b);
+  const seat = seats[(seats.indexOf(board.seat) + turns) % seats.length];
+  return seat === undefined || seat === board.seat ? board : { ...board, seat };
 }
 
 const EYE = (
