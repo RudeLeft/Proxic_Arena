@@ -81,7 +81,7 @@ export async function depotDeck(
   expect(put.ok(), await put.text()).toBe(true);
 }
 
-export async function clearDecks(page: Page, owner: string) {
+export async function clearCommanderDecks(page: Page, owner: string) {
   const mine = `owner_user_id = '${userId(owner)}' AND display_name LIKE '${MARK}%'`;
   sql(`DELETE FROM working_deck WHERE ${mine}`);
   const headers = { "X-CSRF-Token": await csrfOf(page) };

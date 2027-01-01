@@ -5,7 +5,7 @@
 
 import { test, expect, type Page } from "@playwright/test";
 import {
-  clearDecks,
+  clearCommanderDecks,
   commanderCards,
   depotDeck,
   KRENKO,
@@ -59,8 +59,8 @@ test("a Commander game: the room, the box, casting from it, its return and its d
     await signInAs(guest, secondUser, secondPassword);
     await clearEverything(host);
     await clearEverything(guest);
-    await clearDecks(host, testUser);
-    await clearDecks(guest, secondUser);
+    await clearCommanderDecks(host, testUser);
+    await clearCommanderDecks(guest, secondUser);
     await depotDeck(host, testUser, MINE, [
       [1, KRENKO, true],
       [1, "Lightning Bolt"],
@@ -194,8 +194,8 @@ test("a Commander game: the room, the box, casting from it, its return and its d
     await expect(box(guest, "opponent")).toContainText("You3 of 21");
     // Nothing of it is left for the tests after it: an unfinished game takes the Lobby's place.
     await clearEverything(host);
-    await clearDecks(host, testUser);
-    await clearDecks(guest, secondUser);
+    await clearCommanderDecks(host, testUser);
+    await clearCommanderDecks(guest, secondUser);
   } finally {
     await host.context().close();
     await guest.context().close();

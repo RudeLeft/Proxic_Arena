@@ -4,7 +4,7 @@
 
 import { test, expect } from "@playwright/test";
 import {
-  clearDecks,
+  clearCommanderDecks,
   commanderCards,
   depotDeck,
   KRENKO,
@@ -54,8 +54,8 @@ test("a room for 4: a friend and 2 computers sit down, and the game starts", asy
     await signInAs(guest, secondUser, secondPassword);
     await clearEverything(host);
     await clearEverything(guest);
-    await clearDecks(host, testUser);
-    await clearDecks(guest, secondUser);
+    await clearCommanderDecks(host, testUser);
+    await clearCommanderDecks(guest, secondUser);
     await depotDeck(host, testUser, MINE, [
       [1, KRENKO, true],
       [1, "Lightning Bolt"],
@@ -140,7 +140,7 @@ test("a room for 4: a friend and 2 computers sit down, and the game starts", asy
     const did = { target: false, sent: "", blocks: [] as string[], hits: "" };
     const watch = driveGame([host, guest], {
       budgetMs: 600_000,
-      stepMs: 200_000,
+      stepMs: 120_000,
       everyMs: 150,
       seen: () => did,
     });

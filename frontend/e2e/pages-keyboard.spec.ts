@@ -305,9 +305,9 @@ test("item 10: at 150% the latest games keep 'turn' and its number on one line",
       const body = JSON.parse(text) as Record<string, unknown>;
       if (body["type"] === "STANDINGS") {
         body["results"] = [
-          { winner: rude, loser: pat, turn: 41, draw: false, conceded: false },
-          { winner: pat, loser: rude, turn: 141, draw: false, conceded: true },
-          { winner: rude, loser: pat, turn: 9, draw: true, conceded: false },
+          { winner: rude, losers: [pat], turn: 41, draw: false, conceded: false },
+          { winner: pat, losers: [rude], turn: 141, draw: false, conceded: true },
+          { winner: rude, losers: [pat], turn: 9, draw: true, conceded: false },
         ];
         socket.send(JSON.stringify(body));
       } else socket.send(text);

@@ -18,8 +18,8 @@ export const WING = {
   leadW: 62,
   /** Between a commander's card and the words beside it, or its partner's card. */
   leadGap: 8,
-  /** With partners the words stand under the two cards. */
-  partnerWords: 40,
+  /** With partners the words stand under the two cards: up to 3 lines. */
+  partnerWords: 54,
   cardW: 45,
   gap: 3,
   rowGap: 5,
