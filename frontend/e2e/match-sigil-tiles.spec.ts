@@ -251,6 +251,8 @@ test("sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles large"
           sigil: m.dataset["sigil"] ?? "",
           rim: m.dataset["rim"] ?? "",
           tile: !!tile,
+          // The sword and the shield have no tile.
+          combat: !!m.querySelector(":scope > svg[data-tile='combat']"),
           stroke,
           want: token(RIM[m.dataset["rim"] ?? ""] ?? "none"),
           share,
@@ -264,7 +266,9 @@ test("sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles large"
     console.log(`0193 tiles: ${report.rows.length}`);
     expect(report.rows.length).toBeGreaterThanOrEqual(18);
     expect(report.defs).toBe(1);
-    for (const r of report.rows) {
+    const combat = report.rows.filter((r) => r.combat);
+    expect(new Set(combat.map((r) => r.sigil))).toEqual(new Set(["attacking", "blocking"]));
+    for (const r of report.rows.filter((r) => !r.combat)) {
       expect(r.tile, r.sigil).toBe(true);
       expect(r.stroke, `${r.sigil} rim`).toBe(r.want);
       expect(report.banned, `${r.sigil} rim`).not.toContain(r.stroke);
@@ -273,7 +277,7 @@ test("sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles large"
       expect(r.metalFill, `${r.sigil} metal`).toContain("url(");
       expect(r.circleKids, `${r.sigil} ring`).toBe(0);
     }
-    const share = report.rows[0]!.share;
+    const share = report.rows.find((r) => !r.combat)!.share;
     console.log(`0193 on-card emblem share: ${(share * 100).toFixed(1)}%`);
     const rims = new Set(report.rows.map((r) => r.rim));
     for (const rim of ["ice", "orange", "bone", "block"]) expect(rims, rim).toContain(rim);
