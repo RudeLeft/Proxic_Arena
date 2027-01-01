@@ -10,5 +10,9 @@
   {
     "was": "expect(x).toBeVisible()",
     "now": "deck-builder-looks: the same check on the bin that took the x's place (`bin`)."
+  },
+  {
+    "was": "expect(printWindow(page).getByText(\"Closing the window stops it too.\")).toBeVisible()",
+    "now": "deck-builder-print: the Stop button shows in its place; Stop ends the printing and leaves the window open."
   }
 ]

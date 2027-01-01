@@ -394,7 +394,7 @@ test("from the Deck Builder: the red block, the ticks, the two steps and the PDF
   await expect(printWindow(page).getByText(/^0 of 15 pictures/)).toBeVisible();
   await expect(printWindow(page).getByText("Get the 15 card pictures from Scryfall")).toBeVisible();
   await expect(printWindow(page).getByText("Lay out 8 pages, 72 cards")).toBeVisible();
-  await expect(printWindow(page).getByText("Closing the window stops it too.")).toBeVisible();
+  await expect(printWindow(page).getByRole("button", { name: "Stop" })).toBeVisible();
   await snap(page, "p0279-progress");
   stand.release();
   await expect(printWindow(page).getByText(`${DECK} proxies.pdf is ready`)).toBeVisible({
@@ -454,23 +454,23 @@ test("from Deck Depot: the header's button, a pick that keeps the record, and Ca
   expect(sql(`SELECT version FROM imported_deck WHERE deck_id = '${depotId}'`)).toBe(version);
   await expect(make(page)).toBeEnabled();
 
-  // Cancel mid-way: the pictures held, Cancel, then nothing of it is left.
+  // Stopped mid-way: the pictures held, Stop, then nothing of it is left, and the window stays.
   const pdfs = (): string[] => printFiles().match(/\S+\.(pdf|part|download)\b/gi) ?? [];
   const before = pdfs();
   stand.held = true;
   await make(page).click();
   await expect(printWindow(page).getByText("Getting the card pictures")).toBeVisible();
-  await printWindow(page).getByRole("button", { name: "Cancel" }).click();
+  await printWindow(page).getByRole("button", { name: "Stop" }).click();
   stand.release();
   await expect(make(page)).toBeVisible();
 
-  // Made whole this time (once the cancelled job has stopped): 65 lands, 8 pages.
+  // Made whole this time (once the stopped job has ended): 65 lands, 8 pages.
   const ready = printWindow(page).getByText(`${DEPOT} proxies.pdf is ready`);
   await expect(async () => {
     if (await make(page).isVisible()) await make(page).click();
     await expect(ready).toBeVisible({ timeout: 5_000 });
   }).toPass({ timeout: 60_000 });
-  // The cancelled job left nothing: one PDF more, this one, and no partial file.
+  // The stopped job left nothing: one PDF more, this one, and no partial file.
   const after = pdfs();
   expect(after.filter((f) => !before.includes(f))).toHaveLength(1);
   expect(after.filter((f) => /\.(part|download)$/.test(f))).toEqual([]);

@@ -148,8 +148,10 @@ const CANVAS_H = 1080;
 // a hand, each keeping its left side in sight, and at most seven places: past that, "Open Pile".
 /** The fan keeps this far inside the screen's edge: clear of the table's gold edge. */
 const FAN_EDGE = EDGE_ROOM;
-/** A fan card's height: the strip (74 px at 1080). */
-export const FAN_H = BAND_EDGE - FAN_EDGE;
+/** And this far from the land line: a tapped card there leans out of it a little. */
+const FAN_LAND_GAP = 2 / CANVAS_H;
+/** A fan card's height: the rest of the strip (72 px at 1080). */
+export const FAN_H = BAND_EDGE - FAN_LAND_GAP - FAN_EDGE;
 /** And its width: a hand card's. */
 const FAN_W = 113 / CANVAS_H;
 /** Between one fan card and the next, while they do not overlap (4 px at 1080). */
@@ -162,9 +164,9 @@ const FAN_SHOWS = 0.5;
 export const FAN_PLACES = 7;
 /** The fan's right end, this far left of the column: clear of the edge's corner piece. */
 const FAN_RIGHT = EDGE_CORNER + 2 / CANVAS_H;
-/** Each side's card top: just past its band at the bottom (986 at 1080); just inside the top edge for the other player. */
+/** Each side's card top: just past its band at the bottom (988 at 1080); just inside the top edge for the other player. */
 const FAN_TOP: Record<Side, number> = {
-  viewer: 1 - BAND_EDGE,
+  viewer: 1 - BAND_EDGE + FAN_LAND_GAP,
   opponent: FAN_EDGE,
 };
 /** At most this much of the table's width. */

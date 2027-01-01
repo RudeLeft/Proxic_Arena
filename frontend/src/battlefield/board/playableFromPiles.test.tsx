@@ -277,7 +277,7 @@ describe("E · the fan beside the plate", () => {
     const boxes = fanBoxes(fans, g);
     const first = boxes.get("card:10")!;
     // 113 x 74 at 1080, from the land line's edge to clear of the gold edge.
-    expect(first.h).toBeCloseTo(74, 0);
+    expect(first.h).toBeCloseTo(72, 0);
     expect(first.w).toBeCloseTo(113, 3);
     expect(first.y).toBeCloseTo(986, 0);
     expect(first.x + first.w).toBeCloseTo(g.rail.x - 28, 0);
@@ -291,7 +291,7 @@ describe("E · the fan beside the plate", () => {
     const box = fanBoxes(fanCards(stageBoard(2)), g).get("card:10")!;
     // The same numbers, mirrored at the top edge (20 px in, past the gold edge).
     expect(box.y).toBeCloseTo(20, 0);
-    expect(box.h).toBeCloseTo(74, 0);
+    expect(box.h).toBeCloseTo(72, 0);
     expect(box.w).toBeCloseTo(113, 3);
     expect(box.y + box.h).toBeLessThanOrEqual(BAND_EDGE * 1080 + 0.01);
     const second = fanBoxes(fanCards(stageBoard(2)), g).get("card:11")!;
@@ -763,11 +763,11 @@ describe("a click hurries every part; reduce motion skips it", () => {
 // --- sizes ------------------------------------------------------------------------------------
 
 describe("its size is the canvas's at every height", () => {
-  it("FAN_H at every height: 74 px at 1080, 148 at 2160", () => {
+  it("FAN_H at every height: 72 px at 1080, 144 at 2160", () => {
     const big = geometry({ width: 3840, height: 2160 });
     const box = fanBoxes(fanCards(stageBoard(1)), big).get("card:10")!;
     expect(box.h).toBeCloseTo(FAN_H * 2160, 3);
-    expect(box.h).toBeCloseTo(148, 0);
+    expect(box.h).toBeCloseTo(144, 0);
     expect(box.x + box.w).toBeCloseTo(big.rail.x - 56, 0);
   });
 });
