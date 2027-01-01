@@ -6,7 +6,7 @@ import type { SnapshotCard } from "../../match/board";
 import type { DecisionOption } from "../../match/decision";
 import { promptOf } from "../../match/questionWords";
 import { capital, countWords } from "../../base/words";
-import { Bubble, Tray } from "./GameWindow";
+import { Bubble, Tray, WindowButton } from "./GameWindow";
 import { ManaText, symbolUrl } from "../card/ManaCost";
 import { payMarks, type PayTone } from "../casting/payPicks";
 import { PaySign, SIGN_COLOUR } from "../casting/PaySign";
@@ -25,6 +25,7 @@ import {
   gridWidth,
   headingSays,
   listGroups,
+  optionWords,
   passUnlessDone,
   SEARCH_FROM,
   shortTargetWindow,
@@ -170,6 +171,11 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
   const hint = [told ? null : words?.hint, rest].filter(Boolean).join(" ");
   // The tray's prompt already says the short window's "Choose ...".
   const trayHint = short ? rest : hint;
+  // One extra to take or leave (Entwine): its own gold button beside the No.
+  const extra =
+    decision.kind === "chooseOptionalCosts" && choices.length === 1 && props.passWord
+      ? choices[0]!
+      : null;
   const pass = (
     <>
       <DoneButton decision={decision} busy={busy} onAnswer={onAnswer} />
@@ -178,6 +184,11 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
         busy={busy}
         onPass={() => onAnswer(null)}
       />
+      {extra && (
+        <WindowButton look="main" disabled={busy} onClick={() => onAnswer(extra.actionId)}>
+          <ManaText text={optionWords(extra, name)} />
+        </WindowButton>
+      )}
     </>
   );
   const colours = choices.length > 0 && choices.every((o) => manaChoice(o) !== null);
@@ -228,7 +239,7 @@ export function ChoiceWindow(props: Common & { tray?: TargetTray }) {
           </p>
         )}
         <CostLine decision={decision} />
-        {colours ? (
+        {extra ? null : colours ? (
           <ul className="gs-win-list gs-win-colours">
             {choices.map((o) => {
               const { symbol, name: color, extra } = manaChoice(o)!;

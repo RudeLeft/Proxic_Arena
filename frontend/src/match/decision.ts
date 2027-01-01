@@ -408,6 +408,8 @@ export interface TargetsLayout {
   perTarget?: string;
   /** How many targets the player's mana pays for, when each more costs more. */
   afford?: number;
+  /** How many targets the same sentence asked for before this one (Rabid Bite's second: 1). */
+  earlier?: number;
   /** The chosen ones take all your mana, this much of it: no other can be paid for (Fireball). */
   usedUp?: number;
   /** With `usedUp`: an X chosen smaller would leave mana for more targets. */

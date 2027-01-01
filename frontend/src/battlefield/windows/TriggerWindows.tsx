@@ -112,9 +112,11 @@ export function ConfirmWindow({
   // never built here from a button's words.
   const effect = decision.kind === "confirmTrigger" ? (decision.about?.effect ?? null) : null;
   const asked = splitQuestion(decision.prompt);
-  const title = triggerTitle(effect, name) ?? asked?.title ?? decision.prompt ?? "Yes or no?";
+  // An extra cost asked by what it does ("Sacrifice a creature to copy it?").
+  const extra = decision.kind === "chooseNumberForKeywordCost" ? decision.about : null;
+  const title = triggerTitle(effect, name) ?? extra?.title ?? asked?.title ?? decision.prompt ?? "Yes or no?";
   // What it does, under a title that doesn't say (Dredge: "Mill 5 cards and return it...").
-  const says = effect ?? (act ? null : (decision.about?.effect ?? null));
+  const says = effect ?? extra?.line ?? (act ? null : (decision.about?.effect ?? null));
   // The rest of the question, under it ("Bob's bid is 5 life."); never the title again.
   const rest = asked && title === asked.title ? asked.rest : null;
   // The owner's choice (rule 603.5): a "may" trigger's one "no", asked

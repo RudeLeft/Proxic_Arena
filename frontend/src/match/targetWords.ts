@@ -29,11 +29,11 @@ const TITLE_MOST = 40;
  * artifact, enchantment, or land" run on (`readNoun` decides).
  */
 const NOUN_END =
-  /\s(?:gets?|gains?|deals?|reveals?|loses?|until|to|and(?!\/or (?!up ))|each|can't|becomes?|has|have|with|that|this|from|on|in|for|unless|if|fights?)\b|\s?\(|[.;]|$/;
+  /(?:\s(?:gets?|gains?|deals?|reveals?|loses?|until|during|into|by replacing|or that|shuffles|puts|doesn't|is put|as though|to|and(?!\/or (?!up ))|each|can't|becomes?|has|have|with|that|this|from|on|in|for|unless|if|fights?)|'s owner(?= (?:puts|shuffles)))\b|\s?\(|[.;]|$/;
 const WORD = String.raw`[\w'-]+`;
 /** "target player draw a card" ("may have target player draw ..."): the player, not what they do. */
 const PLAYER_ACTS =
-  /^((?:player|opponent)(?:,? or \w+)*) (?:adds?|chooses?|creates?|discards?|draws?|exiles?|gets?|looks?|may|mills?|pays?|puts?|returns?|sacrifices?|scry|scries|searches|search|shuffles?|skips?|surveils?|takes?|untaps?)\b.*$/i;
+  /^((?:player|opponent)(?:,? or \w+)*) (?:activates?|adds?|chooses?|creates?|discards?|draws?|exiles?|gets?|looks?|may|mills?|pays?|puts?|returns?|sacrifices?|scry|scries|searches|search|shuffles?|skips?|surveils?|takes?|untaps?)\b.*$/i;
 /** "non-Vampire, non-Werewolf, non-Zombie creature" (or "non-A, non-B or non-C creature"). */
 const NON_RUN = new RegExp(
   String.raw`^((?:non-${WORD}(?:,\s*(?:or\s+)?|\s+or\s+))*non-${WORD})\s+(?!or\b)(?!non-)(${WORD}(?:\s+${WORD})*)$`,
@@ -93,6 +93,8 @@ interface TargetCounts {
   most?: number;
   /** It must be another target than the ones before it. */
   other?: boolean;
+  /** How many targets of the same sentence were asked for before this one. */
+  earlier?: number;
 }
 
 /**
@@ -101,8 +103,12 @@ interface TargetCounts {
  * you don't control." has two), else the sentence's first; "another target"
  * is the one that must be another.
  */
-function askedTarget(sentence: string, { least, most, other }: TargetCounts) {
-  const all = [...sentence.matchAll(TARGET)];
+function askedTarget(sentence: string, { least, most, other, earlier }: TargetCounts) {
+  const every = [...sentence.matchAll(TARGET)];
+  // "Change the target of target spell": the first is a thing the spell has, not what is asked for.
+  const asked = every.filter((m) => !/^\s+of\b/i.test(sentence.slice(m.index + m[0].length)));
+  const all = asked.length > 0 ? asked : every;
+  if (earlier && all[earlier]) return all[earlier]!;
   const said = other && all.length > 1 ? all.filter((m) => m[3]).concat(all) : all;
   const fits = said.find((m) => {
     const [low, high] = countRange(m[1]);
@@ -144,6 +150,22 @@ export function targetWords(
   if (name && sentence.startsWith(`${name}: `)) sentence = sentence.slice(name.length + 2);
   if (name) sentence = sentence.replace(/^(It|it) /, `${name} `);
   if (!/\btarget\b/i.test(sentence)) return null;
+
+  // A copy's, or a turned-aside spell's: whose it is, then what it targets now.
+  const fresh = /^New target for (the copy|.+?)(?: of .+?)?(?: \(now targeting (.+)\))?\.(.*)$/s.exec(
+    sentence,
+  );
+  if (fresh) {
+    const now = fresh[2] ? `It targets ${fresh[2]} now.` : "";
+    const keep = fresh[3] ? "Pass to keep it." : "";
+    return {
+      title: `New target for ${fresh[1]}`,
+      said: `${now} ${keep}`.trim(),
+      hint: "",
+      decline: null,
+      noun: null,
+    };
+  }
 
   // What to choose: the words after this question's "target" (or "any target").
   let hint: string;
@@ -241,6 +263,7 @@ export function targetTitle(decision: {
       least?: number;
       most?: number;
       mode?: boolean;
+      earlier?: number;
     } | null;
   } | null;
 }): string | null {
@@ -249,6 +272,9 @@ export function targetTitle(decision: {
   if (about?.keyword) return `${about.keyword} ${about.name}`;
   const t = decision.arrange?.targets ?? null;
   const words = targetWords(decision.prompt, about?.name ?? null, t);
+  // The second of "Target creature you control deals damage equal to its power to target creature …".
+  if (t?.earlier && words?.noun && /\bdeals? damage equal to its power to\b/i.test(decision.prompt!))
+    return `Choose the ${words.noun.split(" ")[0]} it damages`;
   // The owner's choice: a modal spell's every target window
   // is headed by its mode's words, whole (a long one wraps).
   if (t?.mode && words) return words.said.replace(/\.$/, "");

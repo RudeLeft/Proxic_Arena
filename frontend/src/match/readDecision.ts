@@ -218,6 +218,7 @@ function asTargets(value: unknown): TargetsLayout | null {
     ...(asNumber(v["least"]) !== null ? { least: asNumber(v["least"])! } : {}),
     ...(asNumber(v["most"]) !== null ? { most: asNumber(v["most"])! } : {}),
     ...(typeof v["afford"] === "number" ? { afford: v["afford"] } : {}),
+    ...((asNumber(v["earlier"]) ?? 0) > 0 ? { earlier: asNumber(v["earlier"])! } : {}),
     ...(typeof v["usedUp"] === "number" ? { usedUp: v["usedUp"] } : {}),
     ...(v["smallerX"] === true ? { smallerX: true } : {}),
     ...(typeof v["evenly"] === "number" ? { evenly: v["evenly"] } : {}),

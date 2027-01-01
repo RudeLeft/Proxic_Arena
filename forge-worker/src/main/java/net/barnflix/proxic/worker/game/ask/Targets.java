@@ -70,10 +70,11 @@ public final class Targets {
         // The owner's choice: a spell's later part has no words of its
         // own (Arc Trail's "1 damage to any other target"): the spell's own
         // sentence, so its window says what it is for (the part's amount and
-        // "other" come from the ability's facts, `targetsSoFar`).
-        SpellAbility root = ability.getRootAbility();
-        if (description.isEmpty() && root != null && root != ability && root.getDescription() != null) {
-            description = root.getDescription().trim();
+        // "other" come from the ability's facts, `targetsSoFar`); a mode's
+        // part has its mode's (HULK SMASH!), never the whole card's.
+        for (SpellAbility before = ability.getParent(); description.isEmpty() && before != null;
+                before = before.getParent()) {
+            description = before.getDescription() == null ? "" : before.getDescription().trim();
         }
         // The owner's choice: a trigger's own words are its
         // trigger description, not its ability's (empty for most: Boggart
@@ -870,6 +871,10 @@ public final class Targets {
         if (ability.hasParam("TargetUnique")) {
             targets.addProperty("other", true);
         }
+        int earlier = earlierTargets(ability);
+        if (earlier > 0) {
+            targets.addProperty("earlier", earlier);
+        }
         return targets;
     }
 
@@ -893,6 +898,19 @@ public final class Targets {
             }
         }
         return CanPay.targetsPaidFor(ability, player, perTarget, chosen, chosen + 1) == chosen;
+    }
+
+    /** How many targets were asked for before [ability]'s out of the sentence it shares with them. */
+    static int earlierTargets(SpellAbility ability) {
+        int earlier = 0;
+        SpellAbility part = ability;
+        while (part.getParent() != null && (part.getDescription() == null || part.getDescription().isBlank())) {
+            part = part.getParent();
+            if (part.usesTargeting()) {
+                earlier++;
+            }
+        }
+        return earlier;
     }
 
     /** A DealDamage ability's fixed amount ("NumDmg$ 2"), or null (X, a count, divided, not damage). */

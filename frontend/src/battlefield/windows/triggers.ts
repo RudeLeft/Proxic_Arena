@@ -47,6 +47,8 @@ const CONFIRM_KINDS = new Set([
   "confirmStaticApplication",
   // Mages' Contest's "top the bid?" is a yes/no.
   "confirmBidAction",
+  // An extra cost paid once or not at all (Casualty).
+  "chooseNumberForKeywordCost",
 ]);
 
 /**

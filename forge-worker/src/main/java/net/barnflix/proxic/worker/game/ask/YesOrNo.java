@@ -269,6 +269,11 @@ final class YesOrNo {
             List<String> options,
             forge.game.card.Card cardToShow,
             java.util.Map<String, Object> params) {
+        if (sa != null && sa.getApi() == forge.game.ability.ApiType.Discover && cardToShow != null) {
+            seat.host.questionFacts.offerSubject(sa, player.getView());
+            return askYesNo("confirmAction",
+                    YesNoWords.discovered(CardNames.nameFor(cardToShow, player.getView())), false);
+        }
         if (options != null && !options.isEmpty()) {
             java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
             for (String option : options) {

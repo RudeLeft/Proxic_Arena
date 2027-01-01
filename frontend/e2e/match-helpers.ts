@@ -692,7 +692,9 @@ export async function choices(page: Page): Promise<Locator> {
       .click({ timeout: 2_000 })
       .catch(() => undefined);
   }
-  return page.locator(".gs-win").getByRole("listitem").getByRole("button");
+  // One extra cost to take or leave is the window's gold button.
+  const extra = page.locator('.gs-win[data-kind="chooseOptionalCosts"] button.gs-win-btn-main');
+  return page.locator(".gs-win").getByRole("listitem").getByRole("button").or(extra);
 }
 
 /**

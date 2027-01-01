@@ -76,6 +76,11 @@ final class YesNoWords {
                 : new Words("Cast " + card + (free ? " for free?" : "?"), "Cast it", "Don't cast it");
     }
 
+    /** Discover: the card it found is cast for free, or goes to the player's hand. */
+    static Words discovered(String card) {
+        return new Words("Cast " + card + " for free? Or put it into your hand.", "Cast it", "To my hand");
+    }
+
     /**
      * A card that may enter as a copy (Clone): "Copy a creature? You may have Clone enter as a copy of any
      * creature on the battlefield."; null for any other effect.

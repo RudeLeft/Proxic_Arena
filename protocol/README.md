@@ -839,6 +839,7 @@ Targets and names:
     allows.
   - `usedUp?` — the chosen targets take all the player's mana, this much of it: no target is offered any more. `smallerX?` — a
     smaller X would leave mana for more. `evenly?` — the damage each chosen one takes, when it is divided evenly.
+  - `earlier?` — how many targets were asked for before this one out of the same sentence (Rabid Bite's second: 1).
   - `damage?`, `other?` — this part's own fixed damage, and whether it must be another target (Arc Trail).
 - `name` — on `chooseCardName` (searchable): `title` ("Name a nonland card"), `says`, `objects` (the cards this player can see
   whose names are allowed). Each search result carries `cost` and `types` ("Creature — Goblin Scout").

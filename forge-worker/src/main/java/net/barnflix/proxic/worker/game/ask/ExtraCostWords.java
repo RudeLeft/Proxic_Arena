@@ -14,6 +14,8 @@ import net.barnflix.proxic.worker.game.report.PlainWords;
  */
 final class ExtraCostWords {
 
+    private static final java.util.regex.Pattern POWER = java.util.regex.Pattern.compile("[pP]owerGE(\\d+)");
+
     private ExtraCostWords() {
     }
 
@@ -37,6 +39,12 @@ final class ExtraCostWords {
                     "That is how " + card + " is cast from your graveyard.", "Discard a land");
             case Jumpstart -> new Asked("Discard a card to cast it?",
                     card + " is cast from your graveyard, then exiled.", "Discard a card");
+            case Bargain -> new Asked("Bargain?", "Sacrifice an artifact, enchantment or token.", "Bargain");
+            case Teamwork -> {
+                java.util.regex.Matcher power = POWER.matcher(String.valueOf(value.getCost().getCostParts().get(0).getType()));
+                yield new Asked("Use teamwork?", power.find()
+                        ? "Tap other creatures with " + power.group(1) + " power in all." : "", "Use teamwork");
+            }
             default -> null;
         };
     }
@@ -56,10 +64,8 @@ final class ExtraCostWords {
                     "Each must share a color with " + sa.getHostCard().getName() + ".", "Tap 2 creatures");
         }
         if (keyword.getKeyword() == Keyword.CASUALTY) {
-            java.util.regex.Matcher power = java.util.regex.Pattern.compile("powerGE(\\d+)").matcher(cost.toString()
-                    + cost.getCostParts());
             return new Asked("Sacrifice a creature to copy it?",
-                    power.find() ? "Its power must be " + power.group(1) + " or more." : "", "Sacrifice a creature");
+                    sa.usesTargeting() ? "The copy can have a new target." : "", "Sacrifice");
         }
         return null;
     }
