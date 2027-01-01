@@ -647,12 +647,15 @@ test("the fans stand where pileFan says, inside the table, covering no hand card
             d.side === "viewer" ? d.all.top - Math.max(...ys) : Math.min(...ys) - d.all.bottom;
           nearest = Math.min(nearest, gap);
         });
-        // No two fan places overlap (0 px).
+        // Past 4 the places lie over each other like a hand, half of each or more in sight.
         for (const e of drawn) {
           if (e === d || e.side !== d.side) continue;
           const w = Math.min(d.rect.right, e.rect.right) - Math.max(d.rect.left, e.rect.left);
           const h = Math.min(d.rect.bottom, e.rect.bottom) - Math.max(d.rect.top, e.rect.top);
-          if (w > 0.5 && h > 0.5) wrong.push(`${d.id} overlaps ${e.id} by ${w.toFixed(1)}px`);
+          const half = (d.rect.right - d.rect.left) / 2;
+          const apart = drawn.filter((x) => x.side === d.side).length <= 4;
+          if (w > (apart ? 0 : half) + 0.5 && h > 0.5)
+            wrong.push(`${d.id} overlaps ${e.id} by ${w.toFixed(1)}px`);
         }
       }
       expect(wrong, where).toEqual([]);

@@ -219,7 +219,7 @@ test("a new deck is kept, saved through a lost connection, refused by the import
     .click();
   await page.locator(".pa-db-printing", { hasText: MARK }).click();
   await page.getByRole("button", { name: "Add 1 to the Deck" }).click();
-  await page.locator(".pa-db-window > .pa-window-close").click();
+  await page.locator(".pa-db-window .pa-window-close").click();
   await expect(builder(page).locator(".pa-builder-head")).toHaveText("Main Deck1 of 60");
   for (let i = 0; i < 40; i++) await plus(page, "Mountain");
   await expect(builder(page).locator(".pa-builder-head")).toHaveText("Main Deck41 of 60");

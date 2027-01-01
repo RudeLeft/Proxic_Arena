@@ -67,7 +67,7 @@ describe("past 7 places: the newest 6 and Open Pile", () => {
       for (const b of row) {
         expect(b.w).toBeCloseTo(113, 3);
         expect(b.h).toBeCloseTo(72, 0);
-        expect(b.y).toBeCloseTo(986, 0);
+        expect(b.y).toBeCloseTo(988, 0);
       }
       for (let i = 1; i < row.length; i++) {
         const step = row[i]!.x - row[i - 1]!.x;

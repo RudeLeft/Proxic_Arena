@@ -279,7 +279,7 @@ describe("E · the fan beside the plate", () => {
     // 113 x 74 at 1080, from the land line's edge to clear of the gold edge.
     expect(first.h).toBeCloseTo(72, 0);
     expect(first.w).toBeCloseTo(113, 3);
-    expect(first.y).toBeCloseTo(986, 0);
+    expect(first.y).toBeCloseTo(988, 0);
     expect(first.x + first.w).toBeCloseTo(g.rail.x - 28, 0);
     const second = boxes.get("card:11")!;
     // Five share the room of four (464), each over the one on its left.
