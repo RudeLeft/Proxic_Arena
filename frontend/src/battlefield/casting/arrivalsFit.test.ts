@@ -13,22 +13,34 @@ import { describe, expect, it } from "vitest";
 import { LANDED_FADE_MS, RISE_MS, SPELL_WAIT_MS, STACK_IN_MS } from "../motion/boardTimes";
 import { BALL_MS } from "./manaBalls";
 import { PACE, paced } from "../motion/motion";
+import { FIGHTS_FADE_MS, FIGHTS_FASTEST, FIGHTS_MAX_MS, rawLength } from "../motion/fights";
 import { FLIP_MS, FLY_MS, HOLD_MS, DECIDE_MS } from "./castingTimes";
 import { THEIR_SPELL_HOLD_MS } from "../GameScreen";
 
 /** The worker's own constants, read from its source: one number, two languages. */
-function worker(name: string): number {
+function worker(name: string, file = "StackRests"): number {
   const source = readFileSync(
     resolve(
       process.cwd(),
-      "../forge-worker/src/main/java/net/barnflix/proxic/worker/game/run/StackRests.java",
+      "../forge-worker/src/main/java/net/barnflix/proxic/worker/game/run/" + `${file}.java`,
     ),
     "utf8",
   );
   const m = new RegExp(`static final long ${name} = (\\d+);`).exec(source);
-  if (!m) throw new Error(`StackRests.${name} not found`);
+  if (!m) throw new Error(`${file}.${name} not found`);
   return Number(m[1]);
 }
+
+describe("the game waits as long as the attacks take", () => {
+  it("the worker's times are the page's", () => {
+    expect(worker("BLOCKED_MS", "FightShow")).toBe(rawLength(true, true));
+    expect(worker("CARRIED_MS", "FightShow")).toBe(rawLength(true, true, true));
+    expect(worker("UNBLOCKED_MS", "FightShow")).toBe(rawLength(false, true));
+    expect(worker("FIGHTS_MAX_MS", "FightShow")).toBe(FIGHTS_MAX_MS);
+    expect(worker("FASTEST_PERCENT", "FightShow")).toBe(FIGHTS_FASTEST * 100);
+    expect(worker("LEAD_MS", "FightShow")).toBeGreaterThan(FIGHTS_FADE_MS);
+  });
+});
 
 describe("the page's arrivals fit the worker's allowances", () => {
   it("the worker's numbers are the owner's", () => {

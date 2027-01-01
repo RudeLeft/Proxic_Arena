@@ -69,6 +69,8 @@ export interface MatchSocket {
   reportsClosed(upTo: number): void;
   /** Go on without waiting for stack entry [entry] ("stack:7") to finish resting. */
   restOver(entry: string): void;
+  /** The attacks of damage wave [key] ("damage:41") have been shown here: the game waits for that. */
+  fightsSeen(key: string): void;
   /**
    * The table is live again after a catch-up (CAUGHT_UP).
    * Nothing else is said; the server only notes it.
@@ -389,6 +391,10 @@ export function connectMatch(
     restOver(entry) {
       if (socket.readyState !== WebSocket.OPEN) return;
       socket.send(JSON.stringify({ type: "REST_OVER", entry: Number(entry.split(":")[1]) }));
+    },
+    fightsSeen(key) {
+      if (socket.readyState !== WebSocket.OPEN) return;
+      socket.send(JSON.stringify({ type: "FIGHTS_SEEN", wave: Number(key.split(":")[1]) }));
     },
     caughtUp() {
       if (socket.readyState !== WebSocket.OPEN) return;

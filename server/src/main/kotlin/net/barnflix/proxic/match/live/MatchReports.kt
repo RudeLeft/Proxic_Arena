@@ -4,6 +4,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import net.barnflix.proxic.match.socket.envelope
+import net.barnflix.proxic.match.worker.fightsSeen
 import net.barnflix.proxic.start.BuildInfo
 import java.util.UUID
 
@@ -46,6 +47,36 @@ fun restOverFrame(
     envelope("REST_OVER") {
         put("seat", seat)
         put("entry", entry)
+    }
+
+/** [userId]'s page has shown the attacks of damage wave [wave] ([LiveMatch.fightsSeen]). */
+fun MatchRuntime.fightsSeen(
+    matchId: UUID,
+    userId: UUID,
+    wave: Long,
+): String? {
+    val running = liveMatch(matchId) ?: return "UNREACHABLE"
+    return running.fightsSeen(userId, wave)
+}
+
+/** [userId] has seen the attacks of damage wave [wave]: their own seat's word only. */
+fun LiveMatch.fightsSeen(
+    userId: UUID,
+    wave: Long,
+    send: (Int, Long) -> Boolean = worker::fightsSeen,
+): String? {
+    val seat = seatOf(userId) ?: return "NOT_A_PLAYER"
+    return if (send(seat, wave)) null else "UNREACHABLE"
+}
+
+/** Attacks shown, for the seat the SERVER resolved. */
+fun fightsSeenFrame(
+    seat: Int,
+    wave: Long,
+): JsonObject =
+    envelope("FIGHTS_SEEN") {
+        put("seat", seat)
+        put("wave", wave)
     }
 
 /** A closed report window, for the seat the SERVER resolved. */

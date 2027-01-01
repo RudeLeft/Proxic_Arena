@@ -794,6 +794,13 @@ public final class WorkerMain {
                     GAME.restOver(request.get("seat").getAsInt(), request.get("entry").getAsInt());
                 }
             }
+            case "FIGHTS_SEEN" -> {
+                // `seat`'s page has shown the attacks of damage wave `wave`:
+                // the game waits for them (GameHost#showTheFights). No reply.
+                if (GAME != null && request.has("seat") && request.has("wave")) {
+                    GAME.fightsSeen(request.get("seat").getAsInt(), request.get("wave").getAsLong());
+                }
+            }
             case "HOLD", "GO" -> {
                 // The game is paused while a player's
                 // connection is down (HOLD), and goes on (GO). They name no

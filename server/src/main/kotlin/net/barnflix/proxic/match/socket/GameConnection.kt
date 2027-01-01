@@ -22,6 +22,7 @@ import net.barnflix.proxic.match.live.concede
 import net.barnflix.proxic.match.live.concedeAcceptedMessage
 import net.barnflix.proxic.match.live.concedeRefusedMessage
 import net.barnflix.proxic.match.live.endForAway
+import net.barnflix.proxic.match.live.fightsSeen
 import net.barnflix.proxic.match.live.reportsClosed
 import net.barnflix.proxic.match.live.restOver
 import net.barnflix.proxic.match.live.search
@@ -235,20 +236,9 @@ internal fun handle(
             }
         }
 
-        // The player closed their report window, which
-        // showed reports up to `upTo` (a stamp the worker gave). Only that
-        // is read: whose window it was is the session's. No reply.
-        "REPORTS_CLOSED" -> {
-            val upTo = runCatching { message.getValue("upTo").jsonPrimitive.long }.getOrNull() ?: return null
-            runtime.reportsClosed(matchId, userId, upTo)
-            null
-        }
-
-        // The act button clicked while the top of the stack rested. Only
-        // which entry is read; whose click it was is the session's. No reply.
-        "REST_OVER" -> {
-            val entry = runCatching { message.getValue("entry").jsonPrimitive.int }.getOrNull() ?: return null
-            runtime.restOver(matchId, userId, entry)
+        // What the page has shown or its player has put away. No reply.
+        "REPORTS_CLOSED", "REST_OVER", "FIGHTS_SEEN" -> {
+            noted(message, matchId, userId, runtime)
             null
         }
 
@@ -267,6 +257,26 @@ internal fun handle(
         else -> {
             null
         }
+    }
+}
+
+/** Only the number in [message] is read: whose page it is, is the session's ([userId]). */
+private fun noted(
+    message: JsonObject,
+    matchId: UUID,
+    userId: UUID,
+    runtime: MatchRuntime,
+) {
+    fun number(key: String) = runCatching { message.getValue(key).jsonPrimitive.long }.getOrNull()
+    when (message["type"]?.jsonPrimitive?.content) {
+        // The player closed their report window, which showed reports up to `upTo` (a stamp the worker gave).
+        "REPORTS_CLOSED" -> number("upTo")?.let { runtime.reportsClosed(matchId, userId, it) }
+
+        // The act button clicked while stack entry `entry` rested.
+        "REST_OVER" -> number("entry")?.let { runtime.restOver(matchId, userId, it.toInt()) }
+
+        // The page has shown the attacks of damage wave `wave`.
+        "FIGHTS_SEEN" -> number("wave")?.let { runtime.fightsSeen(matchId, userId, it) }
     }
 }
 

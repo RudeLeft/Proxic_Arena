@@ -411,6 +411,8 @@ export interface BoardProps {
    * landed): the response countdown starts only once it is not.
    */
   onFrontArriving?: ((arriving: boolean) => void) | undefined;
+  /** The attacks of this damage wave have been shown to their end (the game waits for it). */
+  onFightsSeen?: ((wave: string) => void) | undefined;
   /**
    * The game is paused ([held]: a resting ring stops,
    * grey, "Paused"); [epoch] counts the times it went on: the ring then runs

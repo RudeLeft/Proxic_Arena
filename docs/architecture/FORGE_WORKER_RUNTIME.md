@@ -88,6 +88,7 @@ Newline-delimited JSON over stdin/stdout, never exposed to a browser. Every fram
 | `WATCHED` `on` | none | Build the public view too, sent as `MATCH_SNAPSHOT` seat 0. Its `playLog` is the public log so far (its last 2,000 lines) |
 | `REPORTS_CLOSED` `seat`, `upTo` | none | That seat closed its report window: its reports up to the stamp `upTo` are gone from its next snapshots. Nothing in the game changes, and no snapshot is sent for it |
 | `REST_OVER` `seat`, `entry` | none | The act button was clicked while `entry` rested on the stack: the rest ends now. Only the one person at a table with computers may end it |
+| `FIGHTS_SEEN` `seat`, `wave` | none | That seat's page has shown the attacks of damage wave `wave`. When every person still in the game has, the wait for them ends |
 | `HOLD` / `GO` | none | The game is paused (a player's connection dropped) / goes on. See below |
 | `GAME_RESULT` | `GAME_RESULT` | Diagnostics |
 | | `GAME_ENDED` | `outcome`, `winningSeat?` (a win only), `turn`, `detail?`, `reason?`, `concededSeat?`, `lossReason?` (with 3 or 4 players: of the last to go out), `losses?` (with 3 or 4: `[{seat, reason, turn}]`, in the order they went out), and the question counters (`stubsReached`, `costsReached`, `asked`) |

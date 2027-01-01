@@ -50,6 +50,7 @@ export function playFightsOf({
   spellFight,
   life,
   setReleased,
+  onShown,
   items,
   standOf,
   previous,
@@ -78,6 +79,8 @@ export function playFightsOf({
   spellFight: RefObject<Animation | null>;
   life: LifeChanges | null | undefined;
   setReleased: Dispatch<SetStateAction<string | null>>;
+  /** They ended, a click hurried them to their end, or something else took their place. */
+  onShown: () => void;
   items: Item[];
   standOf: (id: string) => Stand | null;
   previous: RefObject<{
@@ -144,12 +147,14 @@ export function playFightsOf({
   );
   // The fights over (or hurried to their end): everyone goes home.
   clock.onfinish = () => {
+    onShown();
     if (fightClock.current === clock) {
       endLifeSteps("fights");
       setReleased(plan.key);
     }
   };
   clock.oncancel = () => {
+    onShown();
     if (fightClock.current === clock) endLifeSteps("fights");
   };
   const alive = new Set(items.map((item) => item.id));

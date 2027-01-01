@@ -715,7 +715,7 @@ export function planFights(input: FightInput): FightPlan | null {
   };
 }
 
-function rawLength(blocked: boolean, dies: boolean, carry = false): number {
+export function rawLength(blocked: boolean, dies: boolean, carry = false): number {
   return blocked
     ? FIGHT_FOCUS_MS +
         FIGHT_REAR_MS +

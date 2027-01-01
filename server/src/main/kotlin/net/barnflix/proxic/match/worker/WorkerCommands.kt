@@ -1,6 +1,7 @@
 package net.barnflix.proxic.match.worker
 
 import net.barnflix.proxic.match.live.concedeFrame
+import net.barnflix.proxic.match.live.fightsSeenFrame
 import net.barnflix.proxic.match.live.reportsClosedFrame
 import net.barnflix.proxic.match.live.restOverFrame
 import net.barnflix.proxic.match.live.watchedFrame
@@ -32,6 +33,12 @@ fun MatchWorker.restOver(
     seat: Int,
     entry: Int,
 ): Boolean = forward(restOverFrame(seat, entry), "going on")
+
+/** The page of [seat] has shown the attacks of damage wave [wave]. */
+fun MatchWorker.fightsSeen(
+    seat: Int,
+    wave: Long,
+): Boolean = forward(fightsSeenFrame(seat, wave), "the attacks seen")
 
 /** Ask the worker what matches; the reply is a [WorkerEvent.Options]. */
 fun MatchWorker.search(

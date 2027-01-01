@@ -222,6 +222,13 @@ final class DamageWatch {
     /** The source of the last hit recorded: a lifelink gain follows its source's hits. */
     private volatile forge.game.card.CardView lastSource;
 
+    /** A combat damage step's damage that no board has told yet. */
+    boolean combatUntold() {
+        synchronized (damageDealt) {
+            return damageStep != null && !damageDealt.isEmpty();
+        }
+    }
+
     void beginDamageStep(String step) {
         damageStep = null;
         stepFights = null;

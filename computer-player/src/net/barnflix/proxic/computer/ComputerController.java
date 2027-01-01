@@ -75,6 +75,7 @@ final class ComputerController extends PlayerControllerAi {
     @Override
     public List<SpellAbility> chooseSpellAbilityToPlay() {
         host.markRunning();
+        host.showTheFights();
         shownAt = 0;
         PhaseHandler now = getGame().getPhaseHandler();
         boolean ownMain = now.isPlayerTurn(player) && now.getPhase() != null && now.getPhase().isMain();

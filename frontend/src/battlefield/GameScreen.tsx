@@ -2407,6 +2407,7 @@ export function GameScreen({
   // page's own auto-pass waits; the game waits for the answer either way,
   // and the answer can be given (Space, the act button) all the while.
   const counting = windowOpen && hiddenStack === null && !frontArriving;
+  const fightsSeen = useCallback((wave: string) => socketRef.current?.fightsSeen(wave), []);
   const pauseWindow = useCallback(() => {
     if (windowId !== null) setPaused(true);
   }, [windowId]);
@@ -2996,6 +2997,7 @@ export function GameScreen({
                 stack={stackShown}
                 copying={data.copying}
                 onFrontArriving={setFrontArriving}
+                onFightsSeen={fightsSeen}
                 handCosts={handCosts}
                 damage={data.damage}
                 life={data.life}

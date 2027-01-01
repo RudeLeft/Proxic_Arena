@@ -656,6 +656,49 @@ public final class GameHost {
         return rests;
     }
 
+    /** What the pages are still showing of an attack. */
+    final FightShow fightShow = new FightShow();
+
+    /** The seats with a person in them, still in the game. */
+    private List<Integer> peopleIn(Game current) {
+        return current.getPlayers().stream().map(Player::getOriginalLobbyPlayer)
+                .filter(WorkerLobbyPlayer.class::isInstance).map(seatOf::get).toList();
+    }
+
+    /**
+     * Before anyone is asked or passed for: the attacks of the last combat damage step are shown to their end
+     * (FightShow). A game with no seat on the stops rule (the Lab), or only computers, never waits.
+     */
+    public void showTheFights() {
+        Game current = game;
+        if (current == null || !stops.active()) {
+            return;
+        }
+        List<Integer> people = peopleIn(current);
+        if (people.isEmpty()) {
+            return;
+        }
+        if (damageWatch.combatUntold()) {
+            boardSender.publishSnapshots();
+        }
+        FightShow.Showing now = fightShow.showing();
+        if (now == null) {
+            return;
+        }
+        long began = Timing.now();
+        BooleanSupplier over = () -> gate.closed() || current.isGameOver() || fightShow.seenBy(peopleIn(current));
+        // After a pause the pages have shown them: nothing is waited for again.
+        gate.waitOut(now.ms(), 0, over, piece -> rests.piece(piece, gate::interjectionsNow, over));
+        fightShow.over();
+        // (test only) a deliberate wait, not Forge deciding.
+        Timing.markAt("paced", began, "why", "fights", "dur", Timing.now() - began);
+    }
+
+    /** The page of `seat` has shown damage wave `wave` to its end, or its player hurried it there. */
+    public void fightsSeen(int seat, long wave) {
+        fightShow.seen(seat, wave);
+    }
+
     /** The seat of the only person here, everyone else being a computer; 0 when there are more, or none. */
     private int onePerson;
 

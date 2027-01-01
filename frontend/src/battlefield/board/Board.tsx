@@ -294,6 +294,7 @@ export function Board({
   handLeft = null,
   hiddenStack = null,
   onFrontArriving,
+  onFightsSeen,
   restPause = NOT_PAUSED,
   quietStack,
   stackPay = null,
@@ -1402,6 +1403,8 @@ export function Board({
     timers.current.push(window.setTimeout(done, fading ? 160 * 20 : LANDED_FADE_MS));
     if (fading) void fading.finished.then(done, done);
   }, [hiddenStack]);
+  const fightsSeenRef = useRef(onFightsSeen);
+  fightsSeenRef.current = onFightsSeen;
   // Damage, once per wave. Declared before the stack's and the movement
   // effects, so what arrives in the same update waits for the fights
   // (a trigger the hit caused -- the monarch's, a "deals combat damage"
@@ -1411,7 +1414,8 @@ export function Board({
   // (a spell) cracks what it hit and the amount rises there.
   useLayoutEffect(() => {
     if (!result || !damage || damage.key === wave.current?.key) return;
-    return playDamage({
+    const before = fightClock.current;
+    const stop = playDamage({
       result,
       damage,
       wave,
@@ -1435,6 +1439,13 @@ export function Board({
       timers,
       spellHits,
     });
+    // The game waits until an attack has been shown: told as its clock ends (`onShown`), or at once
+    // when there is nothing to play.
+    if (damage.combat) {
+      const clock = fightClock.current;
+      if (!clock || clock === before) fightsSeenRef.current?.(damage.key);
+    }
+    return stop;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [damage, result, positions, viewerSeat]);
 
@@ -1753,6 +1764,7 @@ export function Board({
       spellFight,
       life,
       setReleased,
+      onShown: () => damage?.combat && fightsSeenRef.current?.(damage.key),
       items,
       standOf,
       previous,

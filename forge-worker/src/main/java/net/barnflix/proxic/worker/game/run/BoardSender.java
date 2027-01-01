@@ -143,6 +143,7 @@ public final class BoardSender {
                     }
                 }
                 if (step != null) {
+                    gameHost.fightShow.sent(revision, damage);
                     gameHost.damageWatch.beginDamageStep(null);
                 }
             }

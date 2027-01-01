@@ -75,6 +75,7 @@ final class Playing {
         if (seat.priorityWindows.incrementAndGet() == 1) {
             seat.host.markRunning();
         }
+        seat.host.showTheFights();
         // THE WORKER'S OWN LOOP GUARD.
         //
         // It is needed because Forge's safety valve

@@ -462,6 +462,19 @@ class LiveMatchTest {
         assertEquals("UNREACHABLE", match.restOver(alice, 7) { _, _ -> false })
     }
 
+    /** The attacks seen are a player's word for their own seat; a stranger has none. */
+    @Test
+    fun `attacks seen are said for the player's own seat`() {
+        val told = mutableListOf<Pair<Int, Long>>()
+        val match = live()
+        val send = { seat: Int, wave: Long -> told.add(seat to wave) }
+
+        assertNull(match.fightsSeen(bob, 41, send))
+        assertEquals("NOT_A_PLAYER", match.fightsSeen(stranger, 41, send))
+        assertEquals(listOf(2 to 41L), told)
+        assertEquals("UNREACHABLE", match.fightsSeen(alice, 41) { _, _ -> false })
+    }
+
     /** The public view stops being refreshed once nobody watches, and Karn's restart begins the turns again. */
     @Test
     fun `the turn is the newest board's`() {
