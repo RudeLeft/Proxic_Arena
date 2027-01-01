@@ -426,11 +426,6 @@ public final class Causes {
                 && (where.getZone().is(ZoneType.Hand) || where.getZone().is(ZoneType.Library));
     }
 
-    /** A reveal tray's title: "Revealed by Goblin Ringleader". */
-    static String revealedBy(String card) {
-        return "Revealed by " + card;
-    }
-
     /** Forge's labels in a trigger's stored objects (Trigger*.getImportantStackObjects), longest first. */
     private static final java.util.regex.Pattern LABEL = java.util.regex.Pattern.compile(
             "(?:^|,\\s*|\\s+)(Damage Source|Damaged|Amount|Removed from|Zone Changer|Player|Card|Phase|Mutates|Room"
@@ -605,8 +600,7 @@ public final class Causes {
 
     /**
      * A seat was shown these cards. The title is a cost reveal's sentence
-     * ([told]), else names what showed them -- the card
-     * resolving -- or, outside a resolution, Forge's own words.
+     * or an effect's ([told]), else Forge's own words.
      */
     public void revealed(int seat, java.util.List<Integer> cardIds, String forgeWords, Told told, boolean own) {
         if (cardIds.isEmpty()) {
@@ -615,9 +609,7 @@ public final class Causes {
         // (test 3) a card shown while an effect resolves:
         // that effect's report window carries a hidden fact and stays.
         actions.revealedNow(seat, cardIds);
-        String by = resolvingName();
-        // "Revealed by Goblin Ringleader".
-        String title = told != null ? told.said() : by != null ? revealedBy(by) : forgeWords;
+        String title = told != null ? told.said() : forgeWords;
         Reveal reveal = new Reveal(revealKeys.incrementAndGet(), title, java.util.List.copyOf(cardIds), told,
                 game.getPhaseHandler().getTurn(), own);
         if (!game.getStack().isResolving()) {
@@ -652,6 +644,12 @@ public final class Causes {
             }
         }
         return false;
+    }
+
+    /** The next question shows [seat] its own card [id] itself (Delver's "Reveal Brainstorm?"): no window for it. */
+    public void askedWith(int seat, int id) {
+        reveals.computeIfPresent(seat, (at, reveal) ->
+                reveal.own && reveal.cards.equals(java.util.List.of(id)) ? null : reveal);
     }
 
     /**

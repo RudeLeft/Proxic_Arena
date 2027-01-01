@@ -82,6 +82,18 @@ final class YesNoWords {
         return new Words("Cast " + card + " for free? Or put it into your hand.", "Cast it", "To my hand");
     }
 
+    /** A card off the top the player decides about: shown to the others, or explored into the graveyard; else null. */
+    static Words aboutTop(SpellAbility sa, String card) {
+        if (sa == null || sa.getApi() == null) {
+            return null;
+        }
+        return switch (sa.getApi()) {
+            case PeekAndReveal -> new Words("Reveal " + card + "?", "Reveal it", "Don't reveal it");
+            case Explore -> new Words("Put " + card + " into your graveyard?", "To my graveyard", "Leave it on top");
+            default -> null;
+        };
+    }
+
     /**
      * A card that may enter as a copy (Clone): "Copy a creature? You may have Clone enter as a copy of any
      * creature on the battlefield."; null for any other effect.

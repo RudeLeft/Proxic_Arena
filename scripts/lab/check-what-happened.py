@@ -137,8 +137,8 @@ def ringleader():
         problems.append(f"seat 1 cast it and chose, and was still sent a reveal: {st['reveals'][1].get('title')!r}")
     for seat, reveal in st["reveals"].items():
         cards = reveal.get("cards", [])
-        # "Revealed by Goblin Ringleader".
-        if (reveal.get("title") or "") != "Revealed by Goblin Ringleader":
+        # "Pat revealed 4 cards from the top of their library.", about Goblin Ringleader.
+        if reveal.get("source") != "Goblin Ringleader" or " revealed " not in (reveal.get("said") or ""):
             problems.append(f"seat {seat}: titled {reveal.get('title')!r}")
         if not 1 <= len(cards) <= 4:
             problems.append(f"seat {seat}: {len(cards)} cards revealed")

@@ -62,6 +62,7 @@ function decision(over: Record<string, unknown>): Decision {
     prompt: null,
     mandatory: true,
     options: [],
+    looking: [],
     about: null,
     arrange: null,
     ...over,

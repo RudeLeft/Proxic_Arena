@@ -18,10 +18,16 @@ public final class EngineWords {
      * A reveal paid as a cost, for the other player:
      * "Pat revealed Llanowar Elves from their hand.".
      */
-    public static String revealSaid(String who, List<String> names, String zone) {
+    public static String revealSaid(String who, List<String> names, String where) {
         String cards = names.isEmpty() ? "a card" : PlainWords.and(names);
         // A full stop, as the report sentences have.
-        return who + " revealed " + cards + " from their " + zone + ".";
+        return who + " revealed " + cards + " from " + where + ".";
+    }
+
+    /** What only the looking player saw: "You looked at the top card of your library.", "... at Bob's hand.". */
+    public static String lookedSaid(int n, String whose, String zone, boolean top) {
+        return "You looked at " + (top ? "the top " + (n == 1 ? "card" : PlainWords.count(n, "card")) + " of " : "")
+                + whose + " " + zone + ".";
     }
 
     /** Forge's English (forge-gui en-US.properties, never edited: VEND-001) as it reaches a question, and ours. */

@@ -649,6 +649,35 @@ describe("W1 TriggerWindows", () => {
     expect(c.textContent).toContain("The copy can have a new target.");
     expect(text(c, ".gs-win-btn-main")).toBe("Sacrifice");
   });
+  it("Delver's question shows the card it is about", () => {
+    const d = decision({
+      kind: "confirmAction",
+      prompt: "Reveal Brainstorm?",
+      about: { name: "Delver of Secrets", kind: "trigger" },
+      looking: [card("card:9", "Brainstorm", { kind: "spell", types: "Instant" })],
+      options: [
+        option("yes", { label: "Reveal it", role: "yes" }),
+        option("no", { label: "Don't reveal it", role: "no" }),
+      ],
+    });
+    const c = render(
+      <ConfirmWindow
+        decision={d}
+        board={board()}
+        anchor={anchor}
+        geometry={geometry}
+        busy={false}
+        artUrl={(a) => a}
+        onAnswer={vi.fn()}
+        onEach={vi.fn()}
+        onYesToAll={vi.fn()}
+        onSkipAll={vi.fn()}
+      />,
+    ).container;
+    expect(text(c, ".gs-win-title")).toBe("Reveal Brainstorm?");
+    expect(text(c, ".gs-win-bigcard")).toContain("Brainstorm");
+    expect(text(c, ".gs-win-btn-main")).toBe("Reveal It");
+  });
   it("7 copies, Yes to all 7, at the other player", () => {
     const c = confirm("confirmTrigger", board({ stack: goblin(7, [{ player: 3 }]) as never }));
     // The owner's choice: WHO · CARD and digits, "Yes to all 7".

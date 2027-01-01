@@ -101,7 +101,7 @@ class PlainWordsTest {
     @Test
     void aCostRevealSaysWhoWhatAndWhy() {
         assertEquals("Pat revealed Llanowar Elves from their hand.",
-                EngineWords.revealSaid("Pat", List.of("Llanowar Elves"), "hand"));
+                EngineWords.revealSaid("Pat", List.of("Llanowar Elves"), "their hand"));
         assertEquals("to cast Wren's Run Vanquisher for {1}{G} instead of {4}{G}",
                 EngineWords.revealWhy("Wren's Run Vanquisher", true, "{1}{G}", "{4}{G}"));
         assertEquals("to pay for Wren's Run Vanquisher",

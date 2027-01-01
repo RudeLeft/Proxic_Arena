@@ -274,6 +274,15 @@ final class YesOrNo {
             return askYesNo("confirmAction",
                     YesNoWords.discovered(CardNames.nameFor(cardToShow, player.getView())), false);
         }
+        // The owner's choice: the question shows the card, no report of your own card does.
+        YesNoWords.Words top = cardToShow == null ? null
+                : YesNoWords.aboutTop(sa, CardNames.nameFor(cardToShow, player.getView()));
+        if (top != null) {
+            seat.host.askedWith(seat.actedForSeat, cardToShow.getId());
+            seat.host.questionFacts.offerSubject(sa, player.getView());
+            return seat.looking.shownNow(java.util.List.of(cardToShow), null,
+                    () -> askYesNo("confirmAction", top, false));
+        }
         if (options != null && !options.isEmpty()) {
             java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
             for (String option : options) {

@@ -465,6 +465,14 @@ public final class GameHost {
         return now != null && !cardIds.isEmpty();
     }
 
+    /** The next question shows [seat] its own card [id] itself: see {@link Causes#askedWith}. */
+    public void askedWith(int seat, int id) {
+        Causes now = causes;
+        if (now != null) {
+            now.askedWith(seat, id);
+        }
+    }
+
     /**
      * Identical replacement effects applied without a
      * question: their permanents pulse gold on the page (Causes#pulseFor).

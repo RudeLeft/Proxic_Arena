@@ -173,11 +173,6 @@ class ReportWordsTest {
     }
 
     @Test
-    void w1_160_revealedBy() {
-        assertEquals("Revealed by Goblin Ringleader", Causes.revealedBy("Goblin Ringleader"));
-    }
-
-    @Test
     void w1_161_328_330_366_367_revealTitles() {
         assertEquals("Looking at Alice's hand", EngineWords.revealTitle(null, false, "Alice's", "hand"));
         assertEquals("Alice's transformed cards",
@@ -207,7 +202,7 @@ class ReportWordsTest {
     @Test
     void w1_162_revealSaid() {
         assertEquals("Pat revealed Llanowar Elves from their hand.",
-                EngineWords.revealSaid("Pat", List.of("Llanowar Elves"), "hand"));
+                EngineWords.revealSaid("Pat", List.of("Llanowar Elves"), "their hand"));
     }
 
     @Test

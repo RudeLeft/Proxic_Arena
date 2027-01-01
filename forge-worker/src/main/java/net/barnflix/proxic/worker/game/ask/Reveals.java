@@ -6,6 +6,7 @@ import forge.game.spellability.SpellAbility;
 import net.barnflix.proxic.worker.game.report.ActionReports;
 import net.barnflix.proxic.worker.game.report.Causes;
 import net.barnflix.proxic.worker.game.report.EngineWords;
+import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.report.ReportWords;
 import net.barnflix.proxic.worker.game.report.WhoChooses;
 import net.barnflix.proxic.worker.game.run.QuestionFacts;
@@ -202,7 +203,10 @@ final class Reveals {
             if (told == null && !own && owner != null && zone == forge.game.zone.ZoneType.Hand
                     && player.getGame().getPhaseHandler().getTurn() == 0) {
                 told = new Causes.Told(seat.seatOfPlayer(owner), names.get(0),
-                        EngineWords.revealSaid(owner.getName(), names, "opening hand"), null);
+                        EngineWords.revealSaid(owner.getName(), names, "their opening hand"), null);
+            }
+            if (told == null) {
+                told = resolvingTold(names, ids, zone, owner, own, said, message);
             }
             // The cards themselves, face up in a tray,
             // for this seat alone (Forge told this controller).
@@ -220,6 +224,36 @@ final class Reveals {
     }
 
     /**
+     * The owner's choice: what the resolving card shows is the standard report:
+     * who, the card, one sentence. A look by this seat alone is its own ("You
+     * looked at the top card of your library."); cards an effect made someone
+     * reveal are theirs ("Ash revealed Brainstorm from the top of their
+     * library."); any other message keeps [said]. Null outside a resolution.
+     */
+    private Causes.Told resolvingTold(java.util.List<String> names, java.util.List<Integer> ids,
+            forge.game.zone.ZoneType zone, Player owner, boolean own, String said, String message) {
+        forge.game.zone.MagicStack stack = player.getGame().getStack();
+        SpellAbility sa = stack.isResolving() && !stack.isEmpty() ? stack.peekAbility() : null;
+        if (sa == null || sa.getHostCard() == null || owner == null || zone == null) {
+            return null;
+        }
+        String source = PlainWords.said(sa.getHostCard());
+        boolean top = zone == forge.game.zone.ZoneType.Library && owner.getCardsIn(zone).stream().limit(ids.size())
+                .allMatch(card -> ids.contains(card.getId()));
+        String whose = own ? "your" : owner.getName() + "'s";
+        if (message != null && message.contains("Looking at") || sa.hasParam("Look") && player == sa.getActivatingPlayer()) {
+            return new Causes.Told(seat.seatOfPlayer(player), source,
+                    EngineWords.lookedSaid(ids.size(), whose, ReportWords.zoneWords(zone), top), null);
+        }
+        boolean plain = message == null || message.isBlank() || message.contains("Revealing card")
+                || message.contains("Explore");
+        return new Causes.Told(seat.seatOfPlayer(owner), source, !plain ? said + "."
+                : EngineWords.revealSaid(owner.getName(), names.size() > 3
+                        ? java.util.List.of(PlainWords.count(names.size(), "card")) : names,
+                        top ? "the top of their library" : "their " + ReportWords.zoneWords(zone)), null);
+    }
+
+    /**
      * The sentence for a reveal paid as a cost: "Pat
      * revealed Llanowar Elves from their hand" and "to cast Wren's Run
      * Vanquisher for {1}{G} instead of {4}{G}" -- the other way to pay, for
@@ -234,7 +268,7 @@ final class Reveals {
             return null;
         }
         String where = zone == null ? "hand" : ReportWords.zoneWords(zone);
-        String said = EngineWords.revealSaid(paid.payer().getName(), names, where);
+        String said = EngineWords.revealSaid(paid.payer().getName(), names, "their " + where);
         String paidPrice = null;
         String instead = null;
         if (sa.isSpell() && sa.getPayCosts() != null && sa.getPayCosts().hasManaCost()) {

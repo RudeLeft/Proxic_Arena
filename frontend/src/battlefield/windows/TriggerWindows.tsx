@@ -223,6 +223,10 @@ export function ConfirmWindow({
           Targeting {andList(top.targets.map((t) => targetName(board, t, "you")))}
         </span>
       )}
+      {/* The card decided about, when only this player may see it (Delver's). */}
+      {decision.looking.map((card) => (
+        <BigCard key={card.id} card={card} artUrl={artUrl} small />
+      ))}
       {act
         ? decision.about?.effect && (
             <p className="gs-win-prompt gs-cost-effect">

@@ -235,7 +235,7 @@ test("Appetite for Brains with one card that fits: the host clicks it; the guest
           }
         }
         // Step 3 -- the host's plain reveal (nothing to take), kept past the turn line.
-        const revealed = windowSaying(page, /Revealed by Appetite for Brains/);
+        const revealed = windowSaying(page, /Revealed .+ from their hand/i);
         if (isHost && casts >= 2 && (await revealed.count()) > 0) {
           const turn = await turnOf(page);
           if (!reveal) {
@@ -290,7 +290,7 @@ test("Appetite for Brains with one card that fits: the host clicks it; the guest
         // Any other window this test is not about: closed.
         const other = page
           .locator(".gs-reveal")
-          .filter({ hasNotText: /Exiled your Hill Giant|Revealed by Appetite for Brains/i })
+          .filter({ hasNotText: /Exiled your Hill Giant|Revealed .+ from their hand/i })
           .locator(".gs-reveal-close");
         if ((await other.count()) > 0) {
           await clickNow(other);
@@ -459,7 +459,7 @@ test("Appetite for Brains with one card that fits: the host clicks it; the guest
     expect(reveal, "the second Appetite: the host's plain reveal of the hand").not.toBeNull();
     expect(revealLater, "the reveal is still there after the next turn begins").toBe(true);
     expect(revealClosed, "the host really closed it").toBe(true);
-    await expect(windowSaying(host, /Revealed by Appetite for Brains/)).toHaveCount(0);
+    await expect(windowSaying(host, /Revealed .+ from their hand/i)).toHaveCount(0);
     // Step 4 ("Ask her too"): the half, asked with one option, clicked.
     expect(agentCast, "the host cast Shardless Agent").toBe(true);
     expect(half, "the host was asked which half of Giant Killer to cast").not.toBeNull();
