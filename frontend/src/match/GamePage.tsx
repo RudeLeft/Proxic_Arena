@@ -12,7 +12,8 @@ import { Navigate, useNavigate } from "react-router";
 import { useAuth } from "../account/AuthContext";
 import { GameScreen } from "../battlefield/GameScreen";
 import { LoadingRing } from "../battlefield/windows/LoadingRing";
-import { currentMatchAnswer } from "../lobby/gameRequests";
+import { currentMatchAnswer, leaveGame } from "../lobby/gameRequests";
+import type { LobbyState } from "../lobby/state";
 import { useLobbyConnection } from "../shell/LobbyConnection";
 import { everyWhileShown } from "../base/shownTimer";
 import { useSettled } from "../ui/useSettled";
@@ -21,6 +22,14 @@ import { endEarlyGame } from "../early/gameSocket";
 
 /** How often the page asks for your game again while the server does not answer. */
 const LOOK_MS = 3_000;
+
+/** The lobby once its game was left to the others: that room is not this player's any more. */
+const outOf = ({ room, left }: LobbyState) => ({
+  match: null,
+  room: null,
+  gameChat: [],
+  left: room ? { roomId: room.roomId, revision: room.revision } : left,
+});
 
 export default function GamePage() {
   const { lobby, setLobby } = useLobbyConnection();
@@ -80,6 +89,14 @@ export default function GamePage() {
       match={match}
       me={state.user.userId}
       again={again}
+      onLeaveGame={async () => {
+        const refused = await leaveGame(match.matchId);
+        if (refused !== null) return refused;
+        // Another room may be joined at once.
+        setLobby((previous) => ({ ...previous, ...outOf(previous) }));
+        void navigate("/play");
+        return null;
+      }}
       onLeave={() => {
         // G2 — the game's chat goes with the game.
         setLobby((previous) => ({ ...previous, match: null, gameChat: [] }));

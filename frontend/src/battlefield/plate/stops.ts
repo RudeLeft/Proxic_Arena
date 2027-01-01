@@ -11,6 +11,7 @@ import { andList, capital, numberWord, timesWord } from "../../base/words";
 import { FAILED_WORDS, winWords } from "../../match/resultWords";
 import { fitted } from "./actFit";
 import { othersOf } from "../board/around";
+import { loserOf } from "../motion/gameEnd";
 import { attackingSeat } from "../casting/attackedSeat";
 import { targetName } from "../windows/windowParts";
 
@@ -484,6 +485,13 @@ const LOSS_WORDS: Record<string, (who: Loser) => string> = {
     `${w.you ? "You" : w.name} lost because a card made ${w.you ? "your" : "their"} opponent win`,
 };
 
+/** Why you are out of a game the others play on ([out]: the engine's own name for it), or "" for a concession. */
+export function outWords(out: string, life: number): string {
+  if (out === "LifeReachedZero") return `Your life fell to ${life}.`;
+  const why = LOSS_WORDS[out]?.({ you: true, name: "" });
+  return why ? `${why}.` : "";
+}
+
 /** "Pat's " for a name, "Their " without one (never "Their's"). */
 function nameWhose(name: string | undefined): string {
   return name ? `${name}'s ` : "Their ";
@@ -515,7 +523,7 @@ export function gameOverWords(
   }
   const won = outcome.winningSeat === mySeat;
   const winner = board.players.find((p) => p.seat === outcome.winningSeat)?.name ?? "Your opponent";
-  const loser = board.players.find((p) => p.seat !== outcome.winningSeat);
+  const loser = loserOf(outcome, board);
   // Why the loser lost, from Forge's own reason.
   const why = outcome.lossReason ? LOSS_WORDS[outcome.lossReason] : undefined;
   // A life at 0 or below says where it fell to, from

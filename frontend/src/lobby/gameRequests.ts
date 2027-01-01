@@ -104,6 +104,17 @@ export function abandonMatch(matchId: string, fetchFn: typeof fetch = fetch): Pr
   );
 }
 
+/** You are out of game [matchId] and go; the others play on. Null once you have left, or why not. */
+export async function leaveGame(matchId: string): Promise<string | null> {
+  const answer = await call(
+    `/api/matches/${matchId}/leave`,
+    { method: "POST" },
+    fetch,
+    "That did not reach the game.",
+  );
+  return answer.ok ? null : answer.failure.detail;
+}
+
 /** The other player asked to end the game: play on. True once the server has it. */
 export async function playOn(matchId: string): Promise<boolean> {
   const answer = await call(

@@ -1,7 +1,8 @@
 // The owner's choice: a game being played ends by Abandon Game
 // only when both players agree. The other player's window (it waits for an
 // answer: nothing else on the table is pressed first), and the asker's two:
-// the other plays on, or has not answered for 2 minutes.
+// the other plays on, or has not answered for 2 minutes. With 3 or 4 everyone
+// still playing is asked.
 
 import { useEffect, useState, type ReactNode } from "react";
 import { WindowActions, WindowButton, WindowHead, WindowShell } from "./GameWindow";
@@ -29,6 +30,8 @@ export function useAbandonShown(
   const shown = (): AbandonShown | null => {
     if (!ask || mySeat === null) return null;
     if (ask.declined) return mine ? "declined" : null;
+    // You have said yes: the others are still to answer.
+    if (ask.agreed?.includes(mySeat)) return null;
     if (!mine) return "asked";
     return Date.now() >= ask.aloneAt && kept !== ask.key ? "late" : null;
   };
@@ -39,6 +42,7 @@ export function AbandonWindow({
   shown,
   name,
   face,
+  many = false,
   note,
   sent,
   onEnd,
@@ -48,6 +52,8 @@ export function AbandonWindow({
   /** The other player's name and picture. */
   name: string;
   face: ReactNode;
+  /** More than one other player has to agree. */
+  many?: boolean;
   /** Why the last press did not go through. */
   note: string | null;
   /** An answer is on its way. */
@@ -68,7 +74,7 @@ export function AbandonWindow({
   const words = {
     asked: {
       title: `${name} wants to end this game`,
-      said: "If you agree, nobody wins, and it can't be resumed.",
+      said: `If ${many ? "everyone agrees" : "you agree"}, nobody wins, and it can't be resumed.`,
     },
     declined: {
       title: `${name} wants to keep playing`,
@@ -120,12 +126,14 @@ export function AbandonTold({
   matchId,
   name,
   face,
+  many,
   onClose,
 }: {
   shown: AbandonShown;
   matchId: string;
   name: string;
   face: ReactNode;
+  many: boolean;
   onClose: () => void;
 }) {
   const [sent, setSent] = useState(false);
@@ -150,6 +158,7 @@ export function AbandonTold({
       shown={shown}
       name={name}
       face={face}
+      many={many}
       note={note}
       sent={sent}
       onEnd={() => void answer(end)}

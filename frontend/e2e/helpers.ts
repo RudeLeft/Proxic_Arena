@@ -38,7 +38,8 @@ export const theComputer = "The Computer";
 export function emailOf(name: string): string {
   if (name === testUser && process.env.PROXIC_E2E_EMAIL) return process.env.PROXIC_E2E_EMAIL;
   if (name === secondUser && process.env.PROXIC_E2E_EMAIL_2) return process.env.PROXIC_E2E_EMAIL_2;
-  if (name === theComputer) return "the-computer";
+  // "The Computer 2" too: a game for 4 may seat 3.
+  if (name.startsWith(theComputer)) return name.toLowerCase().replaceAll(" ", "-");
   return name.includes("@") ? name : `${name.toLowerCase()}@proxic.test`;
 }
 export const secondPassword =

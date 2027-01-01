@@ -23,12 +23,15 @@ import { useVoiceClick } from "../../lobby/voiceClick";
 export function EndAsk({
   what,
   opponent,
+  many = false,
   asks = false,
   busy,
   onEnd,
   onKeep,
 }: {
-  what: "concede" | "abandon";
+  what: "concede" | "abandon" | "leave";
+  /** More than one other player is still in the game: they play on when you concede. */
+  many?: boolean;
   /** Who wins if you concede; null before the game has said. */
   opponent: string | null;
   /** Abandon asks the other player first: the game is being played. */
@@ -39,11 +42,15 @@ export function EndAsk({
   onKeep: () => void;
 }) {
   const concede = what === "concede";
+  const leave = what === "leave";
+  const asked = many ? "everyone" : (opponent ?? "your opponent");
   const title = concede
     ? "Concede this game?"
-    : asks
-      ? `Ask ${opponent ?? "your opponent"} to end this game?`
-      : "End this game for both players?";
+    : leave
+      ? "Leave this game?"
+      : asks
+        ? `Ask ${asked} to end this game?`
+        : `End this game for ${many ? "everyone" : "both players"}?`;
   const keep = () => {
     if (!busy) onKeep();
   };
@@ -58,20 +65,27 @@ export function EndAsk({
       className="gs-end-ask"
       escape={{ rank: ESCAPE_ORDER.gameMenu, on: keep }}
     >
-      <WindowHead from={concede ? "Concede" : "Abandon Game"} title={title} />
+      <WindowHead
+        from={concede ? "Concede" : leave ? "Leave the Game" : "Abandon Game"}
+        title={title}
+      />
       <p className="gs-question-prompt">
         {concede
-          ? `${opponent ?? "Your opponent"} wins, and it can't be undone.`
-          : asks
-            ? `If ${opponent ?? "your opponent"} agrees, nobody wins, and it can't be resumed.`
-            : "Nobody wins, and it can't be resumed."}
+          ? many
+            ? "You lose, and the others play on. It can't be undone."
+            : `${opponent ?? "Your opponent"} wins, and it can't be undone.`
+          : leave
+            ? "The others play on, and you can't come back to watch."
+            : asks
+              ? `If ${asked} agrees, nobody wins, and it can't be resumed.`
+              : "Nobody wins, and it can't be resumed."}
       </p>
       <WindowActions>
         <WindowButton look="second" disabled={busy} onClick={onEnd}>
-          {concede ? "Concede" : asks ? `Ask ${opponent ?? "your opponent"}` : "End the game"}
+          {concede ? "Concede" : leave ? "Leave" : asks ? `Ask ${asked}` : "End the game"}
         </WindowButton>
         <WindowButton look="main" disabled={busy} onClick={keep}>
-          Keep playing
+          {leave ? "Keep watching" : "Keep playing"}
         </WindowButton>
       </WindowActions>
     </WindowShell>
@@ -88,7 +102,10 @@ export function GameMenu({
   onList,
   concession,
   opponent,
+  many,
+  asks,
   onConcede,
+  onLeaveGame,
   bigger,
   onBigger,
   voiceUrl,
@@ -116,7 +133,13 @@ export function GameMenu({
   concession: string | null;
   /** The other player's name: who wins if you concede. */
   opponent: string | null;
+  /** More than one other player is still in the game. */
+  many: boolean;
+  /** Another player, not the computer, is still in it: Abandon Game asks them. */
+  asks: boolean;
   onConcede: () => void;
+  /** You are out of it and the others play on: leave it (why not, or null). Null while you play. */
+  onLeaveGame: (() => Promise<string | null>) | null;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   // Moved into the table's voice on the click, when the bot can.
@@ -127,7 +150,7 @@ export function GameMenu({
   // Concede is a real loss, Forge's; Abandon has no winner, and once the
   // game is being played it takes both players. Each asks first, and only one asks
   // at a time.
-  const [confirming, setConfirming] = useState<"concede" | "abandon" | null>(null);
+  const [confirming, setConfirming] = useState<"concede" | "abandon" | "leave" | null>(null);
   const [abandoning, setAbandoning] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const dock = useRef<HTMLDivElement | null>(null);
@@ -149,7 +172,14 @@ export function GameMenu({
     setConfirming(null);
     if (!result.ok) setFailure(result.failure.detail);
   };
-  const choose = (what: "concede" | "abandon") => {
+  const leave = async () => {
+    setAbandoning(true);
+    const refused = await onLeaveGame?.();
+    setAbandoning(false);
+    setConfirming(null);
+    setFailure(refused ?? null);
+  };
+  const choose = (what: "concede" | "abandon" | "leave") => {
     setFailure(null);
     setMenuOpen(false);
     setConfirming(what);
@@ -198,32 +228,47 @@ export function GameMenu({
               </a>
             )}
             {/* Each option says what it does. */}
-            <button type="button" className="gs-dock-item" onClick={() => choose("concede")}>
-              <span className="gs-dock-item-name">Concede</span>
-              <span className="gs-dock-item-what">End the game now; your opponent wins.</span>
-            </button>
-            <button
-              type="button"
-              className="gs-dock-item gs-dock-item-warn"
-              onClick={() => choose("abandon")}
-            >
-              <span className="gs-dock-item-name">Abandon Game</span>
-              <span className="gs-dock-item-what">
-                {started
-                  ? "Ends the game with no winner, if you both agree."
-                  : "Ends the game for both of you with no winner."}
-              </span>
-            </button>
+            {onLeaveGame ? (
+              <button type="button" className="gs-dock-item" onClick={() => choose("leave")}>
+                <span className="gs-dock-item-name">Leave the Game</span>
+                <span className="gs-dock-item-what">Back to the lobby; the others play on.</span>
+              </button>
+            ) : (
+              <>
+                <button type="button" className="gs-dock-item" onClick={() => choose("concede")}>
+                  <span className="gs-dock-item-name">Concede</span>
+                  <span className="gs-dock-item-what">
+                    {many
+                      ? "You lose; the others play on."
+                      : "End the game now; your opponent wins."}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="gs-dock-item gs-dock-item-warn"
+                  onClick={() => choose("abandon")}
+                >
+                  <span className="gs-dock-item-name">Abandon Game</span>
+                  <span className="gs-dock-item-what">
+                    {started && asks
+                      ? `Ends the game with no winner, if ${many ? "everyone agrees" : "you both agree"}.`
+                      : `Ends the game for ${many ? "everyone" : "both of you"} with no winner.`}
+                  </span>
+                </button>
+              </>
+            )}
           </div>
         )}
         {live && confirming && (
           <EndAsk
             what={confirming}
             opponent={opponent}
-            asks={started}
+            many={many}
+            asks={started && asks}
             busy={abandoning}
             onEnd={() => {
               if (confirming === "abandon") return void abandon();
+              if (confirming === "leave") return void leave();
               setConfirming(null);
               onConcede();
             }}
@@ -239,7 +284,7 @@ export function GameMenu({
             className={`gs-icon-button${menuOpen ? " gs-btn-on" : ""}`}
             {...noteAttrs(
               "Game menu",
-              `${andList(["Bigger Text", ...(voiceUrl ? ["Join Voice"] : []), "Concede", "Abandon Game"])}.`,
+              `${andList(["Bigger Text", ...(voiceUrl ? ["Join Voice"] : []), ...(onLeaveGame ? ["Leave the Game"] : ["Concede", "Abandon Game"])])}.`,
             )}
             onClick={() => setMenuOpen((open) => !open)}
           >

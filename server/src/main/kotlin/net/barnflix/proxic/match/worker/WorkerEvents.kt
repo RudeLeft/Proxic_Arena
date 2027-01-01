@@ -12,6 +12,13 @@ package net.barnflix.proxic.match.worker
  * The winner is a SEAT. Forge names the winning player, and a
  * display name is not an identity: it can change.
  */
+data class SeatLoss(
+    val seat: Int,
+    /** Forge's GameLossReason by name. */
+    val reason: String,
+    val turn: Int,
+)
+
 data class GameOutcome(
     val kind: String,
     val winningSeat: Int?,
@@ -45,6 +52,8 @@ data class GameOutcome(
      * concession, a draw or a failure.
      */
     val lossReason: String? = null,
+    /** Everyone who lost, in the order they went out: a game for 3 or 4. */
+    val losses: List<SeatLoss> = emptyList(),
 ) {
     companion object {
         const val WINNER = "WINNER"

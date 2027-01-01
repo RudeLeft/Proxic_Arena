@@ -166,6 +166,10 @@ export interface MatchState {
   resumed?: { seat: number; at: number } | null;
 }
 
+/** The seats a message lists. */
+const seatsIn = (value: unknown): number[] =>
+  Array.isArray(value) ? value.filter((seat) => typeof seat === "number") : [];
+
 /** A player asked to end the game (ABANDON_ASKED), in this page's time. */
 export interface AbandonAsk {
   /** Which question this is: the server's own time for it. */
@@ -175,6 +179,9 @@ export interface AbandonAsk {
   aloneAt: number;
   /** The other player plays on. */
   declined: boolean;
+  /** Which seat plays on, and which have agreed besides the one who asked (a game for 3 or 4). */
+  by?: number | null;
+  agreed?: readonly number[];
 }
 
 /** One dropped seat, as MATCH_PAUSED said it (in this page's time). */
@@ -187,6 +194,8 @@ export interface SeatPaused {
   awayAt: number;
   /** It has a connection again and is catching up. */
   back: boolean;
+  /** The seats that agreed to play on without it (a game for 3 or 4). */
+  agreed?: readonly number[];
 }
 
 /** What the page is catching up on (catchUpQueue.ts `arrive`, catchUp.ts). */
@@ -516,13 +525,22 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
       const aloneAt = asNumber(message["aloneAt"]);
       if (seat === null || aloneAt === null) return state;
       const offset = Date.now() - (asNumber(message["now"]) ?? Date.now());
-      const ask = { key: aloneAt, seat, aloneAt: aloneAt + offset, declined: false };
+      const ask = {
+        key: aloneAt,
+        seat,
+        aloneAt: aloneAt + offset,
+        declined: false,
+        agreed: seatsIn(message["agreed"]),
+      };
       return { ...state, abandon: ask };
     }
 
     case "ABANDON_DECLINED":
       if (!state.abandon || state.abandon.seat !== asNumber(message["seat"])) return state;
-      return { ...state, abandon: { ...state.abandon, declined: true } };
+      return {
+        ...state,
+        abandon: { ...state.abandon, declined: true, by: asNumber(message["by"]) },
+      };
 
     // A player's game connection dropped (or is back and catching up).
     case "MATCH_PAUSED": {
@@ -544,6 +562,7 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
             since: since + offset,
             awayAt: awayAt + offset,
             back: message["back"] === true,
+            agreed: seatsIn(message["agreed"]),
           },
         },
       };

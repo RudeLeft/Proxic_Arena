@@ -144,6 +144,14 @@ fun readOutcomeFrame(frame: JsonObject): GameOutcome? =
             reason = frame["reason"]?.jsonPrimitive?.contentOrNull,
             concededSeat = frame["concededSeat"]?.jsonPrimitive?.contentOrNull?.toIntOrNull(),
             lossReason = frame["lossReason"]?.jsonPrimitive?.contentOrNull,
+            losses =
+                (frame["losses"] as? JsonArray).orEmpty().map { it as JsonObject }.map { loss ->
+                    SeatLoss(
+                        seat = loss.getValue("seat").jsonPrimitive.int,
+                        reason = loss.getValue("reason").jsonPrimitive.content,
+                        turn = loss.getValue("turn").jsonPrimitive.int,
+                    )
+                },
         )
     }.getOrNull()
 

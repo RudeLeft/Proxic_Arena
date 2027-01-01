@@ -13,7 +13,7 @@ import { preparedMarkBox } from "./copies";
 import { libraryTopBox } from "../windows/LibraryTop";
 import { anchors, boxAt } from "../motion/motion";
 import { memo } from "react";
-import type { Dispatch, JSX, RefObject, SetStateAction } from "react";
+import type { ComponentProps, Dispatch, JSX, RefObject, SetStateAction } from "react";
 import type { Box, Geometry } from "./layoutTypes";
 import type { Snapshot, SnapshotCard, SnapshotReveal, StackEntry } from "../../match/board";
 import { circlesCover, type AsideRun, type Offset } from "../casting/stepAside";
@@ -222,7 +222,9 @@ export function tableOverlay({
   lobby,
   started,
   setKeptWaiting,
-  goneSince,
+  waitKey,
+  playOn,
+  manyLeft,
   socketRef,
   wrong,
   nothing,
@@ -336,8 +338,12 @@ export function tableOverlay({
   theirId: string | null;
   lobby: LobbyState;
   started: boolean;
-  setKeptWaiting: Dispatch<SetStateAction<number | null>>;
-  goneSince: number | null;
+  setKeptWaiting: Dispatch<SetStateAction<string | null>>;
+  /** What Keep waiting is about: this drop, and how many have agreed to play on. */
+  waitKey: string | null;
+  playOn: NonNullable<ComponentProps<typeof AwayWindow>["playOn"]> | null;
+  /** More than one other player is still in the game. */
+  manyLeft: boolean;
   socketRef: RefObject<MatchSocket | null>;
   wrong: { objectId: string; text: string; n: number } | null;
   nothing: { objectId: string; n: number; text: string } | null;
@@ -653,10 +659,16 @@ export function tableOverlay({
             name={theirName}
             face={theirFace()}
             minutes={game.awayMinutes}
-            note={awayEndText(game.awayEnd, theirName, game.awayMinutes, started)}
-            sent={game.awayEnd === "SENT"}
+            playOn={playOn}
+            // With others to agree the window says who has.
+            note={
+              playOn && game.awayEnd === "SENT"
+                ? null
+                : awayEndText(game.awayEnd, theirName, game.awayMinutes, started)
+            }
+            sent={playOn ? playOn.agreed.includes("You") : game.awayEnd === "SENT"}
             started={started}
-            onWait={() => setKeptWaiting(goneSince)}
+            onWait={() => setKeptWaiting(waitKey)}
             onEnd={() => {
               setGame((previous) => ({ ...previous, awayEnd: null }));
               socketRef.current?.endForAway();
@@ -677,6 +689,7 @@ export function tableOverlay({
             matchId={matchId}
             name={theirName}
             face={theirFace()}
+            many={manyLeft}
             onClose={() => {
               if (abandon.shown === "late") abandon.keepWaiting();
               else setGame((previous) => ({ ...previous, abandon: null }));

@@ -434,9 +434,7 @@
       "family": "colours",
       "meets": "yes",
       "checked": "2026-12-18",
-      "tests": [
-        "frontend/src/battlefield/look/look.test.ts"
-      ],
+      "tests": ["frontend/src/battlefield/look/look.test.ts"],
       "standard": "Standard 2 item 4",
       "decisions": "Decision 105 S4",
       "spec": "spec 0242"
@@ -2212,9 +2210,7 @@
       "family": "sigils",
       "meets": "yes",
       "checked": "2026-12-15",
-      "tests": [
-        "frontend/src/battlefield/casting/tapMark.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/casting/tapMark.test.tsx"],
       "standard": "Standard 4 item 2; Standard 6 items 2-4, 8",
       "decisions": "Decisions 36, 85",
       "spec": "spec 0211"
@@ -2224,9 +2220,7 @@
       "family": "sigils",
       "meets": "yes",
       "checked": "2026-12-13",
-      "tests": [
-        "frontend/src/battlefield/sigils/sigilFamilies.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/sigils/sigilFamilies.test.tsx"],
       "standard": "Standard 6 items 2-4, 8",
       "decisions": "Decisions 49-51, 65, 69",
       "spec": "specs 0178, 0193"
@@ -2303,9 +2297,7 @@
       "family": "card-marks",
       "meets": "yes",
       "checked": "2026-12-13",
-      "tests": [
-        "frontend/src/battlefield/casting/choosingLook.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/casting/choosingLook.test.tsx"],
       "standard": "Standard 4 item 2",
       "decisions": "Decision 36",
       "spec": "spec 0175"
@@ -2423,9 +2415,7 @@
       "family": "card-marks",
       "meets": "yes",
       "checked": "2026-12-13",
-      "tests": [
-        "frontend/src/battlefield/board/menaceRefusal.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/board/menaceRefusal.test.tsx"],
       "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
       "decisions": "Decisions 36, 38, 50",
       "spec": "spec 0101"
@@ -2448,9 +2438,7 @@
       "family": "card-marks",
       "meets": "yes",
       "checked": "2026-12-13",
-      "tests": [
-        "frontend/src/battlefield/sigils/sigilFamilies.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/sigils/sigilFamilies.test.tsx"],
       "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
       "decisions": "Decisions 36, 38, 50",
       "spec": "spec 0092"
@@ -2544,9 +2532,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-19",
-      "tests": [
-        "frontend/e2e/window-margins.spec.ts"
-      ],
+      "tests": ["frontend/e2e/window-margins.spec.ts"],
       "standard": "Standard 2",
       "decisions": "Decision 116",
       "spec": "spec 0251"
@@ -2556,9 +2542,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-19",
-      "tests": [
-        "frontend/e2e/window-margins.spec.ts"
-      ],
+      "tests": ["frontend/e2e/window-margins.spec.ts"],
       "standard": "Standard 2",
       "decisions": "Decision 116",
       "spec": "spec 0251"
@@ -2568,9 +2552,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-19",
-      "tests": [
-        "frontend/e2e/window-margins.spec.ts"
-      ],
+      "tests": ["frontend/e2e/window-margins.spec.ts"],
       "standard": "Standard 2",
       "decisions": "Decision 116",
       "spec": "spec 0251"
@@ -2580,9 +2562,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-19",
-      "tests": [
-        "frontend/e2e/window-margins.spec.ts"
-      ],
+      "tests": ["frontend/e2e/window-margins.spec.ts"],
       "standard": "Standard 2",
       "decisions": "Decision 116",
       "spec": "spec 0251"
@@ -2592,9 +2572,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-19",
-      "tests": [
-        "frontend/e2e/window-margins.spec.ts"
-      ],
+      "tests": ["frontend/e2e/window-margins.spec.ts"],
       "standard": "Standard 2",
       "decisions": "Decision 116",
       "spec": "spec 0251"
@@ -2604,9 +2582,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-19",
-      "tests": [
-        "frontend/e2e/window-margins.spec.ts"
-      ],
+      "tests": ["frontend/e2e/window-margins.spec.ts"],
       "standard": "Standard 2",
       "decisions": "Decision 116",
       "spec": "spec 0251"
@@ -2616,9 +2592,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-19",
-      "tests": [
-        "frontend/e2e/window-margins.spec.ts"
-      ],
+      "tests": ["frontend/e2e/window-margins.spec.ts"],
       "standard": "Standard 2",
       "decisions": "Decision 116",
       "spec": "spec 0251"
@@ -2655,9 +2629,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-13",
-      "tests": [
-        "frontend/src/battlefield/windows/questionWording.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/windows/questionWording.test.tsx"],
       "standard": "Standard 3",
       "decisions": "Decisions 30, 35, 40, 59, 63",
       "spec": "spec 0172"
@@ -2667,9 +2639,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-13",
-      "tests": [
-        "frontend/src/battlefield/windows/questionWording.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/windows/questionWording.test.tsx"],
       "standard": "Standard 3",
       "decisions": "Decisions 30, 35, 40, 59, 63",
       "spec": "spec 0172"
@@ -2679,9 +2649,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-13",
-      "tests": [
-        "frontend/src/battlefield/windows/questionWording.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/windows/questionWording.test.tsx"],
       "standard": "Standard 3",
       "decisions": "Decisions 30, 35, 40, 59, 63",
       "spec": "spec 0172"
@@ -2704,9 +2672,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-13",
-      "tests": [
-        "frontend/src/battlefield/windows/questionWording.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/windows/questionWording.test.tsx"],
       "standard": "Standard 3",
       "decisions": "Decisions 30, 35, 40, 59, 63",
       "spec": "spec 0172"
@@ -2731,9 +2697,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-13",
-      "tests": [
-        "frontend/src/battlefield/windows/DiceWindows.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/windows/DiceWindows.test.tsx"],
       "standard": "Standard 3",
       "decisions": "Decisions 30, 35, 40, 59, 63",
       "spec": "spec 0172"
@@ -2743,9 +2707,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-13",
-      "tests": [
-        "frontend/src/battlefield/windows/DiceWindows.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/windows/DiceWindows.test.tsx"],
       "standard": "Standard 3",
       "decisions": "Decisions 30, 35, 40, 59, 63",
       "spec": "spec 0172"
@@ -2768,9 +2730,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-22",
-      "tests": [
-        "frontend/src/battlefield/windows/DiceWindows.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/windows/DiceWindows.test.tsx"],
       "standard": "Standard 3",
       "decisions": "Decisions 30, 35, 40, 59, 63, 129",
       "spec": "specs 0172, 0263"
@@ -2780,9 +2740,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-22",
-      "tests": [
-        "frontend/src/battlefield/windows/DiceWindows.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/windows/DiceWindows.test.tsx"],
       "standard": "Standard 3",
       "decisions": "Decisions 30, 35, 40, 59, 63, 129",
       "spec": "specs 0172, 0263"
@@ -2792,9 +2750,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-22",
-      "tests": [
-        "frontend/src/battlefield/windows/DiceWindows.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/windows/DiceWindows.test.tsx"],
       "standard": "Standard 3",
       "decisions": "Decisions 30, 35, 40, 59, 63, 129",
       "spec": "specs 0172, 0263"
@@ -2804,9 +2760,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-31",
-      "tests": [
-        "frontend/src/battlefield/windows/DiceWindows.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/windows/DiceWindows.test.tsx"],
       "standard": "Standard 3",
       "decisions": "Decision 199",
       "spec": "spec 0314"
@@ -2816,9 +2770,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-16",
-      "tests": [
-        "frontend/src/battlefield/board/stickers.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/board/stickers.test.tsx"],
       "standard": "Standard 4",
       "decisions": "Decision 92",
       "spec": "spec 0218"
@@ -2953,9 +2905,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-17",
-      "tests": [
-        "frontend/src/battlefield/windows/noQuestionBar.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/windows/noQuestionBar.test.tsx"],
       "standard": "Standard 2 items 1-3; Standard 3; Standard 4 items 2-3",
       "decisions": "Decisions 24, 29, 36-37, 95",
       "spec": "spec 0222"
@@ -2965,9 +2915,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-17",
-      "tests": [
-        "frontend/src/battlefield/windows/sideboard.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/windows/sideboard.test.tsx"],
       "standard": "Standard 2 items 1-3; Standard 3; Standard 4 item 3",
       "decisions": "Decision 90",
       "spec": "spec 0215",
@@ -2986,6 +2934,32 @@
       "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
       "decisions": "Decisions 24, 95 S9",
       "spec": "specs 0054, 0128, 0222, 0231"
+    },
+    {
+      "id": "win-away-play-on",
+      "family": "windows",
+      "meets": "yes",
+      "checked": "2026-12-31",
+      "tests": [
+        "frontend/src/battlefield/windows/playersOut.test.tsx",
+        "frontend/src/battlefield/windows/windowShell.test.tsx"
+      ],
+      "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
+      "decisions": "Decision 197",
+      "spec": "0312"
+    },
+    {
+      "id": "win-out",
+      "family": "windows",
+      "meets": "yes",
+      "checked": "2026-12-31",
+      "tests": [
+        "frontend/src/battlefield/windows/playersOut.test.tsx",
+        "frontend/src/battlefield/windows/windowShell.test.tsx"
+      ],
+      "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
+      "decisions": "Decision 197",
+      "spec": "0312"
     },
     {
       "id": "win-pause",
@@ -3032,9 +3006,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-18",
-      "tests": [
-        "frontend/src/battlefield/screenPicks.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/screenPicks.test.tsx"],
       "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
       "decisions": "Decision 105 S2",
       "spec": "spec 0242"
@@ -3044,9 +3016,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-18",
-      "tests": [
-        "frontend/src/battlefield/screenPicks.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/screenPicks.test.tsx"],
       "standard": "Standard 2 items 1-3; Standard 1 (the layer, Tab and Escape)",
       "decisions": "Decision 105 S2",
       "spec": "spec 0242"
@@ -3153,9 +3123,7 @@
       "family": "windows",
       "meets": "yes",
       "checked": "2026-12-31",
-      "tests": [
-        "frontend/src/battlefield/plate/plateRows.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/plate/plateRows.test.tsx"],
       "standard": "Standard 6",
       "decisions": "Decision 199",
       "spec": "spec 0314"
@@ -3261,9 +3229,7 @@
       "family": "player-plate",
       "meets": "yes",
       "checked": "2026-12-13",
-      "tests": [
-        "frontend/src/battlefield/casting/waitingRing.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/casting/waitingRing.test.tsx"],
       "standard": "Standard 4 item 2; Standard 6 item 7",
       "decisions": "Decision 60",
       "spec": "spec 0189"
@@ -3273,9 +3239,7 @@
       "family": "player-plate",
       "meets": "yes",
       "checked": "2026-12-16",
-      "tests": [
-        "frontend/src/battlefield/sigils/lastingEffects.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/sigils/lastingEffects.test.tsx"],
       "standard": "Standard 6",
       "decisions": "Decision 87",
       "spec": "spec 0213"
@@ -3352,9 +3316,7 @@
       "family": "player-plate",
       "meets": "yes",
       "checked": "2026-12-17",
-      "tests": [
-        "frontend/src/battlefield/windows/sideboard.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/windows/sideboard.test.tsx"],
       "standard": "Standard 6 item 7",
       "decisions": "Decision 90",
       "spec": "spec 0215"
@@ -3364,9 +3326,7 @@
       "family": "player-plate",
       "meets": "yes",
       "checked": "2026-12-17",
-      "tests": [
-        "frontend/src/battlefield/board/companion.test.ts"
-      ],
+      "tests": ["frontend/src/battlefield/board/companion.test.ts"],
       "standard": "Standard 2 item 4; Standard 6 item 7",
       "decisions": "Decisions 26, 90",
       "spec": "spec 0215"
@@ -3480,9 +3440,7 @@
       "family": "buttons",
       "meets": "yes",
       "checked": "2026-12-13",
-      "tests": [
-        "frontend/src/battlefield/casting/choosingScreen.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/casting/choosingScreen.test.tsx"],
       "standard": "Standard 4 item 7",
       "decisions": "Decision 41",
       "spec": "spec 0176"
@@ -3532,9 +3490,7 @@
       "family": "buttons",
       "meets": "yes",
       "checked": "2026-12-13",
-      "tests": [
-        "frontend/src/battlefield/look/look.test.ts"
-      ],
+      "tests": ["frontend/src/battlefield/look/look.test.ts"],
       "standard": "Standard 2 item 3",
       "decisions": "Decision 37",
       "spec": "spec 0171"
@@ -3570,9 +3526,7 @@
       "family": "buttons",
       "meets": "yes",
       "checked": "2026-12-13",
-      "tests": [
-        "frontend/src/battlefield/look/look.test.ts"
-      ],
+      "tests": ["frontend/src/battlefield/look/look.test.ts"],
       "standard": "Standard 2 item 3",
       "decisions": "Decisions 37, 41",
       "spec": "spec 0171"
@@ -3582,9 +3536,7 @@
       "family": "buttons",
       "meets": "yes",
       "checked": "2026-12-18",
-      "tests": [
-        "frontend/src/battlefield/sigils/hoverNotes.test.tsx"
-      ],
+      "tests": ["frontend/src/battlefield/sigils/hoverNotes.test.tsx"],
       "standard": "Standard 2 item 3",
       "decisions": "Decisions 101, 102",
       "spec": "spec 0234"

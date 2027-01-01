@@ -1,7 +1,7 @@
 // What the page says when an answer, a concession or "End the game" is
 // refused, or on its way.
 
-import { countWords } from "../base/words";
+import { andList, countWords } from "../base/words";
 import type { SnapshotReveal } from "./board";
 import type { AbandonAsk } from "./state";
 
@@ -30,8 +30,15 @@ export function abandonText(
   ask: AbandonAsk | null | undefined,
   mySeat: number | null,
   name: string,
+  /** With 3 or 4: the names whose answer is still to come. */
+  still: readonly string[] | null = null,
 ): string | null {
-  if (!ask || ask.declined || ask.seat !== mySeat) return null;
+  if (!ask || ask.declined) return null;
+  if (still && (ask.seat === mySeat || ask.agreed?.includes(mySeat ?? -1)))
+    return still.length > 0
+      ? `Ending the game if everyone agrees. Waiting for ${andList([...still])}.`
+      : "Ending the game.";
+  if (ask.seat !== mySeat) return null;
   return `You asked ${name} to end the game. Waiting for an answer.`;
 }
 

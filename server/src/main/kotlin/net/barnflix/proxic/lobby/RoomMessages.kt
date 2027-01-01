@@ -134,6 +134,8 @@ fun matchMessage(
             it.concededSeat?.let { seat -> put("concededSeat", seat) }
             // Why the loser lost, Forge's reason by name.
             it.lossReason?.let { why -> put("lossReason", why) }
+            // With 3 or 4, whose loss that is: the last to go out.
+            it.losses.lastOrNull()?.let { loss -> put("losingSeat", loss.seat) }
         }
         putJsonArray("participants") {
             seats.forEach { (userId, seat, deckName) ->

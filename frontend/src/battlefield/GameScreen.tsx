@@ -35,7 +35,7 @@ import { useAbandonShown } from "./windows/AbandonWindow";
 import { EMPTY_MATCH, type MatchState } from "../match/state";
 import { settleCatchUp } from "../match/catchUpQueue";
 import { type MatchSocket } from "../match/connection";
-import type { MatchView } from "../lobby/state";
+import { type MatchView, THE_COMPUTERS } from "../lobby/state";
 import { resultText, SERVER_UPDATE_WORDS, serverWasUpdated } from "../match/resultWords";
 import { headingFor, headingOf, optionalCostTitle } from "../match/questionWords";
 import { cancelWords } from "../match/cancelWords";
@@ -115,6 +115,7 @@ import { listedName } from "../cards/cardNames";
 import { reducedMotion } from "./motion/reducedMotion";
 import { END_WAIT_MAX_MS, endingOf, endReady } from "./motion/gameEnd";
 import { lifeLanded, useLifeLanded } from "./motion/lifeTicks";
+import { OutWindow } from "./windows/OutWindow";
 import { droppedWord, PauseAct, PauseWindow, type PlateLink, usePauseLook } from "./windows/pause";
 import { CATCH_UP_RATE, quicken, useCatchUp } from "./board/catchUp";
 import { binaryTitle, ROLL_LINGER_MS } from "./windows/DiceWindows";
@@ -130,7 +131,7 @@ import { usePageNotices } from "../shell/PageNotices";
 import { closeUpOf, fetchAhead, pictureUrl } from "../cards/closeUp";
 import { manaSymbols } from "./card/ManaCost";
 import { usePictureFailures, withoutFailed } from "./card/artFailures";
-import { STEPS } from "./plate/stops";
+import { outWords, STEPS } from "./plate/stops";
 import { commandCardBox } from "./board/companion";
 import type { ZoneName } from "./board/zoneTray";
 import { OPENING_KINDS, optionFor } from "./windows/OpeningHand";
@@ -229,6 +230,7 @@ export function GameScreen({
   watching = false,
   onSpectateAnother = null,
   again = null,
+  onLeaveGame = null,
 }: {
   match: MatchView;
   me: string;
@@ -240,6 +242,8 @@ export function GameScreen({
   onSpectateAnother?: (() => void) | null;
   /** "Play Again" on the end screen; null when there is none to press. */
   again?: PlayAgain | null;
+  /** Out of a game the others play on: leave it. The answer is why not, or null. */
+  onLeaveGame?: (() => Promise<string | null>) | null;
 }) {
   const { lobby } = useLobbyConnection();
   const mine = match.participants.find((seat) => seat.userId === me);
@@ -932,10 +936,19 @@ export function GameScreen({
   // offer it. "away" is the GAME connection's drop
   // (MATCH_PAUSED), no longer the lobby's presence; the budget may open it
   // sooner (MATCH_PAUSED's awayAt).
-  const theirId = match.participants.find((seat) => seat.userId !== me)?.userId ?? null;
-  const theirSeat = match.participants.find((seat) => seat.userId !== me)?.seatNumber ?? null;
-  const theirName =
-    lobby.players.find((p) => p.userId === theirId)?.displayName ?? "The other player";
+  // With 3 or 4, "the other" is whoever it is about.
+  const idAt = (seat: number | undefined) =>
+    match.participants.find((p) => p.seatNumber === seat)?.userId ?? null;
+  // Who still plays besides you, and those of them who are players, not the computer.
+  const stillIn = match.participants.filter(
+    (p) => p.userId !== me && !board?.players.some((b) => b.seat === p.seatNumber && b.out),
+  );
+  const leftHere = stillIn.filter((p) => !THE_COMPUTERS.includes(p.userId));
+  const mySeatNow = watching ? null : (mine?.seatNumber ?? null);
+  const iAmOut =
+    match.participants.length > 2
+      ? (board?.players.find((p) => p.seat === mySeatNow)?.out ?? null)
+      : null;
   // The game refused the ending "End the game" sent: told to
   // this player (the one who pressed it) in the report window; none once the
   // result is on screen (it says the game is over), none for a spectator.
@@ -967,10 +980,13 @@ export function GameScreen({
     seatName,
   );
   const gamePaused = live && Object.keys(game.paused ?? {}).length > 0;
-  const theirPause = !watching && pause.dropped?.seat === theirSeat ? pause.dropped : null;
+  const theirPause = watching ? null : pause.dropped;
   // Which drop (the server's own time for it): OK and Keep waiting are for this drop.
   const goneSince = live && theirPause ? theirPause.at.key : null;
-  const [keptWaiting, setKeptWaiting] = useState<number | null>(null);
+  // One more player who agrees asks you again.
+  const agreed = theirPause?.at.agreed ?? [];
+  const waitKey = goneSince === null ? null : `${goneSince}:${agreed.length}`;
+  const [keptWaiting, setKeptWaiting] = useState<string | null>(null);
   // Answer 2 -- the pause window, once per drop: OK closes it for this drop.
   const [pauseOk, setPauseOk] = useState<number | null>(null);
   // The first turn has begun: before it, End the game ends the
@@ -978,15 +994,47 @@ export function GameScreen({
   const started = (game.board?.turn ?? 0) > 0;
   const awayLong =
     !watching &&
+    !iAmOut &&
     live &&
     theirPause !== null &&
     pause.now >= theirPause.at.awayAt &&
-    keptWaiting !== goneSince;
+    keptWaiting !== waitKey;
+  // Playing on without them takes everyone here; with nobody else left to play, you win.
+  const here = leftHere.filter((p) => !game.paused?.[p.seatNumber]);
+  const agreedHere = here.filter((p) => agreed.includes(p.seatNumber));
+  const iAgreed = mySeatNow !== null && agreed.includes(mySeatNow);
+  const playOn =
+    stillIn.length > 1
+      ? {
+          agreed: [...(iAgreed ? ["You"] : []), ...agreedHere.map((p) => seatName(p.seatNumber))],
+          waiting: [
+            ...here.filter((p) => !agreedHere.includes(p)).map((p) => seatName(p.seatNumber)),
+            ...(iAgreed ? [] : ["you"]),
+          ],
+        }
+      : null;
   // Abandon Game: the other player's question, or what became of mine.
   const abandon = useAbandonShown(
     live && !finished ? game.abandon : null,
-    watching ? null : (mine?.seatNumber ?? null),
+    iAmOut ? null : mySeatNow,
   );
+  // Whom its window is about: who asked, who plays on, or who has not answered.
+  const abandonAbout = game.abandon?.declined
+    ? game.abandon.by
+    : game.abandon?.seat !== mySeatNow
+      ? game.abandon?.seat
+      : leftHere.find((p) => !game.abandon?.agreed?.includes(p.seatNumber))?.seatNumber;
+  const aboutSeat = awayLong ? theirPause?.seat : (abandonAbout ?? stillIn[0]?.seatNumber);
+  const theirId = idAt(aboutSeat);
+  const theirName = aboutSeat === undefined ? "The other player" : seatName(aboutSeat);
+  // Out of the game the others play on: said once, as it happens.
+  const [outTold, setOutTold] = useState(true);
+  const wasOut = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (!board) return;
+    if (wasOut.current === false && iAmOut) setOutTold(false);
+    wasOut.current = iAmOut !== null;
+  }, [board, iAmOut]);
   const pauseWindowShown =
     !abandon.shown &&
     !watching &&
@@ -995,7 +1043,7 @@ export function GameScreen({
     pause.shown &&
     !awayLong &&
     pauseOk !== goneSince &&
-    keptWaiting !== goneSince;
+    keptWaiting !== waitKey;
   // The plate (the owner's choice): on every dropped seat's plate but this
   // page's own.
   const plateLink = (seat: number): PlateLink | null => {
@@ -3011,15 +3059,25 @@ export function GameScreen({
                         )}
                       </EndEnter>
                     )}
+                    {!outTold && !finished && onLeaveGame && iAmOut && (
+                      <OutWindow
+                        why={outWords(
+                          iAmOut,
+                          board?.players.find((p) => p.seat === mySeatNow)?.life ?? 0,
+                        )}
+                        onStay={() => setOutTold(true)}
+                        onLeave={onLeaveGame}
+                      />
+                    )}
                     {pauseWindowShown && !finished && theirPause && (
                       // (answers 1, 2) beside their plate, once per drop.
                       <PauseWindow
                         name={theirPause.name}
                         face={
                           <Avatar
-                            avatar={theirId ? avatarOf(lobby, theirId) : null}
+                            avatar={avatarOf(lobby, idAt(theirPause.seat) ?? "")}
                             size={PICTURE_M}
-                            rank={theirId ? rankOf(lobby, theirId) : undefined}
+                            rank={rankOf(lobby, idAt(theirPause.seat) ?? "")}
                             noted
                           />
                         }
@@ -3210,7 +3268,9 @@ export function GameScreen({
                     lobby,
                     started,
                     setKeptWaiting,
-                    goneSince,
+                    waitKey,
+                    playOn,
+                    manyLeft: stillIn.length > 1,
                     socketRef,
                     wrong,
                     nothing,
@@ -3305,14 +3365,33 @@ export function GameScreen({
                   // Karn's second game is the same match, still being played, from its opening hands.
                   started={started || (game.board?.gameEpoch ?? 1) > 1}
                   concession={
-                    finished
+                    finished || iAmOut
                       ? null
                       : (concessionText(game.concession) ??
-                        abandonText(game.abandon, mine?.seatNumber ?? null, theirName))
+                        abandonText(
+                          game.abandon,
+                          mySeatNow,
+                          theirName,
+                          leftHere.length > 1
+                            ? leftHere
+                                .map((p) => p.seatNumber)
+                                .filter(
+                                  (seat) =>
+                                    seat !== game.abandon?.seat &&
+                                    !game.abandon?.agreed?.includes(seat),
+                                )
+                                .map(seatName)
+                            : null,
+                        ))
                   }
                   bigger={bigger}
                   onBigger={setBigger}
-                  opponent={board?.players.find((p) => p.seat !== mine?.seatNumber)?.name ?? null}
+                  opponent={
+                    board?.players.find((p) => p.seat === stillIn[0]?.seatNumber)?.name ?? null
+                  }
+                  many={stillIn.length > 1}
+                  asks={leftHere.length > 0}
+                  onLeaveGame={iAmOut ? onLeaveGame : null}
                   onConcede={concede}
                   voiceUrl={ownVoice(lobby, roomOf(lobby.rooms, me)?.roomId)?.url ?? null}
                   voiceMode={ownVoice(lobby, roomOf(lobby.rooms, me)?.roomId)?.mode ?? null}

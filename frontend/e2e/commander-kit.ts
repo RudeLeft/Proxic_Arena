@@ -42,6 +42,10 @@ const CARDS = [
     text: "Partner",
   },
   { name: "Lightning Bolt", set: "m10", number: "946", type: "Instant", colors: 8 },
+  { name: "Raging Goblin", set: "m10", number: "953", type: "Creature — Goblin", colors: 8 },
+  { name: "Goblin Piker", set: "m10", number: "939", type: "Creature — Goblin", colors: 8 },
+  { name: "Coral Merfolk", set: "m10", number: "947", type: "Creature — Merfolk", colors: 2 },
+  { name: "Horned Turtle", set: "m10", number: "955", type: "Creature — Turtle", colors: 2 },
   { name: "Mountain", set: "m10", number: "942", type: "Basic Land — Mountain", colors: 8 },
   { name: "Island", set: "m10", number: "934", type: "Basic Land — Island", colors: 2 },
 ];

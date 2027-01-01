@@ -43,6 +43,7 @@ function Page({
       matchId="m1"
       name="Pat"
       face={null}
+      many={false}
       onClose={onClose ?? keepWaiting}
     />
   ) : (

@@ -16,7 +16,7 @@
 // the end states simply show, then the banner.
 
 import type { MatchOutcome } from "../../lobby/state";
-import type { Snapshot } from "../../match/board";
+import type { Snapshot, SnapshotPlayer } from "../../match/board";
 import { poisonOf } from "../plate/plateMarks";
 import { paced } from "./motion";
 import { T } from "../look/lookValues";
@@ -30,6 +30,15 @@ export interface Ending {
   how: EndHow;
 }
 
+/** Who lost: the last to go out, where others went before them. */
+export function loserOf(outcome: MatchOutcome, board: Snapshot): SnapshotPlayer | undefined {
+  return board.players.find((p) =>
+    typeof outcome.losingSeat === "number"
+      ? p.seat === outcome.losingSeat
+      : p.seat !== outcome.winningSeat,
+  );
+}
+
 /**
  * The game's result as the plates play it, or null (a draw, a game that
  * stopped, nobody won): read from the result the game sent, never from life
@@ -37,7 +46,7 @@ export interface Ending {
  */
 export function endingOf(outcome: MatchOutcome | null, board: Snapshot | null): Ending | null {
   if (!outcome || outcome.kind !== "WINNER" || outcome.winningSeat === null || !board) return null;
-  const loser = board.players.find((p) => p.seat !== outcome.winningSeat);
+  const loser = loserOf(outcome, board);
   if (!loser) return null;
   const how: EndHow =
     outcome.concededSeat !== null

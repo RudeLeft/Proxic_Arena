@@ -241,6 +241,8 @@ export interface MatchOutcome {
   concededSeat: number | null;
   /** Why the loser lost, Forge's reason by name ("Milled"); null when not known. */
   lossReason?: string | null;
+  /** Whose loss that is, in a game for 3 or 4: the last to go out. */
+  losingSeat?: number | null;
 }
 
 export interface MatchView {

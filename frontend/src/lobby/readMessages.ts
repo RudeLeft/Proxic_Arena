@@ -97,6 +97,7 @@ export function asOutcome(message: Record<string, unknown>): MatchOutcome | null
     reason: asFilled(message["reason"]),
     concededSeat: typeof message["concededSeat"] === "number" ? message["concededSeat"] : null,
     lossReason: typeof message["lossReason"] === "string" ? message["lossReason"] : null,
+    ...(typeof message["losingSeat"] === "number" ? { losingSeat: message["losingSeat"] } : {}),
   };
 }
 

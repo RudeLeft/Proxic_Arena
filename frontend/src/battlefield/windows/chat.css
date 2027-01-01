@@ -7,13 +7,16 @@
    0256 item 3). */
 .gs-chat {
   position: absolute;
-  /* Inside the table's gold edge, and clear of its corner pieces. */
-  left: 28px;
-  top: 20px;
-  bottom: 20px;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  /* Inside the table's gold edge, and clear of its corner pieces. As padding: the floating window's
+     own place is counted from the screen's corner. */
+  box-sizing: border-box;
+  padding: var(--space-20) 0 var(--space-20) var(--space-28);
   z-index: var(--layer-chat);
-  width: min(360px, calc(86vw / var(--ui-scale, 1)));
-  transform: translateX(calc(-100% - 28px));
+  width: calc(var(--space-28) + min(360px, calc(86vw / var(--ui-scale, 1))));
+  transform: translateX(-100%);
   transition: transform var(--t-200) ease;
 }
 .gs-chat-open {
@@ -68,6 +71,7 @@
 .gs-chat-popped {
   transform: none;
   width: 0;
+  padding: 0;
   transition: none;
 }
 .gs-cw {

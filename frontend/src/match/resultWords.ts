@@ -75,7 +75,8 @@ export function resultText(
     }
     return outcome.reason ? `${winWords(winner, outcome.reason, turn)}.` : `${winner} won${turn}.`;
   }
-  if (outcome.concededSeat !== null) {
+  // With 3 or 4 it only says how the last of them went.
+  if (outcome.concededSeat !== null && match.participants.length === 2) {
     if (outcome.concededSeat === mySeat) return `You conceded${turn}. Your opponent won.`;
     if (outcome.winningSeat === mySeat) return `Your opponent conceded${turn}. You won.`;
   }

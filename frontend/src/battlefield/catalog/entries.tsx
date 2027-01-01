@@ -86,6 +86,7 @@ import { ZoneViewer } from "../windows/ZoneViewer";
 import { pileNote } from "../board/pileWords";
 import { AbandonWindow } from "../windows/AbandonWindow";
 import { AwayWindow } from "../windows/AwayWindow";
+import { OutWindow } from "../windows/OutWindow";
 import { ControlNote, noteAttrs } from "../sigils/ControlNote";
 import { popOutHolder } from "../plate/PopOut";
 import { ChatPanel } from "../../lobby/LobbyChat";
@@ -2678,6 +2679,53 @@ const WINDOWS: EntryDef[] = [
             sent={false}
             onWait={() => {}}
             onEnd={() => {}}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-away-play-on",
+    name: "Play on without them",
+    what: "With 3 or 4 players: someone gone the away time. The others play on once everyone here agrees.",
+    file: "battlefield/windows/AwayWindow.tsx",
+    component: "<AwayWindow>",
+    example: "Pat has been gone ten minutes; Alex agreed",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-away-win"
+        win={() => (
+          <AwayWindow
+            name="Pat"
+            face={<Avatar avatar={null} size={PICTURE_M} eager />}
+            minutes={10}
+            note={null}
+            sent={false}
+            playOn={{ agreed: ["Alex"], waiting: ["you"] }}
+            onWait={() => {}}
+            onEnd={() => {}}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-out",
+    name: "You are out of the game",
+    what: "With 3 or 4 players: why you lost, and Keep watching or Leave the game while the others play on.",
+    file: "battlefield/windows/OutWindow.tsx",
+    component: "<OutWindow>",
+    example: "your life fell to 0",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-away-win"
+        win={() => (
+          <OutWindow
+            why="Your life fell to 0."
+            onStay={() => {}}
+            onLeave={() => Promise.resolve(null)}
           />
         )}
       />

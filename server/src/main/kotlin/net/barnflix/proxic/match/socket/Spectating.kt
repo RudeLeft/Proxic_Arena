@@ -111,6 +111,8 @@ fun matchEndedMessage(
             it.reason?.let { reason -> put("reason", reason) }
             it.concededSeat?.let { seat -> put("concededSeat", seat) }
             it.lossReason?.let { why -> put("lossReason", why) }
+            // With 3 or 4, whose loss that is: the last to go out.
+            it.losses.lastOrNull()?.let { loss -> put("losingSeat", loss.seat) }
         }
     }
 
