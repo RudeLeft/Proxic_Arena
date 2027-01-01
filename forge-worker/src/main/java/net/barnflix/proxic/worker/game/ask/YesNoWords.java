@@ -33,6 +33,7 @@ final class YesNoWords {
     }
 
     /** Use this optional trigger? (MatchController#confirmTrigger.) The card is in the window's WHO line. */
+    static final Words PARADIGM = new Words("Use Paradigm?", "Use it", "Don't use it");
     static final Words TRIGGER = new Words("Use this triggered ability?", "Use it", "Don't use it");
 
     /** A payment's question ("Pay {2} for Rhystic Study?"): Pay, or Don't pay. */

@@ -66,6 +66,24 @@ class QuestionWordsTest {
     }
 
     @Test
+    void whatTheEngineLeavesCutOrEmptyIsSaidWhole() {
+        assertEquals("Choose what Hyena Umbra enchants",
+                EngineWords.attachWords("Hyena Umbra - Select a card to attach to.", "Hyena Umbra"::equals));
+        assertEquals("Choose what Bonesplitter is attached to",
+                EngineWords.attachWords("Bonesplitter - Select a card to attach to.", "Hyena Umbra"::equals));
+        String dig = "Choose card(s) to put into Battlefield";
+        assertEquals("Put a creature onto the battlefield", EngineWords.ontoBattlefield(dig, 1, "Creature"));
+        assertEquals("Put a card onto the battlefield", EngineWords.ontoBattlefield(dig, 1, "Creature.cmcLE3"));
+        assertEquals("Put cards onto the battlefield", EngineWords.ontoBattlefield(dig, 2, null));
+        assertEquals("Choose a card", EngineWords.ontoBattlefield("Choose a card", 1, "Creature"));
+        assertEquals("You may cast a copy of Improvisation Capstone from exile without paying its mana cost.",
+                Targets.triggerEffect("Paradigm (Then exile this spell. After you first resolve it, more.)",
+                        "Improvisation Capstone' Paradigm"));
+        assertEquals("Change the target of Improvisation Capstone?",
+                EngineWords.forgeWords("Do you want to change targets of Improvisation Capstone' Paradigm?"));
+    }
+
+    @Test
     void aFreeCardIsCastAndALandIsPlayed() {
         assertTrue(YesNoWords.asksToPlay("Do you want to play Grizzly Bears?"));
         assertFalse(YesNoWords.asksToPlay("Do you want to play Grizzly Bears transformed?"));

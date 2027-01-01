@@ -3,6 +3,7 @@ package net.barnflix.proxic.worker.game.ask;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 
+import net.barnflix.proxic.worker.game.report.EngineWords;
 import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.run.DecisionGate;
 import net.barnflix.proxic.worker.game.view.CardNames;
@@ -640,7 +641,8 @@ public final class OneChoice {
         // to the one authorised seat exactly as the options do.
         String context = Looking.revealed(delayedReveal);
         String words = cardWords && choiceInCardWords(sa) ? choicePrompt(sa) : null;
-        String asked = words == null ? title : words;
+        String asked = words == null ? EngineWords.attachWords(title, aura -> player.getGame().getCardsInGame()
+                .anyMatch(card -> card.isAura() && card.getName().equals(aura))) : words;
         String prompt = context.isEmpty() ? asked : asked + " " + context;
 
         // The owner's choice: a required choice with ONE candidate

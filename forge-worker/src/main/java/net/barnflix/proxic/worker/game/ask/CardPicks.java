@@ -167,7 +167,8 @@ final class CardPicks {
         if (said != null) {
             return asking(optionList, min, max, delayedReveal, sa, said, pay, null);
         }
-        return asking(optionList, min, max, delayedReveal, sa, title, pay, "or pass");
+        String words = EngineWords.ontoBattlefield(title, max, sa == null ? null : sa.getParam("ChangeValid"));
+        return asking(optionList, min, max, delayedReveal, sa, words, pay, "or pass");
     }
 
     /** [stop]: what ends the picking, said after the count; null for words that need no count. */

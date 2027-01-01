@@ -145,6 +145,11 @@ public final class Targets {
             return "";
         }
         String text = description.trim();
+        // The engine's trigger says only the keyword and its reminder.
+        if (text.startsWith("Paradigm (")) {
+            return "You may cast a copy of " + name.replaceFirst("' Paradigm$", "")
+                    + " from exile without paying its mana cost.";
+        }
         // The condition goes: "When ..., ", "Whenever ..., ", "At ..., ".
         if (text.matches("(?s)^(When|Whenever|At)\\b.*")) {
             // Not a comma inside the card's own name ("Ambergris, Citadel Agent").

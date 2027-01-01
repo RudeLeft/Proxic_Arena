@@ -140,7 +140,7 @@ public final class EngineWords {
             return "Choose a creature to swap its power or toughness with the roll of " + m.group(1) + ".";
         }
         if ((m = CHANGE_TARGETS.matcher(t)).matches()) {
-            return "Change the target of " + m.group(1).trim() + "?";
+            return "Change the target of " + m.group(1).trim().replaceFirst("' Paradigm$", "") + "?";
         }
         if ((m = SPEND_COUNTERS.matcher(t)).matches()) {
             return "Spend " + PlainWords.number(Integer.parseInt(m.group(1))) + " " + m.group(2).toLowerCase(Locale.ROOT) + "?";
@@ -208,6 +208,40 @@ public final class EngineWords {
                 .replaceAll("\\bspell from stack\\b", "spell from the stack")
                 .replaceAll("\\bChosenTypes? creatures?\\b", "creatures of that type")
                 .replaceAll(PlainWords.ARTICLE, "$1n ");
+    }
+
+    /**
+     * A promised gift in the words of its trigger, which the engine writes
+     * before anyone is promised it ("Gift a a card to null"): who gets it now.
+     */
+    public static String promised(String text, forge.game.card.Card source) {
+        if (text == null || source == null || !text.contains(" to null")) {
+            return text;
+        }
+        forge.game.player.Player gets = source.getPromisedGift();
+        return text.replaceAll("\\bGift a (an? )", "Gift $1")
+                .replace(" to null", " to " + (gets == null ? "your opponent" : gets.getName()));
+    }
+
+    private static final Pattern ATTACH_TO = Pattern.compile("^(.+) - Select a card to attach to\\.$");
+
+    /** "Hyena Umbra - Select a card to attach to.": what an Aura enchants, or anything else is attached to. */
+    public static String attachWords(String title, java.util.function.Predicate<String> isAura) {
+        Matcher m = title == null ? null : ATTACH_TO.matcher(title);
+        if (m == null || !m.matches()) {
+            return title;
+        }
+        return "Choose what " + m.group(1) + (isAura.test(m.group(1)) ? " enchants" : " is attached to");
+    }
+
+    /** The engine's "Choose card(s) to put into Battlefield", by how many and [type] ("Creature", or null). */
+    public static String ontoBattlefield(String title, int max, String type) {
+        if (!"Choose card(s) to put into Battlefield".equals(title)) {
+            return title;
+        }
+        String one = type != null && type.matches("Artifact|Creature|Enchantment|Land|Permanent|Planeswalker")
+                ? type.toLowerCase(Locale.ROOT) : "card";
+        return "Put " + (max == 1 ? PlainWords.withArticle(one) : one + "s") + " onto the battlefield";
     }
 
     private static final Pattern REVEALING = Pattern.compile("^(.+?) - Revealing cards? from\\s+(.+?):?\\s*$");

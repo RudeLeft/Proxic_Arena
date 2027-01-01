@@ -278,3 +278,40 @@ describe("the target hint reads the whole target phrase", () => {
     ).toBe("Choose a target creature that isn't a Vampire, Werewolf or Zombie.");
   });
 });
+
+describe("target titles are whole sentences", () => {
+  const title = (name: string, words: string, targets: object = {}) =>
+    targetTitle({
+      kind: "chooseTargetsFor",
+      prompt: `${name}: ${words}`,
+      about: { name },
+      arrange: { targets: { least: 1, most: 1, ...targets } },
+    } as never);
+
+  it.each([
+    [
+      "Spellskite",
+      "Change a target of target spell or ability to Spellskite.",
+      "Choose a spell or ability",
+    ],
+    ["Mindslaver", "You control target player during that player's next turn.", "Choose a player"],
+  ])("%s", (name, words, want) => {
+    expect(title(name, words)).toBe(want);
+  });
+
+  it("HULK SMASH!: each of its 2 creatures by what it does", () => {
+    const words =
+      "Target creature you control deals damage equal to its power to target creature an opponent controls.";
+    expect(title("HULK SMASH!", words)).toBe("Choose a creature you control");
+    expect(title("HULK SMASH!", words, { earlier: 1 })).toBe("Choose the creature it damages");
+  });
+
+  it("a copy's new target, and what it targets now", () => {
+    const w = targetWords(
+      "New target for the copy of Make Disappear (now targeting Shock). Pass to keep it.",
+      "Make Disappear",
+    )!;
+    expect(w.title).toBe("New target for the copy");
+    expect(w.said).toBe("It targets Shock now. Pass to keep it.");
+  });
+});

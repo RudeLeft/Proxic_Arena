@@ -14,6 +14,7 @@ import forge.game.zone.ZoneType;
 import net.barnflix.proxic.worker.game.hidden.SeenHands;
 import net.barnflix.proxic.worker.game.report.Causes;
 import net.barnflix.proxic.worker.game.report.Copies;
+import net.barnflix.proxic.worker.game.report.EngineWords;
 import net.barnflix.proxic.worker.game.report.PlainWords;
 import net.barnflix.proxic.worker.game.run.GameHost;
 
@@ -573,7 +574,7 @@ public final class ViewerSnapshot {
             // Nor Forge's "(Targeting: [[...]])" note (PlainWords#stackText).
             // Never Forge's "Name (115)->" or "Name - Creature 2 / 1" (PlainWords#stackDescription).
             entry.addProperty("description", hidden ? "Face-down spell" : PlainWords.humanise(PlainWords.stackDescription(
-                    PlainWords.stackText(String.valueOf(instance)), source == null ? null : source.getName())));
+                    PlainWords.stackText(EngineWords.promised(String.valueOf(instance), source)), source == null ? null : source.getName())));
             // The stack as cards: what it is, whose it is, and
             // where it came from, the name as this viewer may know it.
             if (source != null) {

@@ -245,7 +245,7 @@ final class YesOrNo {
                 // the kind, no possessive: the card is in the window's WHO line,
                 // and the page's title is the trigger's own action when it has
                 // one ("Deal 1 damage?").
-                YesNoWords.TRIGGER,
+                wrapper.getTrigger().toString().startsWith("Paradigm (") ? YesNoWords.PARADIGM : YesNoWords.TRIGGER,
                 // Declining an OPTIONAL trigger is the safe
                 // answer when nobody is there to say.
                 false);

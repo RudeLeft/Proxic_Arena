@@ -408,6 +408,19 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
     const none = render(<ChoiceWindow {...common(asked([], 1), table)} />).container;
     expect(text(none, ".gs-targets-done")).toBe("Done with No Target");
   });
+  it("an extra cost is No and a gold answer, side by side", () => {
+    const d = decision({
+      kind: "chooseOptionalCosts",
+      prompt: "Entwine {2}?",
+      options: [option("cost:0", { label: "Entwine {2}" })],
+      canPass: true,
+    } as never);
+    const c = render(<ChoiceWindow {...common(d, table)} passWord="No" />).container;
+    const gold = c.querySelector<HTMLElement>("button.gs-win-btn-main")!;
+    expect(gold.textContent).toContain("Entwine");
+    const no = [...c.querySelectorAll<HTMLElement>("button")].find((b) => b.textContent === "No")!;
+    expect(no.parentElement).toBe(gold.parentElement);
+  });
   it("a land's 5 kinds of mana are 5 lines of words, never its picture 5 times", () => {
     const forest = card("card:7", "Forest", { kind: "land", types: "Land" });
     const d = decision({
@@ -570,6 +583,38 @@ describe("W1 TriggerWindows", () => {
       />,
     ).container;
   };
+  it("casualty: what it does is the title, what you get the line", () => {
+    const d = decision({
+      kind: "chooseNumberForKeywordCost",
+      about: {
+        name: "Make Disappear",
+        kind: "spell",
+        title: "Sacrifice a creature to copy it?",
+        line: "The copy can have a new target.",
+      } as never,
+      options: [
+        option("yes", { label: "Sacrifice", role: "yes" }),
+        option("no", { label: "No", role: "no" }),
+      ],
+    });
+    const c = render(
+      <ConfirmWindow
+        decision={d}
+        board={board()}
+        anchor={anchor}
+        geometry={geometry}
+        busy={false}
+        artUrl={(a) => a}
+        onAnswer={vi.fn()}
+        onEach={vi.fn()}
+        onYesToAll={vi.fn()}
+        onSkipAll={vi.fn()}
+      />,
+    ).container;
+    expect(text(c, ".gs-win-title")).toBe("Sacrifice a Creature to Copy It?");
+    expect(c.textContent).toContain("The copy can have a new target.");
+    expect(text(c, ".gs-win-btn-main")).toBe("Sacrifice");
+  });
   it("7 copies, Yes to all 7, at the other player", () => {
     const c = confirm("confirmTrigger", board({ stack: goblin(7, [{ player: 3 }]) as never }));
     // The owner's choice: WHO · CARD and digits, "Yes to all 7".
