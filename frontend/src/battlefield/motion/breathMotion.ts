@@ -33,63 +33,114 @@ const ZZ_ANIMATIONS: ReadonlySet<string> = new Set(["bf-zz"]);
 export const ZZ_LOOP_MS = T[2800]; // not paced: a loop
 export const ZZ_GAP_MS = T[933]; // not paced: a loop
 
-/** What a card's movement may change that its glow must follow. */
+/** What a card's movement may change that what stands on it must follow. */
 const FOLLOWED = ["transform", "translate", "rotate", "scale", "opacity", "filter"];
+
+/**
+ * Everything standing on a table card beside its button (which clips its edge): the glow, the tap
+ * mark, the pay sign, the gem, a pile's seal, the pointer and the tabs; and a flyer's shadow.
+ */
+const ON_A_CARD =
+  ".bf-breath, .bf-tap, .bf-pay-sign, .bf-gem, .bf-marked-n, .bf-tpointer, .bf-tags, .bf-fly-shadow";
 
 type Css = Animation & { animationName?: string; transitionProperty?: string };
 const isCss = (a: Animation) =>
   typeof (a as Css).animationName === "string" || typeof (a as Css).transitionProperty === "string";
 
-const mirrors = new WeakMap<Animation, Animation>();
+const SHADOW = "bf-fly-shadow";
+/** A shadow keeps its own blur and fading. */
+const SHADOW_FOLLOWS = ["transform", "translate", "rotate", "scale"];
+
+/** Each movement already played on a piece. */
+const mirrored = new WeakMap<Element, WeakSet<Animation>>();
+
+/** The card (or tab) a piece stands on: a tab's own glow is right after it. */
+function hostOf(piece: Element): HTMLElement | null {
+  const before = piece.previousElementSibling as HTMLElement | null;
+  if (piece.classList.contains("bf-breath")) return before;
+  // A flyer's shadow lies on the table, outside the wrapper its card bobs in.
+  const at = piece.classList.contains(SHADOW)
+    ? ":scope > .bf-flight > .bf-card"
+    : ":scope > .bf-card";
+  return piece.parentElement?.querySelector<HTMLElement>(at) ?? null;
+}
+
+/** The middle of [host] as [piece] counts it: what it turns and grows about, with its card. */
+function middleFor(piece: HTMLElement, host: HTMLElement): string | null {
+  if (piece.classList.contains("bf-breath")) return null;
+  const x = host.offsetLeft + host.offsetWidth / 2 - piece.offsetLeft;
+  const y = host.offsetTop + host.offsetHeight / 2 - piece.offsetTop;
+  return `${x}px ${y}px`;
+}
 
 /**
- * Plays each glow layer's card's own movements (its Web Animations: a flip,
- * a lunge, a shake) on the layer too, from the same moment, so the glow
- * moves with its card. A click hurries both alike (motion.ts `hurry`). CSS
- * animations are left to CSS (a flyer's glow rides in its bobbing wrapper,
- * `.bf-flight`).
+ * Plays each card's own movements (its Web Animations: a flip, a lunge, a shake) on everything
+ * that stands on it too, from the same moment, so they move as one piece. A click hurries them
+ * alike (motion.ts `hurry`). CSS animations are left to CSS (a flyer's marks ride in its bobbing
+ * wrapper, `.bf-flight`).
  */
 export function followCards(root: ParentNode | null) {
-  if (!root) return;
-  for (const breath of root.querySelectorAll<HTMLElement>(".bf-breath")) {
-    const host = breath.previousElementSibling as HTMLElement | null;
-    if (!host || typeof host.getAnimations !== "function" || typeof breath.animate !== "function")
+  if (root) follow(root.querySelectorAll<HTMLElement>(ON_A_CARD));
+}
+
+function follow(pieces: Iterable<HTMLElement>) {
+  for (const piece of pieces) {
+    const host = hostOf(piece);
+    if (!host || typeof host.getAnimations !== "function" || typeof piece.animate !== "function")
       continue;
+    const done = mirrored.get(piece) ?? new WeakSet<Animation>();
+    mirrored.set(piece, done);
     for (const animation of host.getAnimations()) {
-      if (mirrors.has(animation) || isCss(animation) || animation.playState === "finished")
-        continue;
+      if (done.has(animation) || isCss(animation) || animation.playState === "finished") continue;
       const effect = animation.effect as KeyframeEffect | null;
       if (!effect || typeof effect.getKeyframes !== "function") continue;
-      const frames = effect.getKeyframes().map((frame) => {
+      const keyframes = effect.getKeyframes();
+      const followed = piece.classList.contains(SHADOW) ? SHADOW_FOLLOWS : FOLLOWED;
+      if (!keyframes.some((frame) => followed.some((key) => frame[key] !== undefined))) continue;
+      const middle = middleFor(piece, host);
+      const frames = keyframes.map((frame) => {
         const kept: Keyframe = {};
         if (frame.offset !== null && frame.offset !== undefined) kept.offset = frame.offset;
         if (frame.easing) kept.easing = frame.easing;
         if (frame.composite && frame.composite !== "auto") kept.composite = frame.composite;
-        for (const key of FOLLOWED) if (frame[key] !== undefined) kept[key] = frame[key];
+        for (const key of followed) if (frame[key] !== undefined) kept[key] = frame[key];
+        if (middle) kept["transformOrigin"] = middle;
         return kept;
       });
-      if (!frames.some((frame) => FOLLOWED.some((key) => frame[key] !== undefined))) continue;
-      const mirror = breath.animate(frames, effect.getTiming());
+      // A shake lies over a lunge, on the card and on its marks.
+      const over = effect.composite && effect.composite !== "replace";
+      const mirror = piece.animate(frames, {
+        ...effect.getTiming(),
+        ...(over ? { composite: effect.composite } : {}),
+      });
       if (animation.startTime !== null) mirror.startTime = animation.startTime;
       else if (animation.currentTime !== null) mirror.currentTime = animation.currentTime;
       if (animation.playbackRate !== 1) mirror.updatePlaybackRate(animation.playbackRate);
       if (animation.playState === "paused") mirror.pause();
+      // A card still waiting to start may start a moment before or after its marks.
+      if (animation.startTime === null)
+        void animation.ready?.then(
+          () => {
+            if (animation.startTime !== null) mirror.startTime = animation.startTime;
+          },
+          () => undefined,
+        );
       animation.addEventListener("cancel", () => mirror.cancel());
-      mirrors.set(animation, mirror);
+      done.add(animation);
     }
   }
 }
 
 // --- Only the cards that started moving -----------------------------------------------
 
-/** Cards with a glow layer that have started a Web Animation since the last look. */
+/** Cards with something standing on them that have started a Web Animation since the last look. */
 const started = new Set<Element>();
-/** Glow layers already looked at: a new one has its card's running movements copied once. */
-const layersSeen = new WeakSet<Element>();
+/** Pieces already looked at: a new one has its card's running movements copied once. */
+const piecesSeen = new WeakSet<Element>();
 let watched: typeof Element.prototype.animate | null = null;
 
 /**
- * Notes every `animate()` on a card that has a glow layer (its next sibling),
+ * Notes every `animate()` on a card that has something beside it,
  * so the Board looks only at those. True while it is the page's animate; false
  * when something replaced it since (a test's stand-in): then nobody knows what
  * started, and the Board looks at every card once, as before 0095.
@@ -102,7 +153,11 @@ function watchAnimate(): boolean {
   // eslint-disable-next-line @typescript-eslint/unbound-method
   const own = Element.prototype.animate;
   const noting = function (this: Element, ...args: Parameters<Element["animate"]>) {
-    if (this.nextElementSibling?.classList.contains("bf-breath")) started.add(this);
+    if (
+      this.nextElementSibling?.classList.contains("bf-breath") ||
+      (this.classList.contains("bf-card") && this.closest(".bf-slot")?.querySelector(ON_A_CARD))
+    )
+      started.add(this);
     return own.apply(this, args);
   };
   Element.prototype.animate = noting;
@@ -113,34 +168,27 @@ watchAnimate();
 
 /**
  * followCards for what changed only: the cards that started a
- * Web Animation since the last call, and the cards whose glow layer is new.
+ * Web Animation since the last call, and what is new on a card.
  * No card is asked for its animations (which makes the browser work out
  * every style) when nothing started.
  */
 export function followStarted(root: ParentNode | null) {
   if (!root) return;
+  const pieces = [...root.querySelectorAll<HTMLElement>(ON_A_CARD)];
   if (!watchAnimate()) {
     started.clear();
-    for (const breath of root.querySelectorAll(".bf-breath")) layersSeen.add(breath);
-    followCards(root);
+    for (const piece of pieces) piecesSeen.add(piece);
+    follow(pieces);
     return;
   }
-  const hosts = new Set<Element>();
-  for (const host of started) if (host.isConnected) hosts.add(host);
+  const moved = pieces.filter((piece) => {
+    const fresh = !piecesSeen.has(piece);
+    piecesSeen.add(piece);
+    const host = hostOf(piece);
+    return !!host && (fresh || started.has(host));
+  });
   started.clear();
-  for (const breath of root.querySelectorAll(".bf-breath")) {
-    if (layersSeen.has(breath)) continue;
-    layersSeen.add(breath);
-    const host = breath.previousElementSibling;
-    if (host) hosts.add(host);
-  }
-  if (hosts.size === 0) return;
-  followCards({
-    querySelectorAll: () =>
-      [...hosts]
-        .map((host) => host.nextElementSibling)
-        .filter((el): el is HTMLElement => !!el && el.classList.contains("bf-breath")),
-  } as unknown as ParentNode);
+  follow(moved);
 }
 
 /** Every hovering flyer's CSS animation under the board (or those named). */

@@ -9,7 +9,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 201; Canvas 118 (`docs/decisions/CANVAS_INDEX.md`); spec 0315.
+**Next free numbers:** Decision 204; Canvas 121 (`docs/decisions/CANVAS_INDEX.md`); spec 0317.
 
 **Replaced since.** A decision is never rewritten, so an older one can still say what no longer holds:
 
@@ -1177,3 +1177,34 @@ look of the cards, after a canvas of its own.
    boarder". Everything on the table keeps about 9 px of clear green from it at 1080 and stays off the corner pieces, in games for
    2, 3 and 4. Only the 2 hands come in, through the openings.
 2. **The table (A):** as built. Attacks, blocks, targets and arrows between any 2 players come next (spec 0312, task 4).
+
+## Decision 202 — 4 things seen while playing
+
+**Owner, 2026-12-31, by prompt** (Canvas 119). Spec 0315. They come out together with Commander for 3 and 4 players.
+
+1. **Marks (A):** the tapped sign, the glow, a pile's number, the target pointer and every tab move together with their card.
+2. **The next turn (A):** the game waits until the attacks have been shown. Nobody, a person or the computer, plays anything before. A
+   click still skips ahead; against a person the game goes on when both have seen them. It never waits longer than the attacks take.
+3. **The ability's card (B):** it flies to the creature it came from, the right one, with no gold edge, and fades into it.
+4. **Cards beside the plate (A):** name and picture, 113 by 80 at 1080, as wide as a hand card, below the lands. This replaces the
+   whole cards of 70 by 50.
+5. **Costs (A):** "Option A and make sure every message follows this": mana symbols in the zoomed window and in every message.
+
+## Decision 203 — How things get closed
+
+**Owner, 2026-12-31, by prompt** (Canvas 120). Spec 0316. Released together with Commander for 3 and 4 players.
+
+1. **The × (A):** 1 shared button for every window: square with round corners, the cross in its middle, 12 px from the window's top
+   right corner.
+2. **Its size (A):** 36 on windows, 28 in small places (notices, the chat, deck tabs). The chat's other buttons are 28 too.
+3. **1 way each (A):** a window you only look at has the ×; a window that asks you to do something has Cancel beside its gold button and
+   no ×. The report column in the game keeps its Close button (Decision 63). The card's close-up in the game gets the × in place of Close.
+4. **Esc and a click outside (A):** Esc closes what is on top. A click outside closes windows you only look at and menus, never one with
+   typing in it, and Esc asks first there. Notices, the chat and the report column stay until you close them. Owner: "make sure that a
+   click outside of a message or window in the game that is asking you to pick something or make a decision doesnt disappear with a click".
+   A card's own list of abilities and List Choices, which you open yourself, still close with a click on the table: "i agree with this
+   since its a choice you could make".
+5. **The words (A):** Close puts away something you looked at; Cancel leaves without doing it; Stop ends something that is running;
+   Keep … is the safe button on an "Are you sure?" question.
+6. **Deleting (A):** a bin deletes a deck and removes a card from a deck. An × never deletes. This replaces the × of Decision 173 Q4.
+

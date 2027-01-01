@@ -360,6 +360,42 @@ describe("the glow is a soft layer whose opacity alone animates", () => {
     expect(cancelled).toEqual(["mirror"]);
   });
 
+  it("the tap mark and the tabs go where their card goes, turning about its middle", () => {
+    const root = document.createElement("div");
+    root.innerHTML =
+      '<button class="bf-card"></button><span class="bf-tap"></span><div class="bf-tags"></div>';
+    const host = root.querySelector<HTMLElement>(".bf-card")!;
+    const size = { offsetLeft: 0, offsetTop: 0, offsetWidth: 100, offsetHeight: 140 };
+    for (const [key, value] of Object.entries(size))
+      Object.defineProperty(host, key, { value, configurable: true });
+    const tap = root.querySelector<HTMLElement>(".bf-tap")!;
+    Object.defineProperty(tap, "offsetLeft", { value: 4 });
+    Object.defineProperty(tap, "offsetTop", { value: -5 });
+    const step = { offset: 1, easing: "linear", transform: "translate(40px, -30px)" };
+    host.getAnimations = () =>
+      [
+        {
+          startTime: 7,
+          currentTime: 0,
+          playbackRate: 1,
+          playState: "running",
+          effect: { getKeyframes: () => [step], getTiming: () => ({ duration: 500 }) },
+          addEventListener: () => {},
+        },
+      ] as unknown as Animation[];
+    const made = new Map<HTMLElement, { frames: Keyframe[]; mirror: { startTime?: number } }>();
+    for (const piece of [tap, root.querySelector<HTMLElement>(".bf-tags")!])
+      piece.animate = (frames) => {
+        const mirror = {};
+        made.set(piece, { frames: frames as Keyframe[], mirror });
+        return mirror as Animation;
+      };
+    followCards(root);
+    expect(made.size).toBe(2);
+    expect(made.get(tap)!.frames).toEqual([{ ...step, transformOrigin: "46px 75px" }]);
+    expect(made.get(tap)!.mirror.startTime).toBe(7);
+  });
+
   it("the Board plays them on the layer after it draws (production calls it)", () => {
     (Element.prototype as unknown as { animate: unknown }).animate = () => ({});
     const seen: Element[] = [];
