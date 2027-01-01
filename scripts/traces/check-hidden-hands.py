@@ -134,7 +134,8 @@ def check(path, totals, leaks):
                     # hand) on a card of the list as it was seen, or of a hand that lies open (Telepathy).
                     closed = {c.get("name") for s2 in players if s2 != owner
                               for look in rounds[rev][s2].get("seenHands", []) if look.get("seat") == owner
-                              for c in look.get("cards", [])}
+                              # Shown later too: a land searched for and revealed (Wanderer's Twig).
+                              for c in look.get("cards", []) + [e for e in look.get("since", []) if e.get("what") == "shown"]}
                     mine = {c["id"]: c.get("name") for c in rounds[rev][owner].get("hand", [])}
                     lies_open = {i for s2 in players if s2 != owner
                                  for i, c in own_ids(rounds[rev][s2], rounds[rev][owner]) if c.get("name")}

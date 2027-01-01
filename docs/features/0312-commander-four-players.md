@@ -19,6 +19,8 @@ Out (and why): Two-Headed Giant, more than 4 players, and Open Format for more t
 - A seat conceded on turn 5 of a game for 4, and the other 3 were still playing on turn 44.
 - `check-hidden-hands.py` on 2 of those games: 53,856 sightings, none of a card its viewer was not shown.
 - The largest board sent was 47 kB.
+- With the finished worker (2026-12-31), 12 games between computers, 6 for 3 and 6 for 4, each with 1,200 MB: 11 ended with 1 winner
+  (turns 24 to 64), and a time limit cut off the last one on turn 96. No hidden card was sent to anyone.
 
 ## Rules and boundaries
 - CR 903 (Commander), 800.4 (a player leaves), 802 (attacking several players), 103.5c (the free mulligan), 103.8 (the first draw).
