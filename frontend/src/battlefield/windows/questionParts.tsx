@@ -26,6 +26,7 @@ import { countLine, doneOf, doneWords, noTargetCast, pickCount } from "../castin
 import {
   chosenTargets,
   affordLine,
+  evenlyLine,
   earlierWords,
   optionWords,
   perTargetLine,
@@ -150,6 +151,13 @@ export function ChosenLine({
 }) {
   const chosen = named ? chosenTargets(decision, board) : [];
   const count = pickCount(decision);
+  const evenly = evenlyLine(decision, board);
+  if (evenly)
+    return (
+      <p className="gs-win-prompt gs-targets-chosen">
+        <ManaText text={evenly} />
+      </p>
+    );
   if (chosen.length === 0 && !count) return null;
   return (
     <>

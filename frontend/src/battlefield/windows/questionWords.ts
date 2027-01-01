@@ -240,7 +240,7 @@ export function targetsTitle(decision: Decision, heading: string): string {
   if (decision.kind !== "chooseTargetsFor" || !t || t.chosen.length === 0) return heading;
   // The count reached (Electrolyze at "2 of 2"): the title says
   // it is ready, never "Choose a target" again; Done stays lit.
-  if (t.more <= 0) {
+  if (t.more <= 0 || t.usedUp !== undefined) {
     if (!t.enough) return heading;
     const n = t.chosen.length;
     return `${n} target${n === 1 ? "" : "s"} chosen`;
@@ -290,16 +290,27 @@ export function chosenTargets(decision: Decision, board: Snapshot): string[] {
  */
 export function perTargetLine(decision: Decision): string | null {
   const cost = decision.kind === "chooseTargetsFor" ? decision.arrange?.targets?.perTarget : null;
-  if (!cost) return null;
+  // None left to pay for: what one more costs is no longer a question.
+  if (!cost || decision.arrange?.targets?.usedUp !== undefined) return null;
   const plain = /^\{(\d+)\}$/.exec(cost);
   return plain
     ? `Each target after the first costs ${plain[1]} more mana.`
     : `Each target after the first costs ${cost} more.`;
 }
 
+/** "4 damage to The Computer.", "2 damage each to …": what the chosen ones take, when no more can be paid for. */
+export function evenlyLine(decision: Decision, board: Snapshot): string | null {
+  const each = decision.arrange?.targets?.evenly;
+  const chosen = chosenTargets(decision, board);
+  if (each === undefined || chosen.length === 0) return null;
+  return `${each} damage ${chosen.length > 1 ? "each " : ""}to ${andList(chosen)}.`;
+}
+
 /** How many targets your mana pays for, when that is fewer than the card allows (Fireball). */
 export function affordLine(decision: Decision): string | null {
   const t = decision.kind === "chooseTargetsFor" ? decision.arrange?.targets : null;
+  if (t?.usedUp !== undefined)
+    return `Your ${t.usedUp} mana is used up.${t.smallerX ? " For more targets, go back and choose a smaller X." : ""}`;
   if (t?.afford === undefined || t.afford >= t.chosen.length + t.more) return null;
   return `You have mana for ${t.afford} target${t.afford === 1 ? "" : "s"}.`;
 }
@@ -363,6 +374,12 @@ export function headingSays(words: { noun: string | null } | null, heading: stri
  * one at a time." was for a step already done).
  */
 export function costHint(decision: Decision): string {
+  // Mana already made has its own rows above this line.
+  if (
+    decision.kind === "applyManaToCost" &&
+    decision.options.some((o) => o.actionId.startsWith("mana:pool:"))
+  )
+    return "Or tap a land.";
   return decision.about?.title || allPicked(decision) || decision.kind === "declareAttackers"
     ? ""
     : plainHint(decision.kind, decision.options.length, mustChoose(decision));
@@ -388,6 +405,8 @@ export function dialWords(
   have?: string | null;
   /** The second button, a spell's X: "Back to your hand" (Esc too). */
   back?: string | null;
+  /** 0 as a button of its own; the dial then starts above it. */
+  none?: string | null;
 } {
   const layout = decision.arrange?.number;
   const card = name ?? "it";
@@ -459,10 +478,13 @@ export function dialWords(
               : `Vote ${n} more times`,
     };
   }
-  const energyAsked = /energy/i.test(decision.prompt ?? "");
-  return {
-    title: energyAsked ? "Pay how much energy?" : "Choose a number",
-    says: `${said}${energyAsked && energy !== null ? `You have ${numberWord(energy)} energy.` : ""}`.trim(),
-    button: (n) => (energyAsked ? `Pay ${numberWord(n)} energy` : `Choose ${n}`),
-  };
+  if (layout?.counts === "energy") {
+    return {
+      title: "Spend how much energy?",
+      says: `${said}${energy !== null ? `You have ${energy}.` : ""}`.trim(),
+      button: (n) => `Spend ${n}`,
+      none: layout.values[0] === 0 ? "Spend none" : null,
+    };
+  }
+  return { title: "Choose a number", says: said.trim(), button: (n) => `Choose ${n}` };
 }

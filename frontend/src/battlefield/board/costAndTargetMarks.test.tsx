@@ -23,7 +23,7 @@ import { useFocusBy } from "../windows/keys";
 import { geometry } from "./geometry";
 import type { Question } from "./interaction";
 import { ChoiceWindow, ListTray } from "../windows/ChoiceWindow";
-import { perTargetLine } from "../windows/questionWords";
+import { perTargetLine, targetsTitle } from "../windows/questionWords";
 import { TableQuestionWindow } from "../windows/TableQuestionWindow";
 import { ActionPopup } from "../windows/ActionPopup";
 import { NO_TRAY } from "../casting/choosing";
@@ -323,6 +323,19 @@ describe("Fireball's target window", () => {
     expect(
       [...chosen.querySelectorAll(".gs-targets-chosen-one")].map((l) => l.textContent),
     ).toEqual(["RudeLeft's Grizzly Bears", "RudeLeft's Benalish Hero"]);
+  });
+
+  it("once your mana is used up: what each chosen one takes, and how to get more targets", () => {
+    const d = fireball("{1}");
+    Object.assign(d.arrange!.targets!, { more: 1, usedUp: 6, smallerX: true, evenly: 2 });
+    const c = draw(d);
+    expect(c.querySelector(".gs-targets-chosen")?.textContent).toBe(
+      "2 damage each to RudeLeft's Grizzly Bears and RudeLeft's Benalish Hero.",
+    );
+    expect([...c.querySelectorAll(".gs-cost-each")].map((l) => l.textContent)).toEqual([
+      "Your 6 mana is used up. For more targets, go back and choose a smaller X.",
+    ]);
+    expect(targetsTitle(d, "Choose a target")).toBe("2 targets chosen");
   });
 
   it("a coloured cost is said in mana; a spell whose targets cost nothing more says nothing", () => {

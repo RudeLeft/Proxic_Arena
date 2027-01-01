@@ -219,6 +219,19 @@ public final class CanPay {
         }
     }
 
+    /** How much mana [ability]'s spell costs with the targets chosen so far. */
+    static int manaFor(SpellAbility ability, Player payer) {
+        SpellAbility root = ability.getRootAbility();
+        boolean wasChecking = CHECKING.get();
+        CHECKING.set(true);
+        try {
+            return forge.ai.ComputerUtilMana.calculateManaCost(root.getPayCosts(), root, payer, true, 0, false)
+                    .getConvertedManaCost();
+        } finally {
+            CHECKING.set(wasChecking);
+        }
+    }
+
     /** The cards whose cost changes Forge applies to [sa], in table order. */
     private static java.util.List<String> costChangers(SpellAbility sa, Player player, boolean reducing) {
         java.util.List<String> names = new java.util.ArrayList<>();

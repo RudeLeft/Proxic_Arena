@@ -37,6 +37,8 @@ export function NumberWindow(props: Common) {
     bid ||
     layout.counts === "extra";
   const [at, setAt] = useState(() => (fromNone ? 0 : Math.max(0, most)));
+  // 0 with a button of its own is not on the dial.
+  const least = words.none ? 1 : 0;
   const option = decision.options[at];
   const n = values[at] ?? 0;
   const cost = option?.cost ?? null;
@@ -50,6 +52,16 @@ export function NumberWindow(props: Common) {
       kind={decision.kind}
       actions={
         <>
+          {words.none && (
+            <WindowButton
+              look="second"
+              data-key="esc"
+              disabled={busy}
+              onClick={() => onAnswer(decision.options[0]!.actionId)}
+            >
+              {words.none}
+            </WindowButton>
+          )}
           <WindowButton
             look="main"
             className="gs-dial-go"
@@ -81,7 +93,7 @@ export function NumberWindow(props: Common) {
       <div className="gs-dial">
         <WindowButton
           className="gs-dial-step"
-          disabled={busy || at <= 0}
+          disabled={busy || at <= least}
           onClick={() => setAt(at - 1)}
         >
           −
@@ -101,9 +113,16 @@ export function NumberWindow(props: Common) {
         </p>
       )}
       <div className="gs-dial-quick">
-        <button type="button" className="gs-win-chip-btn" disabled={busy} onClick={() => setAt(0)}>
-          {values[0] === 0 ? "None" : `Least: ${values[0]}`}
-        </button>
+        {!words.none && (
+          <button
+            type="button"
+            className="gs-win-chip-btn"
+            disabled={busy}
+            onClick={() => setAt(0)}
+          >
+            {values[0] === 0 ? "None" : `Least: ${values[0]}`}
+          </button>
+        )}
         {most >= 0 && layout.canMake !== null && !bid && (
           <button
             type="button"

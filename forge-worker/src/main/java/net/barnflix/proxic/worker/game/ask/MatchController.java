@@ -339,6 +339,11 @@ public final class MatchController extends GeneratedControllerBase {
         return numberChoices.harmonizeTap(sa, canTap);
     }
 
+    /** Whether the player already said to pay this much energy for [sa]: its payment is not asked again. */
+    public boolean energyAgreed(SpellAbility sa, int amount) {
+        return numberChoices.energyAgreed(sa, amount);
+    }
+
     @Override
     public int chooseNumber(SpellAbility sa, String title, int min, int max) {
         return numberChoices.chooseNumber(sa, title, min, max);

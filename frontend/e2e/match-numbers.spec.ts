@@ -6,7 +6,7 @@
 //              changes; "Most you can pay", then "Cast ... with X = N"
 //   how many   Everflowing Chalice, Comet Storm: "Kick it how many times?",
 //              what each time costs
-//   a number   Harnessed Lightning: "Pay how much energy?", how much there is
+//   a number   Harnessed Lightning: "Spend how much energy?", how much there is
 //   the split  Arc Lightning, Rolling Thunder: every target
 //              first (two here), then one window, "Divide N damage"
 //              (dealt by REAL clicks on the targets, an orange gem
@@ -176,8 +176,8 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
             expect(title).toBe("Kick It How Many Times?");
             expect(says).toContain("Each time costs");
           } else {
-            expect(title).toBe("Pay How Much Energy?");
-            expect(says).toMatch(/You have \w+ energy\./);
+            expect(title).toBe("Spend How Much Energy?");
+            expect(says).toMatch(/You have \d+\.$/);
           }
           if ((await most.count()) > 0) await click(most);
           // Nothing it offers can be paid (the dial starts at the least and

@@ -815,6 +815,8 @@ Numbers and shares:
   - `bid`: Pain's Reward's starting bid, asked as the spell resolves, mandatory.
   - `extra`: an optional extra cost paid that many times (Taste of Paradise, the Adversaries, Primitive Justice). The options
     are "None", "Pay it once", "Pay it twice", "Pay it 3 times", each priced; `each` is the cost paid once; it can be passed.
+  - `energy`: how much energy to pay, for the 14 cards that ask it as they resolve (Harnessed Lightning). What is answered is
+    paid, with no second question.
   - `votes`: two or more extra votes (Ballot Brokers); `says` names the cards that give them. One extra vote is a `confirmAction`.
 - `divide` — on each share of a split: `total`, `what` (`damage`, `counters` or `amount`), `targets` `[{object, lethal}]` in the
   order chosen, `at` (this share's target), `values` (each option's amount). The last target takes the rest unasked.
@@ -835,6 +837,8 @@ Targets and names:
   - `perTarget?` — what each target after the first adds to the cost (`"{1}"` for Fireball).
   - `afford?` — with `perTarget`: how many targets the player's mana pays for. The page says so when it is fewer than the card
     allows.
+  - `usedUp?` — the chosen targets take all the player's mana, this much of it: no target is offered any more. `smallerX?` — a
+    smaller X would leave mana for more. `evenly?` — the damage each chosen one takes, when it is divided evenly.
   - `damage?`, `other?` — this part's own fixed damage, and whether it must be another target (Arc Trail).
 - `name` — on `chooseCardName` (searchable): `title` ("Name a nonland card"), `says`, `objects` (the cards this player can see
   whose names are allowed). Each search result carries `cost` and `types` ("Creature — Goblin Scout").

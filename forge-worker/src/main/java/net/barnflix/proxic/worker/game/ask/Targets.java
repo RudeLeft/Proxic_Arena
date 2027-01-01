@@ -364,6 +364,10 @@ public final class Targets {
                 }
                 return count >= min && seat.divisions.divideAll(ability);
             }
+            if (manaUsedUp(ability, min, most)) {
+                full = true;
+                continue;
+            }
             java.util.List<forge.game.GameEntity> candidates =
                     restrictions.getAllCandidates(ability);
             // Already chosen ones are not offered again: a target
@@ -828,6 +832,15 @@ public final class Targets {
             // The owner's choice: how many of them the player's mana pays for.
             targets.addProperty("afford", CanPay.targetsPaidFor(
                     ability, player, perTarget, ability.getTargets().size(), most));
+            if (manaUsedUp(ability, min, most)) {
+                targets.addProperty("usedUp", CanPay.manaFor(ability, player));
+                targets.addProperty("smallerX", ability.getRootAbility().getPayCosts().hasXInAnyCostPart()
+                        || ability.getRootAbility().costHasManaX());
+                if (ability.hasParam("DivideEvenly") && ability.hasParam("NumDmg")) {
+                    targets.addProperty("evenly", forge.game.ability.AbilityUtils.calculateAmount(
+                            ability.getHostCard(), ability.getParam("NumDmg"), ability) / ability.getTargets().size());
+                }
+            }
         }
         // The owner's choice: the cancel answer only where backing out is
         // legal, and "may" for a trigger the player may decline (its one "no").
@@ -858,6 +871,28 @@ public final class Targets {
             targets.addProperty("other", true);
         }
         return targets;
+    }
+
+    /**
+     * Whether the targets chosen so far take all the mana there is (Fireball:
+     * {1} more for each after the first), so no other can be paid for. Never
+     * said where something besides mana may pay, nor when the engine's test
+     * can't pay for even these: then the player goes on and pays by hand.
+     */
+    private boolean manaUsedUp(SpellAbility ability, int min, int most) {
+        int chosen = ability.getTargets().size();
+        String perTarget = chosen == 0 || chosen < min || chosen >= most ? null : perTargetCost(ability);
+        if (perTarget == null) {
+            return false;
+        }
+        forge.game.card.Card host = ability.getRootAbility().getHostCard();
+        for (forge.game.keyword.Keyword other : java.util.List.of(forge.game.keyword.Keyword.CONVOKE,
+                forge.game.keyword.Keyword.DELVE, forge.game.keyword.Keyword.IMPROVISE)) {
+            if (host.hasKeyword(other)) {
+                return false;
+            }
+        }
+        return CanPay.targetsPaidFor(ability, player, perTarget, chosen, chosen + 1) == chosen;
     }
 
     /** A DealDamage ability's fixed amount ("NumDmg$ 2"), or null (X, a count, divided, not damage). */

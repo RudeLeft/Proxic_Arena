@@ -408,6 +408,12 @@ export interface TargetsLayout {
   perTarget?: string;
   /** How many targets the player's mana pays for, when each more costs more. */
   afford?: number;
+  /** The chosen ones take all your mana, this much of it: no other can be paid for (Fireball). */
+  usedUp?: number;
+  /** With `usedUp`: an X chosen smaller would leave mana for more targets. */
+  smallerX?: boolean;
+  /** With `usedUp`: the damage each chosen one takes, when it is shared out evenly. */
+  evenly?: number;
   /**
    * The target is for one mode of a modal spell (a
    * charm, escalate): the short window beside the big card keeps that

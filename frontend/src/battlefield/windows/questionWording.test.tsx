@@ -180,7 +180,7 @@ describe("W1 the match's words: headings, hints, targets, Cancel, the result", (
       "There is nothing you can do right now. Pass to go on.",
     );
     expect(hintFor("applyManaToCost", 2)).toBe(
-      "Tap a land or another mana source, or use mana you already made. Cancel (or Esc) takes back the whole spell.",
+      "Tap a land or another mana source. Cancel (or Esc) takes back the whole spell.",
     );
     expect(hintFor("assignCombatDamage", 2)).toBe(
       "Assign the damage one point at a time. The game assigns none of it for you.",
@@ -475,12 +475,13 @@ describe("W1 QuestionWindows: targets, the dial, the lists", () => {
       dialWords(ask("chooseNumberForKeywordCost", { keyword: "Buyback" }), "It", null).button(3),
     ).toBe("Pay it 3 times");
     const energy = dialWords(
-      ask("chooseNumber", {}, { prompt: "amount of energy to pay" }),
+      ask("chooseNumber", { counts: "energy" }, { prompt: "amount of energy to pay" }),
       "Harnessed Lightning",
       3,
     );
-    expect(energy.says).toBe("You have 3 energy.");
-    expect(energy.button(2)).toBe("Pay 2 energy");
+    expect(energy.title).toBe("Spend how much energy?");
+    expect(energy.says).toBe("You have 3.");
+    expect(energy.button(2)).toBe("Spend 2");
   });
   it("more than you can pay, in one sentence", () => {
     const d = decision({

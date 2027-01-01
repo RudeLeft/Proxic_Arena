@@ -150,11 +150,10 @@ public final class ManaPayment {
             LinkedHashMap<String, String> labels = new LinkedHashMap<>();
             // Floating mana first: it is already made, and it empties at the
             // end of the step whether it is spent or not.
-            // (item 9, owner-approved words) what is
-            // still due is shown on the card (sent as its own field), so the
-            // buttons say only what each one does.
-            floating.forEach((id, kind) -> labels.put(id, "Use {" + id.substring(POOL.length())
-                    + "} you already made (" + player.getManaPool().getAmountOfColor(kind) + " left)"));
+            // What is still due is shown on the card (sent as its own field), so
+            // the buttons say only what each one does: all of it that fits.
+            floating.forEach((id, kind) ->
+                    labels.put(id, madeWords(id.substring(POOL.length()), fits(toPay, paidFor, kind))));
             sources.forEach((id, card) -> labels.put(id, CardNames.effectPiece(card)
                     ? abilityLabel(card, manaAbilitiesOf(card).get(0)) : card.getName()));
             if (lifeForMana) {
@@ -210,13 +209,19 @@ public final class ManaPayment {
                 continue;
             }
             if (floating.containsKey(choice)) {
-                // Forge's own "click the mana pool" (InputPayMana.useManaFromPool).
+                // Forge's own "click the mana pool" (InputPayMana.useManaFromPool),
+                // as many times as that kind fits: one click is all of them.
+                byte kind = floating.get(choice);
+                List<Payments.Mana> spent = new ArrayList<>();
                 List<String> before = Payments.shards(toPay);
-                if (player.getManaPool().tryPayCostWithColor(
-                        floating.get(choice), paidFor, toPay, paidFor.getPayingMana())) {
-                    tell(payment, paidFor, toPay, List.of(new Payments.Mana(
-                            Payments.colour(floating.get(choice)),
-                            Payments.shardPaid(before, Payments.shards(toPay)), "pool")));
+                while (!toPay.isPaid() && player.getManaPool().tryPayCostWithColor(
+                        kind, paidFor, toPay, paidFor.getPayingMana())) {
+                    List<String> now = Payments.shards(toPay);
+                    spent.add(new Payments.Mana(Payments.colour(kind), Payments.shardPaid(before, now), "pool"));
+                    before = now;
+                }
+                if (!spent.isEmpty()) {
+                    tell(payment, paidFor, toPay, spent);
                 }
                 String nowRemaining = toPay.toString();
                 stalled = nowRemaining.equals(lastRemaining) ? stalled + 1 : 0;
@@ -355,6 +360,29 @@ public final class ManaPayment {
             }
         }
         return false;
+    }
+
+    /** How much floating mana of this kind one click spends on what is left: the payment itself, on a copy. */
+    private int fits(ManaCostBeingPaid toPay, SpellAbility paidFor, byte kind) {
+        forge.game.mana.ManaPool pool = player.getManaPool();
+        ManaCostBeingPaid copy = new ManaCostBeingPaid(toPay);
+        int fits = 0;
+        for (forge.game.mana.Mana mana : pool) {
+            if (mana.getColor() == kind && mana.meetsManaRestrictions(paidFor)
+                    && paidFor.allowsPayingWithShard(mana.getSourceCard(), kind)
+                    && !copy.isPaid() && copy.isNeeded(mana, pool)) {
+                copy.payMana(mana, pool);
+                fits++;
+            }
+        }
+        return fits;
+    }
+
+    /** "Use the {U}{U} you already made"; past four symbols, "Use the 7 {G} you already made". */
+    static String madeWords(String letter, int fits) {
+        String symbol = "{" + letter + "}";
+        return "Use the " + (fits <= 4 ? symbol.repeat(Math.max(1, fits)) : fits + " " + symbol)
+                + " you already made";
     }
 
     /** What the remaining cost will accept, including the pool. */

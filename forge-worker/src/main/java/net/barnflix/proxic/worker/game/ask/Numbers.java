@@ -558,7 +558,39 @@ final class Numbers {
         return pickNumber(sa, title, choices);
     }
 
+    /** The card whose "how much energy" the player just answered, and how much; its payment asks nothing more. */
+    private forge.game.card.Card energyFor;
+    private int energySaid;
+
+    /** Whether the player already said to pay this much energy for [sa] (Harnessed Lightning). */
+    public boolean energyAgreed(SpellAbility sa, int amount) {
+        boolean agreed = sa != null && energyFor != null && energyFor.equals(sa.getHostCard()) && energySaid == amount;
+        energyFor = null;
+        return agreed;
+    }
+
     private int pickNumber(SpellAbility sa, String title, java.util.List<Integer> values) {
+        // Forge's own title for it, on every card that asks how much energy to pay.
+        boolean energy = title != null && title.contains("energy to pay");
+        int said = askNumber(sa, title, values, energy);
+        energyFor = energy && sa != null ? sa.getHostCard() : null;
+        energySaid = said;
+        return said;
+    }
+
+    /** What the energy does to the one thing it is for ("Chapel Geist takes that much damage."), or null. */
+    private String energyDamage(SpellAbility sa) {
+        for (SpellAbility part = sa; part != null; part = part.getSubAbility()) {
+            if (part.getApi() == forge.game.ability.ApiType.DealDamage && part.usesTargeting()
+                    && part.getTargets().size() == 1 && part.getTargets().getFirstTargetedCard() != null) {
+                return CardNames.nameFor(part.getTargets().getFirstTargetedCard(), player.getView())
+                        + " takes that much damage.";
+            }
+        }
+        return null;
+    }
+
+    private int askNumber(SpellAbility sa, String title, java.util.List<Integer> values, boolean energy) {
         if (values.size() == 1) {
             return values.get(0);
         }
@@ -566,9 +598,14 @@ final class Numbers {
         values.forEach(value -> labels.put("number:" + value, String.valueOf(value)));
         // Named by its card, and its values for the dial.
         seat.host.questionFacts.offerSubject(sa);
-        String says = sa == null || sa.getHostCard() == null ? null
+        String damage = energy ? energyDamage(sa) : null;
+        String says = damage != null ? damage : sa == null || sa.getHostCard() == null ? null
                 : NumberCosts.sentence(sa.getHostCard().getOracleText(), "that much|that many|the amount|\\bX\\b");
-        String answer = seat.looking.arranged(numberLayout(values, null, null, null, says),
+        com.google.gson.JsonObject how = numberLayout(values, null, null, null, says);
+        if (energy) {
+            how.getAsJsonObject("number").addProperty("counts", "energy");
+        }
+        String answer = seat.looking.arranged(how,
                 () -> seat.askOne("chooseNumber", title, labels, true));
         return answer == null ? values.get(0) : Integer.parseInt(answer.substring("number:".length()));
     }

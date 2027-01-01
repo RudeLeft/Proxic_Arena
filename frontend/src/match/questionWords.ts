@@ -229,7 +229,7 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
     case "applyManaToCost":
       // The card shows what is still due, so the hint says what the choice
       // IS.
-      return "Tap a land or another mana source, or use mana you already made. Cancel (or Esc) takes back the whole spell.";
+      return "Tap a land or another mana source. Cancel (or Esc) takes back the whole spell.";
     case "chooseCardsToDiscardToMaximumHandSize":
       return "You are over your maximum hand size. This can't be skipped.";
     case "declareAttackers":

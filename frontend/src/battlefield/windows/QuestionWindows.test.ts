@@ -192,17 +192,16 @@ describe("the dial's words", () => {
     const words = dialWords(
       ask(
         "chooseNumber",
-        { says: "Harnessed Lightning deals that much damage to that creature." },
+        { says: "Chapel Geist takes that much damage.", counts: "energy" },
         { prompt: "amount of energy to pay" },
       ),
       "Harnessed Lightning",
       3,
     );
-    expect(words.title).toBe("Pay how much energy?");
-    expect(words.says).toBe(
-      "Harnessed Lightning deals that much damage to that creature. You have 3 energy.",
-    );
-    expect(words.button(2)).toBe("Pay 2 energy");
+    expect(words.title).toBe("Spend how much energy?");
+    expect(words.says).toBe("Chapel Geist takes that much damage. You have 3.");
+    expect(words.button(2)).toBe("Spend 2");
+    expect(words.none).toBe("Spend none");
   });
 });
 

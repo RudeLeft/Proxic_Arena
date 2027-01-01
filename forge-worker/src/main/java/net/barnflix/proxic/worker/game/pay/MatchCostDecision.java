@@ -1049,14 +1049,17 @@ public final class MatchCostDecision extends GeneratedCostDecisionBase {
     /**
      * Pay energy — Aether Hub's "{T}, Pay {E}: Add one mana of any
      * colour", Aetherworks Marvel. A port of Forge's human path: if
-     * the player has the energy, confirm, and pay.
+     * the player has the energy, confirm, and pay. An amount the player
+     * just chose for it (Harnessed Lightning) is not asked about again.
      */
     @Override
     public PaymentDecision visit(forge.game.cost.CostPayEnergy cost) {
         int amount = cost.getAbilityAmount(ability);
         int have = player.getCounters(forge.game.card.CounterEnumType.ENERGY);
+        boolean agreed = player.getController() instanceof net.barnflix.proxic.worker.game.ask.MatchController seat
+                && seat.energyAgreed(ability, amount);
         if (player.canPayEnergy(amount)
-                && confirm("Pay " + amount + " energy? You have " + have + ".")) {
+                && (agreed || confirm("Pay " + amount + " energy? You have " + have + "."))) {
             return PaymentDecision.number(amount);
         }
         return null;
