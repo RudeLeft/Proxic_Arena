@@ -106,8 +106,8 @@ window title quoted below in small letters is drawn in main words: "Keep This Ha
    | Colour | Means | On |
    |---|---|---|
    | Gold | You can click or choose it | Choosable and playable cards, the act button, a window's main answer, your aim and your target gem (the gold gem with a tick), "Your turn" and the step now |
-   | Orange | Attack and damage | The attack sword, attacker glow, the attacking sigil (an orange sword), the attacked life circle, damage numbers, the act button while choosing attackers, any side button with a sword |
-   | Blue | Block | The block tether, a block line where a blocker is not in line, the blocking sigil (a blue shield), the blocker's glow, the act button while choosing blockers, any side button with a shield. Paying from the hand never borrows it |
+   | Orange | Attack and damage | The attack sword, attacker glow, the attacking emblem (a steel sword with orange enamel), the attacked life circle, damage numbers, the act button while choosing attackers, any side button with a sword |
+   | Blue | Block | The block tether, a block line where a blocker is not in line, the blocking emblem (a steel shield with blue enamel), the blocker's glow, the act button while choosing blockers, any side button with a shield. Paying from the hand never borrows it |
    | Dark red | The other player's | Their aim, the target pointer on what their stack item aims at, their stack card's edge, the ring while they choose, their source lit on the table. Their words are a lighter red that reads on a dark window |
    | Dark violet | Something you lose | Picked to discard or sacrifice, the Discard act button, the can't / must sigil rims, a nearly empty library (3 or fewer: a light violet edge and number), an empty library (the full violet) |
    | Green | Gains and growth | Life gained, +1/+1, power and toughness up, a player back |
@@ -563,9 +563,11 @@ Binding on every card on the battlefield, its close-up and the player plates, no
    mark the first mark shows, never a lone "…", its note also naming the rest. Each evasion kind has its own picture,
    never a letter as the meaning.
    - **The tile:** every card sigil is a cut-corner tile with a silver metal frame whose rim light is its group's colour
-     (the blocking sigil blue, tapped grey; never gold, never theirs), and a raised ivory emblem with **no ring** round
+     (tapped grey; never gold, never theirs), and a raised ivory emblem with **no ring** round
      it. On cards the simple tile (emblem 80% of the sigil); in the close-up and the pointing note the full tile. The rows
      on a player's plate (item 7) wear the same tile.
+   - **Attacking and blocking** have no tile: a steel sword with orange enamel and a steel shield with blue enamel, a quarter of the card's
+     height (48 px on a full-size card), between the left column and the pick gem.
    - **What a protection holds:** a protection or hexproof sigil holds what it names: a colour's mana symbol inside the
      ivory shield; a claw for creatures, a gear for artifacts, a star for everything. **Hexproof** is a hexagon with a
      crossed-out aim mark; **ward** a dome barrier with a coin.

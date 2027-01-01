@@ -14,6 +14,7 @@
 // middle so the icon that matters is bigger"). Protection is drawn in
 // sigils.tsx (the ivory shield holding the mana symbol it names).
 
+import { COMBAT_EMBLEMS } from "./combatEmblems";
 import type { ReactNode } from "react";
 
 /** The canvas emblems, keyed by sigil id (protection is drawn apart). */
@@ -594,20 +595,8 @@ export const EMBLEMS: Record<string, ReactNode> = {
       <path className="s" d="M9 9h5.5M9 12.5h5.5M9 16h3.5" />
     </>
   ),
-  attacking: (
-    <>
-      <path className="f" d="M19 3.5l-.8 4-9 9-3.2-3.2 9-9z" />
-      <path className="s" d="M4.5 12.5l7 7M7.5 16.5L3.5 20.5" />
-    </>
-  ),
-  blocking: (
-    <>
-      <path
-        className="f"
-        d="M12 2.5l7.5 3v5.5c0 5.2-3.3 8.8-7.5 10.5-4.2-1.7-7.5-5.3-7.5-10.5V5.5z"
-      />
-    </>
-  ),
+  attacking: COMBAT_EMBLEMS.attacking,
+  blocking: COMBAT_EMBLEMS.blocking,
   // The owner's choice: the owner's Tapped.svg, the tap
   // symbol printed on cards: an ivory card turned on its corner, the arrow cut
   // in it dark.

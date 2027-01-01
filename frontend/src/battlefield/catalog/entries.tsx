@@ -298,6 +298,13 @@ const COLOURS: EntryDef[] = [
     MEANING_NAMES,
   ),
   colourEntry(
+    "colour-combat-emblem",
+    "The combat emblems",
+    "The attacking sword's and the blocking shield's steel, and their orange and blue enamel.",
+    (n) => starts("steel")(n) || starts("enamel")(n),
+    MEANING_NAMES,
+  ),
+  colourEntry(
     "colour-focus",
     "The keyboard focus ring",
     "White ring and dark halo: keyboard focus only.",
@@ -393,7 +400,7 @@ const COLOURS: EntryDef[] = [
 // Written out for the matrix script (the ids above are built from these):
 // id: "colour-gold" id: "colour-main-button" id: "colour-velvet" id: "colour-attack" id: "colour-block"
 // id: "colour-theirs" id: "colour-lose" id: "colour-gain" id: "colour-ice" id: "colour-bone"
-// id: "colour-sigil" id: "colour-focus" id: "colour-bubble" id: "colour-hover"
+// id: "colour-sigil" id: "colour-combat-emblem" id: "colour-focus" id: "colour-bubble" id: "colour-hover"
 // id: "colour-window" id: "colour-off" id: "colour-quiet" id: "colour-pay-hand"
 // id: "colour-palette-black" id: "colour-palette-white" id: "colour-palette-grey"
 // id: "colour-palette-slate" id: "colour-palette-moss" id: "colour-palette-sand"

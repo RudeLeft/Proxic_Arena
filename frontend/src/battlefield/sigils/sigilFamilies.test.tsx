@@ -39,6 +39,7 @@ import { cardMarks, columnSigils, keywordSigil, middleSigils, stripSigils } from
 import { PickGem } from "../casting/PickGem";
 import {
   CARD_W,
+  GEM_LEFT,
   COLUMN_LEFT,
   notePlace,
   SIGIL_H,
@@ -440,14 +441,39 @@ describe("too many fold into one '…' mark at the top", () => {
     expect(board.querySelector(".bf-tap [data-sigil='tapped']")).toBeTruthy();
     const drawn = Number(strip.style.getPropertyValue("--sigil-h"));
     expect(Number(strip.style.getPropertyValue("--strip-left"))).toBeCloseTo(
-      stripPlace(1, drawn).left,
+      CARD_W / 2 - drawn / 2,
       3,
     );
     expect(cardOf(board, hawk.id).querySelectorAll(".bf-badges [data-sigil]")).toHaveLength(3);
     expect(cardOf(board, hawk.id).querySelector(".bf-badge-more")).toBeNull();
     // A one-sigil strip stays centred; and a strip too wide to move steps over.
-    expect(stripPlace(1, 0.17).left).toBeCloseTo(CARD_W / 2 - 0.085, 6);
+    expect(stripPlace(1, 0.17).left).toBeCloseTo(CARD_W / 2 - 0.125, 6);
     expect(stripPlace(2, 0.26).clears).toBe(false);
+  });
+});
+
+describe("the attacking sword and the blocking shield", () => {
+  it("are 48 px on a 190 px card, larger than a sigil, and never smaller on the smallest card", () => {
+    expect(stripPlace(1, sigilH(190)).size * 190).toBeCloseTo(47.5, 1);
+    for (const drawnH of [90, 102, 137, 190, 250]) {
+      const h = sigilH(drawnH);
+      const at = stripPlace(1, h);
+      if (drawnH > 90) expect(at.size, `${drawnH}`).toBeGreaterThan(h);
+      else expect(at.size).toBeGreaterThanOrEqual(h);
+      // Right of the left column, left of the pick gem, above the bottom bar.
+      expect(at.clears, `${drawnH}`).toBe(true);
+      expect(at.left + at.size, `${drawnH}`).toBeLessThan(GEM_LEFT);
+      expect(at.top + at.size, `${drawnH}`).toBeLessThan(1 - 0.132);
+    }
+  });
+
+  it("have no tile, on a card and in the note", () => {
+    const c = draw([permanent({ attacking: true }), permanent({ seat: 2, blocking: true })]);
+    for (const id of ["attacking", "blocking"]) {
+      const mark = c.querySelector(`.bf-strip [data-sigil="${id}"]`)!;
+      expect(mark.querySelector("svg")!.dataset["tile"], id).toBe("combat");
+      expect(mark.querySelector(".bf-tile-metal, .bf-tile-face"), id).toBeNull();
+    }
   });
 });
 

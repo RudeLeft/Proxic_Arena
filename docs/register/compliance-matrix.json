@@ -365,6 +365,20 @@
       "spec": "spec 0171"
     },
     {
+      "id": "colour-combat-emblem",
+      "family": "colours",
+      "meets": "yes",
+      "checked": "2027-01-01",
+      "tests": [
+        "frontend/src/battlefield/sigils/sigilFamilies.test.tsx",
+        "frontend/src/battlefield/look/look.test.ts",
+        "ci/look/check-colours.mjs"
+      ],
+      "standard": "Standard 2 items 4-6",
+      "decisions": "Decision 205",
+      "spec": "spec 0318"
+    },
+    {
       "id": "colour-focus",
       "family": "colours",
       "meets": "yes",
@@ -2067,29 +2081,29 @@
       "id": "sigil-attacking",
       "family": "sigils",
       "meets": "yes",
-      "checked": "2026-12-13",
+      "checked": "2027-01-01",
       "tests": [
         "frontend/src/battlefield/sigils/sigilFamilies.test.tsx",
         "frontend/src/battlefield/sigils/sigilTiles.test.tsx",
         "frontend/e2e/match-sigil-tiles.spec.ts"
       ],
       "standard": "Standard 6 items 2-4, 8",
-      "decisions": "Decisions 49-51, 65, 69",
-      "spec": "specs 0178, 0193"
+      "decisions": "Decisions 49-51, 65, 69, 205",
+      "spec": "specs 0178, 0193, 0318"
     },
     {
       "id": "sigil-blocking",
       "family": "sigils",
       "meets": "yes",
-      "checked": "2026-12-13",
+      "checked": "2027-01-01",
       "tests": [
         "frontend/src/battlefield/sigils/sigilFamilies.test.tsx",
         "frontend/src/battlefield/sigils/sigilTiles.test.tsx",
         "frontend/e2e/match-sigil-tiles.spec.ts"
       ],
       "standard": "Standard 6 items 2-4, 8",
-      "decisions": "Decisions 49-51, 65, 69",
-      "spec": "specs 0178, 0193"
+      "decisions": "Decisions 49-51, 65, 69, 205",
+      "spec": "specs 0178, 0193, 0318"
     },
     {
       "id": "sigil-tapped",

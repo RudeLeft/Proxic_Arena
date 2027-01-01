@@ -71,7 +71,8 @@ describe("every sigil is a tile rimmed by its group's token", () => {
   it("the card tile, with its rim light in --rim, the group's token", () => {
     expect(rulesOf(css, [".bf-tile-rim {"]).join()).toContain("stroke: var(--rim)");
     expect(rulesOf(css, [".bf-tile-glow {"]).join()).toContain("stroke: var(--rim)");
-    for (const id of IDS) {
+    // The combat emblems have no tile (sigilFamilies.test.tsx).
+    for (const id of IDS.filter((i) => i !== "attacking" && i !== "blocking")) {
       const { container, unmount } = render(<Sigil mark={markOf(id)} />);
       const sigil = container.querySelector<HTMLElement>(".bf-mark")!;
       const rim = SIGILS[id].rim;

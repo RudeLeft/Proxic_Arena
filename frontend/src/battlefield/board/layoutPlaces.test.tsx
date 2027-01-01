@@ -83,7 +83,7 @@ function marks(H: number, gem: boolean, share: boolean): (R & { name: string })[
     { name: "zZz", x: B + 0.045, y: B + 0.145, w: 0.25, h: 0.27 },
     { name: "haste", x: B + 0.045, y: B + 0.15, w: S, h: S },
     { name: "pile count", x: B + 0.03, y: B + 0.155, w: 0.07 * 3.2, h: 0.07 * 1.44 },
-    { name: "middle strip", x: B + strip.left, y: B + 0.5 - S / 2, w: S, h: S },
+    { name: "middle strip", x: B + strip.left, y: B + strip.top, w: strip.size, h: strip.size },
     { name: "mana symbol", x: B + CARD_W / 2 - 0.12, y: B + 1 - 0.18 - 0.17, w: 0.24, h: 0.17 },
     { name: "another cost's sign", x: CARD_W + 0.081 - 0.207, y: -0.081, w: 0.207, h: 0.207 },
     {

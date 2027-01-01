@@ -281,9 +281,10 @@ export function pointerRoof(drawnH: number | undefined, share = false): number {
 }
 /** Below a pile's x N (top 0.155, about 0.12 tall at the smallest card). */
 export const BADGE_ROOF_PILE = 0.72;
-/** The middle strip, centred: a sigil's height (badges keep BADGE_GAP above). */
-function stateBand(h: number = MARK_H): readonly [number, number] {
-  return [0.5 - h / 2, 0.5 + h / 2];
+/** The middle strip's emblem, as heights off the card's foot (badges keep BADGE_GAP above). */
+function stateBand(h: number = MARK_H, shown?: number): readonly [number, number] {
+  const at = stripPlace(1, h, shown);
+  return [1 - at.top - at.size, 1 - at.top];
 }
 export const STATE_BAND: readonly [number, number] = stateBand();
 /** The zZz's box (top 0.145, 0.27 tall): above the middle strip, whose sigils it
@@ -339,7 +340,7 @@ export function placeBadges(
   const floor = room.mana ? BADGE_FLOOR_MANA : BADGE_FLOOR;
   const roof = room.pile ? BADGE_ROOF_PILE : (room.roof ?? BADGE_ROOF);
   const others = room.zzz ? [ZZZ_BAND] : [];
-  const strip = room.state ? stateBand(room.sigilH) : null;
+  const strip = room.state ? stateBand(room.sigilH, room.shown) : null;
   const sigilClears =
     room.stripN !== undefined && stripPlace(room.stripN, room.sigilH ?? MARK_H, room.shown).clears;
   const out: { column: number; y: number }[] = [];

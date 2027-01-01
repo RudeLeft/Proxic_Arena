@@ -253,9 +253,6 @@ test("sigils in the left column, the +N, the middle strip, haste; no words acros
               return { l, t, r: l + el.offsetWidth, b: t + el.offsetHeight };
             };
             const s = box(strip);
-            // The strip stands at translateY(-50%).
-            s.t -= strip.offsetHeight / 2;
-            s.b -= strip.offsetHeight / 2;
             return [...c.querySelectorAll<HTMLElement>(".bf-badge-at")].flatMap((at) => {
               const b = box(at);
               const apart =

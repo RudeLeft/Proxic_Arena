@@ -70,13 +70,34 @@ export const STRIP_CLEAR = 0.018;
  * a sigil in the column; else moved right just far enough to clear it, if
  * it still fits inside the card; else centred, and the column steps over it
  * (`clears` false). Where the next card covers its right,
- * in the middle of the share that shows, whole.
+ * in the middle of the share that shows, whole. Its top is where a sigil's
+ * centred on the card would be, under the zZz and the target pointer; it
+ * grows down from there.
  */
-export function stripPlace(n: number, h: number, shown = 1): { left: number; clears: boolean } {
-  const w = n * h + Math.max(0, n - 1) * STRIP_GAP;
+export function stripPlace(
+  n: number,
+  h: number,
+  shown = 1,
+): { left: number; top: number; size: number; clears: boolean } {
+  const size = n === 1 ? emblemSize(h, shown) : h;
+  const top = 0.5 - h / 2;
+  const w = n * size + Math.max(0, n - 1) * STRIP_GAP;
   const at = stripAt(w, h);
-  if (at.left + w <= CARD_W * shown) return at;
-  return { left: Math.max(0, (CARD_W * shown - w) / 2), clears: false };
+  if (at.left + w <= CARD_W * shown) return { ...at, top, size };
+  return { left: Math.max(0, (CARD_W * shown - w) / 2), top, size, clears: false };
+}
+
+/** The attacking sword's and blocking shield's share of the card's height (48 px on a 190 px card). */
+export const EMBLEM_H = 0.25;
+
+/**
+ * The owner's choice: the combat emblem is larger than a sigil [h]. Where a
+ * small card's sigils are at their least size it gives way, so it still stands
+ * between the left column and the pick gem, and inside the share that shows.
+ */
+function emblemSize(h: number, shown: number): number {
+  const room = GEM_LEFT - STRIP_CLEAR - (COLUMN_LEFT + h + STRIP_CLEAR);
+  return Math.max(h, Math.min((h * EMBLEM_H) / SIGIL_H, room, CARD_W * shown));
 }
 
 /** The strip's place on a card nothing covers. */
@@ -442,14 +463,16 @@ export function StateStrip({
 }) {
   const { noteNow, on } = useSigilPointing();
   if (marks.length === 0) return null;
+  const at = stripPlace(marks.length, h, shown);
   return (
     <span
       className="bf-strip"
       data-strip={marks.map((m) => m.sigil).join(" ")}
       style={{
-        ["--sigil-h" as string]: h.toFixed(4),
+        ["--sigil-h" as string]: at.size.toFixed(4),
         // Centred, or moved right to clear the left column (stripPlace).
-        ["--strip-left" as string]: stripPlace(marks.length, h, shown).left.toFixed(4),
+        ["--strip-left" as string]: at.left.toFixed(4),
+        ["--strip-top" as string]: at.top.toFixed(4),
       }}
     >
       {marks.map((m) => (

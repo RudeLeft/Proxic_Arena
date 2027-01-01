@@ -20,6 +20,7 @@
 import { memo, type ReactNode } from "react";
 import { COLOUR } from "../look/colours";
 import { sameProps } from "../board/sameProps";
+import { combatDefsMarkup, COMBAT_EMBLEMS } from "./combatEmblems";
 import { protectionMana, sigilBody, type Holds, type SigilId } from "./sigils";
 
 /** The tile's box, in its own units (the canvas's 120). */
@@ -102,6 +103,7 @@ export function sigilDefsMarkup(): string {
       `<feOffset in="SourceAlpha" dx="-.32" dy="-.32" result="s2"/><feComposite in="SourceAlpha" in2="s2" operator="out" result="br"/>` +
       `<feFlood flood-color="${C.sigilEmbossLow}" flood-opacity=".75"/><feComposite in2="br" operator="in" result="lo"/>` +
       `<feMerge><feMergeNode in="sh"/><feMergeNode in="SourceGraphic"/><feMergeNode in="lo"/><feMergeNode in="hi"/></feMerge></filter>`,
+    combatDefsMarkup(),
   ].join("");
 }
 
@@ -175,6 +177,12 @@ function SigilTileView({
   body?: ReactNode;
 }) {
   ensureSigilDefs();
+  if (id in COMBAT_EMBLEMS)
+    return (
+      <svg className="bf-tile" data-tile="combat" viewBox="0 0 24 24">
+        {sigilBody(id)}
+      </svg>
+    );
   const e = EMBLEM[mode];
   // Full: protection's mana symbol stands over the embossed shield, outside the
   // emboss, so its colour is the symbol's own (the emboss would darken it).

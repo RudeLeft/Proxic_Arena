@@ -412,8 +412,8 @@
   padding: 0.22em 0.4em;
   pointer-events: none;
 }
-/* The middle strip: attacking (orange sword) or blocking (blue shield) as a
-   state sigil, centred on the card (tapped, the grey turned arrow, is on the
+/* The middle strip: the attacking sword or the blocking shield
+   (combatEmblems.tsx), in the middle of the card (tapped, the grey turned arrow, is on the
    top-left corner, .bf-tap below). The owner's choice: no word is written
    across a card, no ATTACKING, BLOCKING, TAPPED or TARGET tag (a target wears
    the gold gem with a tick, PickGem). */
@@ -422,8 +422,8 @@
   /* Centred, or moved right just enough to clear the left column's
      sigils (SigilParts.stripPlace: an attacking Vampire Nighthawk). */
   left: calc(var(--card-h) * var(--strip-left, 0.2722));
-  top: 50%;
-  transform: translateY(-50%);
+  /* A sigil's top, were it centred: the larger emblem grows down from there. */
+  top: calc(var(--card-h) * var(--strip-top, 0.415));
   display: flex;
   gap: calc(var(--card-h) * 0.03);
   pointer-events: none;

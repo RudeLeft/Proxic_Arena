@@ -148,8 +148,9 @@ they are in `local/notes/canvases/`. Phase 15's questions (Canvases 104 and 105,
 | Canvas 119 | v1 | `canvas-119-play-fixes/index.html` | 4 things the owner saw while playing: marks left behind, a turn that starts too early, the gold outline, and small cards beside the plate | Decision 202: A, A, B, A, A |
 | Canvas 120 | v1 | `canvas-120-closing-things/index.html` | How things get closed: the × button, its size, × or a word, Esc and a click outside, the words, deleting | Decision 203: A on all 7 |
 | Canvas 121 | v1 | `canvas-121-five-hundred-games/index.html` | What 500 games against the computer showed: 17 choices on faults, clicks, look and words | Decision 204: A, but B on 5 and 6 |
+| Canvas 122 | v2 | `canvas-122-attack-and-block-emblems/index.html` (round 1: `index-v1.html`) | The attack and block emblems: look and size | Decision 205: the shield of A, 1 broad sword, 48 px |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
 
-Next free number: Canvas 122. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.
+Next free number: Canvas 123. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.

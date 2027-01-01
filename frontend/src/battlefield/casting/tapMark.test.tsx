@@ -168,7 +168,7 @@ function boxes(H: number, c: Combo): Box[] {
   if (c.haste) inside("haste", HASTE.left, HASTE.top, S, S);
   if (c.strip) {
     const s = stripPlace(1, S);
-    inside("attack sword / block shield", s.left, 0.5 - S / 2, S, S);
+    inside("attack sword / block shield", s.left, s.top, s.size, s.size);
   }
   if (c.mana) inside("mana symbol", CARD_W / 2 - 0.12, 1 - 0.18 - 0.17, 0.24, 0.17);
   if (c.column) {

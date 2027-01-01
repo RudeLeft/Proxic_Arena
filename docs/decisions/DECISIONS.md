@@ -1221,3 +1221,11 @@ look of the cards, after a canvas of its own.
    one saying what you get; a reveal is a standard report, only for the other players; what has no card picture gets a finished plaque.
 5. **Words (13 to 17, A):** the 10 broken sentences, the usual titles while playing for another player, the start of a Commander game for
    3 or 4, what to choose and where in place of "Only these can be chosen.", and 8 small fixes.
+
+## Decision 205 — The attack and block emblems
+
+**Owner, 2027-01-01:** "Can we look into improving the look of the block and attack emblem". By prompt (Canvas 122): "i like the shield on
+A but i dont like the crossed swords can we design something else", then "A: 1 broad sword". Spec 0318.
+
+1. Blocking is a steel shield with blue enamel; attacking is 1 broad steel sword with an orange enamel blade. Neither has a tile.
+2. They are 48 pixels on a full-size card (34 before). Replaces the look of these 2 in Decision 65; every other mark keeps its tile.

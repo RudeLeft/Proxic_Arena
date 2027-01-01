@@ -427,7 +427,7 @@ export function checkEmblems(file, text, sigilsText) {
         (m) => m[1],
     );
     const have = new Set(
-        [...code.matchAll(/^\s{2}(\w+):\s*[(<]/gm)].map((m) => m[1]),
+        [...code.matchAll(/^\s{2}(\w+):\s*(?:[(<]|COMBAT_EMBLEMS\.\1\b)/gm)].map((m) => m[1]),
     );
     for (const id of ids)
         if (id !== "protection" && !have.has(id))
@@ -501,6 +501,8 @@ export function checkCode(file, text) {
         /\["--sigil-h" as string\]\s*:\s*([^,}\n]+)/g,
     )) {
         const v = m[1].trim();
+        // The combat emblem's size: never under the sigils' h (stripPlace).
+        if (/^at\.size\b/.test(v) && /return Math\.max\(h, Math\.min\(/.test(code)) continue;
         if (!/^(?:sigilH\(|h\b|h\.toFixed)/.test(v))
             faults.push({
                 file,

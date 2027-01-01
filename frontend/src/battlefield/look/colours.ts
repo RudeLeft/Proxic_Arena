@@ -97,6 +97,16 @@ export const COLOUR = Object.freeze({
   sigilFace: "#142031",
   sigilFaceLow: "#0a111b",
   sigilEmbossLow: "#5e5340",
+  /** The owner's choice: the attacking sword and the blocking shield, steel with orange or blue enamel. */
+  steel: "#c3ccd6",
+  steelMid: "#7c8896",
+  steelLow: "#454f5c",
+  enamelOrangeHi: "#ffa35c",
+  enamelOrange: "#d8430f",
+  enamelOrangeLow: "#4a1002",
+  enamelBlueHi: "#6cc4ff",
+  enamelBlue: "#2580de",
+  enamelBlueLow: "#0c3f86",
   /** Keyboard focus only: a white ring with a dark halo, never colour alone. */
   focus: "#ffffff",
   focusHalo: "#000000",

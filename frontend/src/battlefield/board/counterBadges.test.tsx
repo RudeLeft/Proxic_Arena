@@ -26,7 +26,7 @@ import {
   placeBadges,
 } from "../card/CardBadges";
 import { Inspect } from "../windows/Inspect";
-import { stripPlace } from "../sigils/SigilParts";
+import { COLUMN_LEFT, stripPlace } from "../sigils/SigilParts";
 import { gameText } from "../../testing/gameFiles";
 
 const size = { width: 1920, height: 1080 };
@@ -226,10 +226,11 @@ describe("counters and the Ring-bearer as pictures", () => {
       );
     const px = 1 / 96;
     const tag = 0.07 * 1.44 + 2 * px; // .bf-pile: font 0.07, padding 0.22em, borders
-    // The middle strip is sigils (MARK_H tall), centred.
-    expect(rule(".bf-strip")).toMatch(/top: 50%/);
-    expect(STATE_BAND[0]).toBeLessThanOrEqual(0.5 - MARK_H / 2);
-    expect(STATE_BAND[1]).toBeGreaterThanOrEqual(0.5 + MARK_H / 2);
+    // The middle strip's emblem stands where stripPlace says.
+    const emblem = stripPlace(1, MARK_H);
+    expect(rule(".bf-strip")).toMatch(/top: calc\(var\(--card-h\) \* var\(--strip-top/);
+    expect(STATE_BAND[0]).toBeCloseTo(1 - emblem.top - emblem.size, 6);
+    expect(STATE_BAND[1]).toBeCloseTo(1 - emblem.top, 6);
     const zz = rule(".bf-zz");
     expect(ZZZ_BAND[0]).toBeLessThanOrEqual(1 - frac(zz, "top") - frac(zz, "height"));
     expect(ZZZ_BAND[1]).toBeGreaterThanOrEqual(1 - frac(zz, "top"));
@@ -272,11 +273,7 @@ describe("counters and the Ring-bearer as pictures", () => {
       // the strip makes way (stripPlace); a counter's wider badge never.
       const strip = card.querySelector<HTMLElement>(".bf-strip");
       const stripClears =
-        !!strip &&
-        stripPlace(
-          strip.querySelectorAll(".bf-strip-at").length,
-          Number(strip.style.getPropertyValue("--sigil-h")),
-        ).clears;
+        !!strip && Number(strip.style.getPropertyValue("--strip-left")) >= COLUMN_LEFT + MARK_H;
       for (const b of at) {
         expect(b.below).toBeGreaterThanOrEqual(0);
         expect(b.y).toBeGreaterThanOrEqual(floor - 1e-6);
