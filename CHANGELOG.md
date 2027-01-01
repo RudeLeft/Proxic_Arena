@@ -4,6 +4,23 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.162.0 — 2027-01-01
+
+- **New attack arrow.** A curved steel blade with an orange middle. Several attackers join into 1 blade, and it is blue while you choose blockers.
+- **New target lines.** A gold ribbon while you aim, then 4 gold corners around what is targeted. The other player's targets have red corners.
+- **Blocks are chained.** A steel chain runs from each blocker to its attacker, with a small shield where they meet.
+- **New number mark.** A dark blue banner with gold trim shows the order or the damage you chose. A tick means chosen.
+- **New attack and block emblems.** An attacker wears a steel sword and a blocker a steel shield, bigger than before.
+- **Opening hand questions show the card.** The game asks about Leyline of the Void with the card in front of you. In a game for 3 or 4 it says your first mulligan is free.
+- **Fireball stops at what you can pay.** The game says when your mana is used up, and what to do if you want more targets.
+- **Only what you can choose glows.** Counterspell lights up just the spells it can hit.
+- **1 click uses the mana you already made,** as much of it as fits.
+- **Dividing damage starts at 1 each,** and you give out the rest.
+- **Energy is asked once:** choose how much to spend, and it is paid.
+- **Extras are asked in 1 way:** Entwine, Bargain, Casualty, Teamwork and Discover each have a short question with 2 clear buttons.
+- **Triggers with no picture have a finished look.** The Initiative, a dungeon room or a token shows a plaque with its words.
+- **Clearer words.** Questions say what to choose and where, a revealed card says whose it was and where it came from, and a lost game names the card that did it, such as Pact of Negation.
+
 ## 1.161.0 — 2026-12-31
 
 - **Commander for 3 and 4 players.** The host chooses 2, 3 or 4 players. The computer can take any open seat, with its own deck and level.
