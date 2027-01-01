@@ -65,7 +65,7 @@ export function ActionPopup({
     <WindowShell
       frame="popup"
       escape={{ rank: ESCAPE_ORDER.actionPopup, on: onClose }}
-      pointer=""
+      pointer
       place={{ anchor, geometry, width: POPUP_W }}
     >
       <div className="gs-popup-head">

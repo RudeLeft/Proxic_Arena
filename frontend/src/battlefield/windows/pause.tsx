@@ -297,11 +297,7 @@ export function PauseWindow({
 }) {
   const title = `${name}'s connection dropped`;
   return (
-    <WindowShell
-      frame="pause"
-      pointer="gs-away-pointer"
-      escape={{ rank: ESCAPE_ORDER.gameMenu, on: onClose }}
-    >
+    <WindowShell frame="pause" escape={{ rank: ESCAPE_ORDER.gameMenu, on: onClose }}>
       <WindowHead
         picture={face}
         pictureClass="gs-away-face"

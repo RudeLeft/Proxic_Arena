@@ -5,17 +5,11 @@
    the column is left clear. Gold
    for a win, silver otherwise. */
 /* The other player has been gone the away
-   time: a game window at the table's right edge, pointing at their plate
-   (the column's top, 26 to 225 in its units). */
+   time: a game window at the table's right edge, beside the plates. No notch: it
+   would touch the table's gold edge, and the window shows who it is about. */
 .gs-away-win {
   right: 18px;
   top: calc(40px * var(--rail-scale, 1));
-}
-.gs-away-win .gs-away-pointer {
-  top: calc(60px * var(--rail-scale, 1));
-}
-.gs-about-side .gs-away-pointer {
-  display: none;
 }
 .gs-away-face {
   display: grid;

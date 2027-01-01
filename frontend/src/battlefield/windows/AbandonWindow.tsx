@@ -96,7 +96,6 @@ export function AbandonWindow({
       <WindowShell
         frame="away"
         holds="closeUp"
-        pointer="gs-away-pointer"
         // Escape is the answer that ends nothing, before anything behind it.
         escape={{ rank: ESCAPE_ORDER.gameMenu, on: play }}
       >

@@ -396,8 +396,8 @@ export function WindowShell({
   escape?: { rank: number; on: () => void } | undefined;
   /** A close-up's backdrop: the screen dimmed behind it; a click on it does this. */
   backdrop?: (() => void) | undefined;
-  /** The bubble's notch: "" for the plain one, or a class for its place ("gs-away-pointer"). */
-  pointer?: string | undefined;
+  /** The bubble's notch, at the card that asks. */
+  pointer?: boolean;
   place?: Placement | undefined;
   style?: CSSProperties | undefined;
   data?: { [key: `data-${string}`]: string | number | undefined } | undefined;
@@ -468,9 +468,7 @@ export function WindowShell({
       style={where || style ? { ...where, ...style } : undefined}
       onClick={backdrop ? stay : undefined}
     >
-      {pointer !== undefined && (
-        <span className={`gs-bubble-pointer${pointer ? ` ${pointer}` : ""}`} />
-      )}
+      {pointer && <span className="gs-bubble-pointer" />}
       {children}
     </div>
   );
@@ -658,7 +656,7 @@ export function Bubble({
     <WindowShell
       frame="bubble"
       data={{ "data-kind": kind }}
-      pointer=""
+      pointer
       place={{ anchor, geometry, width, sized: true }}
     >
       {lead}
@@ -817,7 +815,7 @@ export function Tray({
       frame="tray"
       data={{ "data-kind": kind, "data-side": by?.side }}
       rootRef={self}
-      pointer={by && notch !== null ? "" : undefined}
+      pointer={!!by && notch !== null}
       // A tray that closes (List choices) closes on
       // Escape too, as the pile viewer does; at the action pop-up's place.
       escape={onClose ? { rank: ESCAPE_ORDER.actionPopup, on: onClose } : undefined}

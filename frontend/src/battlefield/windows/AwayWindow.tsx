@@ -46,12 +46,7 @@ export function AwayWindow({
   const title = `${name} has been gone ${countWords(minutes, "minute")}`;
   return (
     // In front of every window, it holds the keyboard.
-    <WindowShell
-      frame="away"
-      holds="closeUp"
-      pointer="gs-away-pointer"
-      escape={{ rank: ESCAPE_ORDER.gameMenu, on: onWait }}
-    >
+    <WindowShell frame="away" holds="closeUp" escape={{ rank: ESCAPE_ORDER.gameMenu, on: onWait }}>
       <WindowHead
         picture={face}
         pictureClass="gs-away-face"

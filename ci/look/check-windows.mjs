@@ -284,7 +284,7 @@ function selfTest() {
     expect("<FarMarks placed={p} card={c} peek={false} />", 1, "a window drawing the far marks");
     // Clean: the shell used as meant; selectors and comments naming a frame.
     expect(
-        '<WindowShell frame="away" holds="closeUp" pointer="gs-away-pointer">\n  <WindowHead picture={f} from={a} title={t} />\n  <WindowActions>\n    <WindowButton look="main" onClick={go}>OK</WindowButton>\n  </WindowActions>\n</WindowShell>',
+        '<WindowShell frame="away" holds="closeUp">\n  <WindowHead picture={f} from={a} title={t} />\n  <WindowActions>\n    <WindowButton look="main" onClick={go}>OK</WindowButton>\n  </WindowActions>\n</WindowShell>',
         0,
         "the shell used as meant",
     );

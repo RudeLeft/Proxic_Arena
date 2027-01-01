@@ -1035,10 +1035,6 @@ export function GameScreen({
     if (wasOut.current === false && iAmOut) setOutTold(false);
     wasOut.current = iAmOut !== null;
   }, [board, iAmOut]);
-  // Those windows stand beside the plate of the player across: about anyone else, no notch.
-  const besideAcross =
-    !board?.around ||
-    board.around.across === (abandon.shown ? aboutSeat : (theirPause?.seat ?? aboutSeat));
   const pauseWindowShown =
     !abandon.shown &&
     !watching &&
@@ -2864,7 +2860,7 @@ export function GameScreen({
         <GemTone.Provider value={dealing ? "damage" : "gold"}>
           <section
             ref={screenRef}
-            className={`gs-screen${bigger ? " gs-bigger" : ""}${besideAcross ? "" : " gs-about-side"}`}
+            className={`gs-screen${bigger ? " gs-bigger" : ""}`}
             // The style sheets' movements read the table's pace from here.
             // Three times as fast while catching up.
             // The whole screen at height / 1080 (uiScale.ts).
