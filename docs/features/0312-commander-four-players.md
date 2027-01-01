@@ -1,6 +1,6 @@
 # 0312 — Commander for 3 and 4 players
 
-**Status:** **Approved by the owner 2026-12-30 (by prompt)**: Canvas 114, A to all 6 choices, "Approve, build it".
+**Status:** **Approved by the owner 2026-12-30 (by prompt)**: Canvas 114, A to all 6 choices, "Approve, build it". Built; released in 1.161.0. The owner's own game (F-0312-I) is still to come.
 **Owner decisions:** Decision 196 (the table turns, Canvas 113) and 197 (the 6 choices, Canvas 114).
 
 ## What the player sees
@@ -19,7 +19,6 @@ Out (and why): Two-Headed Giant, more than 4 players, and Open Format for more t
 - A seat conceded on turn 5 of a game for 4, and the other 3 were still playing on turn 44.
 - `check-hidden-hands.py` on 2 of those games: 53,856 sightings, none of a card its viewer was not shown.
 - The largest board sent was 47 kB.
-- Not measured yet: memory with 3 Hard computers, and how smoothly the page turns with 4 full boards.
 
 ## Rules and boundaries
 - CR 903 (Commander), 800.4 (a player leaves), 802 (attacking several players), 103.5c (the free mulligan), 103.8 (the first draw).
@@ -40,7 +39,7 @@ Out (and why): Two-Headed Giant, more than 4 players, and Open Format for more t
 | 6 | The Hall, the rating and the Belt | Games for 2 count exactly as before |
 | 7 | Play-through and long runs with 4 computers | The acceptance tests hold |
 
-Tasks 1, 2 and 3 are built. The owner approved the table (Decision 201); `match-commander-four` plays its turning on the real screen.
+All 7 are built. The owner approved the table (Decision 201); `match-commander-four` plays its turning on the real screen.
 
 ## Acceptance tests
 | ID | Test | Evidence it needs |

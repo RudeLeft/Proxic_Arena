@@ -25,7 +25,7 @@ Arena's part is four things, and each has its proof:
 | 5. Turn structure, priority, combat | Forge | Attackers, blockers, damage assignment; priority stops and the response window | `check-stops`, `check-blocks`, `check-combat-choices`, `check-results` |
 | 6. Spells, abilities, effects: casting, the 40 cost kinds, targets, modes, X, trigger order, replacements | Forge | Every question in the record, answered by the player | the record; `check-you-choose`, `check-cost-kinds`, `check-costs`, `check-modes`, `check-mana-*`, `check-sacrifice`, `check-mindslaver`, `check-panglacial-wurm` |
 | 7. Keywords and special rules | Forge | Every keyword that asks a question is built; companion (CR 702.139): Forge's own question before the opening hands, asked as "Use Lurrus of the Dream-Den as your companion?", and its {3} special action from the card beside the plate | the record; `check-dice`, `check-unset`, `check-coin-flip`, `check-attachments`, `check-tracked-state`, `check-sideboard` companion |
-| 8. Multiplayer | Forge | Commander for 3 and 4 is being built (spec 0312); Two-Headed Giant is planned | spec 0312's acceptance tests |
+| 8. Multiplayer | Forge | Commander for 3 and 4 (spec 0312); Two-Headed Giant is planned | spec 0312's acceptance tests |
 | 9. Casual variants (Planechase, Archenemy, Vanguard...) | -- | Not offered; the questions only they ask are proven unreachable | `check-unreachable`, `UnreachableQuestionsTest`, `check-dice planar` |
 
 ## What Forge leaves to its screen, and Arena enforces
@@ -135,7 +135,7 @@ from the engine's card list and are approximate.
 | Conspiracy cards | ~25 | start the game beside the deck; draft-set cards | Conspiracy cards (noted, not planned) |
 | Draft bonuses ("as you draft") | ~63 | the cards play normally; only the drafting bonus does nothing | Draft mode (noted, not planned) |
 | Ante cards (Jeweled Bird, Contract from Below, Darkpact...) | ~9 | Arena never plays for ante | Ante (planned, not scoped) |
-| Commander-only effects (a card becoming a commander, the command zone) | a few | do nothing in Open Format | Commander for 2 players (spec 0310; `check-commander`) |
+| Commander-only effects (a card becoming a commander, the command zone) | a few | do nothing in Open Format | Commander (specs 0310 and 0312; `check-commander`) |
 | Cards the engine cannot play (digital-only Alchemy, some promos) | ~26 | refused at import; the Deck Builder page marks them "Can't be played yet" | none |
 
 The behaviour groups that hold only these cards have the owner's disposition "excluded-unreachable"; everything else in the

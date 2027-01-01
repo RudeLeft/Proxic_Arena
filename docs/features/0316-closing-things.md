@@ -1,6 +1,6 @@
 # 0316 — Closing things
 
-**Status:** **Approved by the owner 2026-12-31 (by prompt)**: Canvas 120. It is released together with `0312-commander-four-players.md`.
+**Status:** **Approved by the owner 2026-12-31 (by prompt)**: Canvas 120. Built; released in 1.161.0.
 **Owner decision:** Decision 203.
 
 ## What the player sees
