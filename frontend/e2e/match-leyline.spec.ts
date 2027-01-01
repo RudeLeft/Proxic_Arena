@@ -20,13 +20,11 @@ import {
   boardCards,
   choices,
   clearEverything,
-  discardIfAsked,
   gameRunning,
   matchPanel,
   sharedDeck,
   SOON,
   startAMatch,
-  wordsOf,
 } from "./match-helpers";
 import { until } from "./waits";
 
@@ -46,64 +44,45 @@ test("a Leyline in the opening hand can begin the game on the battlefield, uncas
 
   try {
     const deckName = await sharedDeck(host, guest, leylinePackage);
-    // A Leyline in each opening hand, every game.
+    // One Leyline in each opening hand, every game.
+    const rest = Array.from({ length: 6 }, () => "Swamp");
     await startAMatch(host, guest, deckName, {
       settle: false,
-      deal: { host: { hand: ["Leyline of the Void"] }, guest: { hand: ["Leyline of Sanctity"] } },
+      deal: {
+        host: { hand: ["Leyline of the Void", ...rest] },
+        guest: { hand: ["Leyline of Sanctity", ...rest] },
+      },
     });
 
-    const opening = /Your opening hand/i;
-    const other = /Keep this hand|Play first or draw first|Put \w+ cards? back/i;
-    const began: { page: Page; name: string }[] = [];
-    let offered = 0;
+    const asks = /Begin with it on the battlefield/i;
+    const other = /Keep this hand|Play first or draw first/i;
+    const asked = new Set<Page>();
 
-    // The pregame, answered by hand. Each player with a Leyline is
-    // asked once per pick: take the first one offered, then Pass.
+    // The pregame, answered by hand: the host begins with theirs, the guest keeps theirs.
     await until(async () => {
       if ((await gameRunning(host).count()) > 0) return true;
       for (const page of [host, guest]) {
         const panel = matchPanel(page);
-        // Discarding to hand size is pick, then Discard.
-        if (await discardIfAsked(page)) continue;
-        if ((await panel.locator(".gs-opening-title", { hasText: opening }).count()) > 0) {
-          const options = await choices(page);
-          await expect(options.first()).toBeVisible();
-          const labels = await wordsOf(options);
-          const picked = began.filter((entry) => entry.page === page).length;
-
-          if (picked === 0) {
-            offered += 1;
-            // Forge's own effects, from this player's opening hand.
-            expect(labels.length).toBeGreaterThan(0);
-            expect(labels.every((label) => /^Leyline of /.test(label))).toBe(true);
-            expect(
-              labels.every((label) => /begin the game with it on the battlefield/i.test(label)),
-            ).toBe(true);
-            // A "may": declining is an answer, so Pass is offered.
-            await expect(panel.getByRole("button", { name: /^Pass(?! Until)/ })).toBeVisible();
-            // And the page says it is not a spell.
-            await expect(panel.getByText(/They aren't cast and cost nothing/i)).toBeVisible();
+        if ((await panel.locator(".gs-opening-title", { hasText: asks }).count()) > 0) {
+          if (!asked.has(page)) {
+            const name = page === host ? "Leyline of the Void" : "Leyline of Sanctity";
+            await expect(panel.locator(".gs-opening-line")).toContainText(
+              `${name} may start the game on your side.`,
+            );
+            await expect(panel.locator(".gs-opening-card")).toHaveCount(1);
+            // A "may": keeping it is an answer too.
+            await expect(panel.locator(".gs-opening-button")).toHaveText([
+              /Begin with it/i,
+              /Keep it in hand/i,
+            ]);
             await page.screenshot({ path: "test-results/seen/leyline-offer.png", fullPage: true });
-
-            // Bounded: the offer can go between the
-            // look and the click; a click that timed out looks again.
-            if (
-              await options
-                .first()
-                .click(SOON)
-                .then(
-                  () => true,
-                  () => false,
-                )
-            )
-              began.push({ page, name: labels[0]!.split(/ [·—] /)[0]! });
-          } else {
-            // One is enough: "no more" is the other answer to test.
-            await panel
-              .getByRole("button", { name: /^Pass(?! Until)/ })
-              .click(SOON)
-              .catch(() => undefined);
+            asked.add(page);
           }
+          // Bounded: the offer can go between the look and the click; then it looks again.
+          await panel
+            .getByRole("button", { name: page === host ? /Begin with it/i : /Keep it in hand/i })
+            .click(SOON)
+            .catch(() => undefined);
           return false;
         }
         const generic = panel.locator(".gs-opening-title", { hasText: other });
@@ -116,23 +95,17 @@ test("a Leyline in the opening hand can begin the game on the battlefield, uncas
       return false;
     }, 120_000);
 
-    await expect(gameRunning(host)).toBeVisible({
-      timeout: 60_000,
-    });
-    expect(offered, "no player was offered a Leyline from the opening hand").toBeGreaterThan(0);
+    await expect(gameRunning(host)).toBeVisible({ timeout: 60_000 });
+    expect(asked.size, "each player was asked about their own Leyline").toBe(2);
 
-    // Where Forge put it: on that player's own battlefield, before
-    // turn one, and no longer in their hand.
-    for (const { page, name } of began) {
-      const battlefield = boardCards(page, "viewer");
-      await expect(battlefield.filter({ hasText: name }).first()).toBeVisible({
-        timeout: 30_000,
-      });
-    }
-    await began[0]!.page.screenshot({
-      path: "test-results/seen/leyline-began.png",
-      fullPage: true,
-    });
+    // The host's lies on their battlefield before turn one; the guest's stayed in their hand.
+    await expect(
+      boardCards(host, "viewer").filter({ hasText: "Leyline of the Void" }).first(),
+    ).toBeVisible({ timeout: 30_000 });
+    await expect(
+      boardCards(guest, "viewer").filter({ hasText: "Leyline of Sanctity" }),
+    ).toHaveCount(0);
+    await host.screenshot({ path: "test-results/seen/leyline-began.png", fullPage: true });
   } finally {
     await clearEverything(host).catch(() => undefined);
     await host.context().close();

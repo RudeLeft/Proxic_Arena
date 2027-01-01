@@ -1960,13 +1960,12 @@ export async function dealOffer(page: Page): Promise<{
 /**
  * The usual split, as the old trays filled it in: combat -- enough to
  * destroy each in order, the rest to the player (trample) or the last one;
- * divided -- one each, the rest to the first.
+ * divided -- each has its one from the start, the rest to the first.
  */
 export function usualDeal(offer: NonNullable<Awaited<ReturnType<typeof dealOffer>>>): string[] {
   const out: string[] = [];
   let left = offer.left;
   if (offer.kind === "divideAsYouChoose") {
-    for (const t of offer.targets) if (left-- > 0) out.push(t.id);
     while (left-- > 0) out.push(offer.targets[0]!.id);
     return out;
   }

@@ -142,7 +142,9 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
           }
           expect(title, "the split's title").toMatch(/^Divide \d+ damage$/i);
           const offer = await dealOffer(page);
-          expect(offer?.left, "all of it left to deal").toBe(offer?.total);
+          expect(offer?.left, "each target has its 1, the rest is left to deal").toBe(
+            (offer?.total ?? 0) - (offer?.targets.length ?? 0),
+          );
           const words = ((await tray.textContent()) ?? "").replace(/\s+/g, " ").trim();
           const plan = offer ? usualDeal(offer) : [];
           if (!seen.has("divideAsYouChoose")) {

@@ -250,8 +250,7 @@ test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bol
           const offer = await dealOffer(page);
           const ogre = offer?.targets.find((t) => !t.id.startsWith("player:"))?.id;
           const life = offer?.targets.find((t) => t.id.startsWith("player:"))?.id;
-          if (offer && ogre && life && offer.left === 3)
-            await dealByClicking(page, [ogre, ogre, life]);
+          if (offer && ogre && life && offer.total === 3) await dealByClicking(page, [ogre]);
           else if (offer) await dealByClicking(page);
           continue;
         }
