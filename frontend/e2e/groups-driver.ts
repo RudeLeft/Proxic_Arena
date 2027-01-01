@@ -826,6 +826,17 @@ export async function playLive(
         const empty = (await stackCount(page)) === 0 || (word !== "" && !/^Resolve/i.test(word));
         const now = await askedKind(page);
         if (empty && (now === "" || now === "chooseSpellAbilityToPlay")) continue;
+        // Only while the button still says it: it can turn to "Next" between the look and the
+        // click, and that click would leave the main phase.
+        if (now === "chooseSpellAbilityToPlay" && /^Resolve/i.test(word) && settled(ctx, seat)) {
+          passed = true;
+          moved = await answer(
+            passButton(page)
+              .filter({ hasText: /^\s*Resolve/i })
+              .first(),
+          );
+          continue;
+        }
       }
       if (step.pass && !(await paying(pages))) passed = true;
       // Never answer the very question the next step is about (nor the one being waited for).

@@ -370,15 +370,18 @@ const STEPS: Record<string, StepHandler> = {
     await expect(tableCard(page, "Raging Goblin").locator(".bf-zz")).toHaveCount(0);
     await snap(page, "4-10-attacking");
     // On the other page, the flyers that stayed home sway on, never hopping.
-    const all = await frames(pages[2]);
     for (const name of ["Serra Angel", "Air Elemental"]) {
-      const hops = all.slice(1).flatMap((now, i) => {
-        const was = all[i]!;
-        const id = Object.keys(now.cards).find((c) => now.cards[c]!.name === name);
-        if (!id || !was.cards[id] || now.ms - was.ms > 60) return [];
-        return [Math.abs(now.cards[id]!.sway - was.cards[id].sway)];
-      });
-      expect(hops.length).toBeGreaterThan(50);
+      const sways = (all: Frame[]) =>
+        all.slice(1).flatMap((now, i) => {
+          const was = all[i]!;
+          const id = Object.keys(now.cards).find((c) => now.cards[c]!.name === name);
+          if (!id || !was.cards[id] || now.ms - was.ms > 60) return [];
+          return [Math.abs(now.cards[id]!.sway - was.cards[id].sway)];
+        });
+      // A slow machine draws few frames: looked at until there are enough to judge by.
+      let hops: number[] = [];
+      await until(async () => (hops = sways(await frames(pages[2]))).length > 50, 20_000, 200);
+      expect(hops.length, `${name} was seen swaying`).toBeGreaterThan(50);
       expect(Math.max(...hops), `${name}'s sway never hops`).toBeLessThan(1.5);
     }
     return true;
