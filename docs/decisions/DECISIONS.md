@@ -1208,3 +1208,16 @@ look of the cards, after a canvas of its own.
    Keep … is the safe button on an "Are you sure?" question.
 6. **Deleting (A):** a bin deletes a deck and removes a card from a deck. An × never deletes. This replaces the × of Decision 173 Q4.
 
+## Decision 204 — What the 500 games change
+
+**Owner, 2027-01-01, by prompt** (Canvas 121). Spec 0317. A on 15 of the 17 choices.
+
+1. **Faults (1 to 4, A):** the question of a Leyline shows; a second click on a land changes nothing while "Which Mana?" is open; a spell
+   whose cost grows with its targets stops at what you can pay and says so; on the stack only what you can choose glows.
+2. **Left as they are (5 and 6, B):** a report never steps aside for a question, and "Choose Which Effect Applies" gets no "Always This One".
+3. **Clicks (7 to 9, A):** energy is 1 window with 1 answer; divided damage starts with 1 on each target; 1 click uses all the mana you
+   already made that fits. It is never used without a click.
+4. **Look (10 to 12, A):** every "do you want this extra?" has its question as the title and its answers at the bottom right, the gold
+   one saying what you get; a reveal is a standard report, only for the other players; what has no card picture gets a finished plaque.
+5. **Words (13 to 17, A):** the 10 broken sentences, the usual titles while playing for another player, the start of a Commander game for
+   3 or 4, what to choose and where in place of "Only these can be chosen.", and 8 small fixes.

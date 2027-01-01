@@ -198,6 +198,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0314 | What the 100 games change (Decisions 199 and 200) | None changed: a required choice with 1 legal answer is made and shown; every "may" and every target of a cast spell is still asked (601.2c). 603.3b (order of triggers), 702.122 (crew), 508.1 (attackers), 601.2h (paying) | Faithful |
 | 0315 | 4 things seen while playing (Decision 202) | None changed: the game waits after combat damage (510.2) until it has been shown, and only then gives priority (510.3, 117.3a), so who may act and when stays the same. The rest is how cards move and read | Faithful |
 | 0316 | Closing things (Decision 203) | Presentation only: how windows close. A question the game asks is still answered, and a click outside never answers it | Faithful |
+| 0317 | What the 500 games change (Decision 204) | None changed. 601.2d (each target of a divided effect gets at least 1), 601.2f to 601.2h (a target whose cost can't be paid is not offered), 103.5c (the free mulligan), 103.6 (beginning with a card on the battlefield), 405 (the stack) | Faithful |
 
 ## Summary
 
