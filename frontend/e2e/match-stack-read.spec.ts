@@ -112,17 +112,19 @@ const pileOf = (page: Page): Promise<Pile> =>
       return {
         on: card?.dataset["objectId"] ?? "",
         tone: m.dataset["pointer"] ?? "",
-        // 4 corners, each on its own corner of the card, reaching a little outside it.
+        // 4 corners round what shows of it: 2 on its top corners, 2 below them on its
+        // sides, no lower than its foot (a card in front hides the rest).
         round:
           !!c &&
           corners.length === 4 &&
-          [c.left, c.right].every((x) =>
-            [c.top, c.bottom].every((y) =>
-              corners.some(
-                (r) => r.left < x + 1 && r.right > x - 1 && r.top < y + 1 && r.bottom > y - 1,
-              ),
-            ),
-          ),
+          [c.left, c.right].every((x) => {
+            const side = corners.filter((r) => r.left < x + 1 && r.right > x - 1);
+            return (
+              side.length === 2 &&
+              side.some((r) => r.top < c.top + 1 && r.bottom > c.top - 1) &&
+              side.some((r) => r.top > c.top + 1 && r.top < c.bottom)
+            );
+          }),
         metal: /bf-metal-(\w+)/.exec(m.innerHTML)?.[1] ?? "",
       };
     });
