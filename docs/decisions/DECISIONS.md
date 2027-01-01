@@ -1187,7 +1187,7 @@ look of the cards, after a canvas of its own.
    click still skips ahead; against a person the game goes on when both have seen them. It never waits longer than the attacks take.
 3. **The ability's card (B):** it flies to the creature it came from, the right one, with no gold edge, and fades into it.
 4. **Cards beside the plate (A):** name and picture, 113 by 80 at 1080, as wide as a hand card, below the lands. This replaces the
-   whole cards of 70 by 50.
+   whole cards of 70 by 50. Built 72 high: 80 would touch the gold edge (Decision 201).
 5. **Costs (A):** "Option A and make sure every message follows this": mana symbols in the zoomed window and in every message.
 
 ## Decision 203 — How things get closed
