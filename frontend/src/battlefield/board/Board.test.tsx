@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { cloneElement } from "react";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { asTransform } from "../../testing/test-css";
@@ -1532,6 +1533,19 @@ describe("Board lines and effects", () => {
     const glide = calls.find((c) => c.element === corpse)!;
     expect(Number(glide.options.delay ?? 0)).toBe(0);
     expect(glide.frames[0]!.transform).toBe(combatSpot("card:214"));
+  });
+
+  it("says the attacks have been shown as they end, never before (the game waits for it)", () => {
+    const seen = vi.fn();
+    const view = render(cloneElement(scene(4), { onFightsSeen: seen }));
+    view.rerender(cloneElement(deadly(), { onFightsSeen: seen }));
+    expect(seen).not.toHaveBeenCalled();
+    const clock = calls.find((c) => c.options.id === "fight-clock")!.animation;
+    act(() => {
+      clock.playState = "finished";
+      clock.onfinish?.();
+    });
+    expect(seen.mock.calls).toEqual([[combatScript(5).damage!.key]]);
   });
 
   // 300 attacking Goblin tokens once drew 300 cards and 300 fire lines fanned
