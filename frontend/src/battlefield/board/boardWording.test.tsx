@@ -258,7 +258,14 @@ describe("the board's words", () => {
   it("the fan's last card says Open pile, no count", () => {
     const c = render(
       <FanMoreView
-        more={{ side: "viewer", count: 3, names: ["A", "B", "C"], zone: "graveyard", box }}
+        more={{
+          side: "viewer",
+          count: 3,
+          names: ["A", "B", "C"],
+          zone: "graveyard",
+          box,
+          shows: 113,
+        }}
       />,
     ).container;
     expect(c.querySelector("button")!.textContent).toBe("Open Pile");

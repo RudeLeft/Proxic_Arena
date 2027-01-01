@@ -35,6 +35,7 @@ export function FanCardView({
   box,
   face,
   className,
+  covered = false,
   breathes = false,
   sight = null,
   gem,
@@ -49,6 +50,8 @@ export function FanCardView({
   face: ReactNode;
   /** What the board's act() says of it (choosable, selected, unpayable...). */
   className: string;
+  /** The next card covers its right side: its pile's sign stands at the left. */
+  covered?: boolean;
   /** It breathes "you can pick this": its soft glow layer (Breath). */
   breathes?: boolean;
   /** Chosen: its number, as on every card. */
@@ -93,7 +96,11 @@ export function FanCardView({
       </button>
       {breathes && <Breath />}
       {sight && <TargetPointer theirs={sight === "theirs"} />}
-      <span className={`bf-fan-sign bf-fan-sign-${card.zone}`} data-sign={card.zone}>
+      <span
+        className={`bf-fan-sign bf-fan-sign-${card.zone}`}
+        data-sign={card.zone}
+        data-at={covered ? "left" : undefined}
+      >
         <svg viewBox="0 0 20 20">{SIGN[card.zone]}</svg>
       </span>
       {square && <FanMark kind={square} h={sigilH(box.h)} />}
@@ -148,7 +155,9 @@ export function FanMoreView({
         onClick={() => onOpen?.(more)}
       >
         <span className="bf-card-back" />
-        <b className="bf-fan-more-n">Open Pile</b>
+        <b className="bf-fan-more-n" style={{ width: more.shows }}>
+          Open Pile
+        </b>
       </button>
     </div>
   );

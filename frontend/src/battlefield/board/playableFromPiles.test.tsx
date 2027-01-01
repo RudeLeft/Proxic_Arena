@@ -13,7 +13,6 @@ import { FAN_CLOSE_MS, FAN_RISE_MS, FAN_SINK_MS } from "./FanCards";
 import {
   FAN_H,
   FAN_PLACES,
-  FAN_SIGN,
   fanBoxes,
   fanCards,
   fanMore,
@@ -277,14 +276,14 @@ describe("E · the fan beside the plate", () => {
     const fans = fanCards(stageBoard(1));
     const boxes = fanBoxes(fans, g);
     const first = boxes.get("card:10")!;
-    // Whole cards 70 x 50 at 1080, tops at 990 (the hand's).
-    expect(first.h).toBeCloseTo(70, 0);
-    expect(Math.abs(first.w - 50)).toBeLessThanOrEqual(1);
-    expect(first.y).toBeCloseTo(990, 0);
+    // 113 x 74 at 1080, from the land line's edge to clear of the gold edge.
+    expect(first.h).toBeCloseTo(74, 0);
+    expect(first.w).toBeCloseTo(113, 3);
+    expect(first.y).toBeCloseTo(986, 0);
     expect(first.x + first.w).toBeCloseTo(g.rail.x - 28, 0);
     const second = boxes.get("card:11")!;
-    // 4 px apart: never overlapping.
-    expect(first.x - (second.x + second.w)).toBeCloseTo(4, 3);
+    // Five share the room of four (464), each over the one on its left.
+    expect(first.x - second.x).toBeCloseTo((464 - 113) / 4, 3);
     expect(LAYER.fans).toBeLessThan(LAYER.hand); // under the hand (layers.ts)
   });
 
@@ -292,11 +291,11 @@ describe("E · the fan beside the plate", () => {
     const box = fanBoxes(fanCards(stageBoard(2)), g).get("card:10")!;
     // The same numbers, mirrored at the top edge (20 px in, past the gold edge).
     expect(box.y).toBeCloseTo(20, 0);
-    expect(box.h).toBeCloseTo(70, 0);
-    expect(Math.abs(box.w - 50)).toBeLessThanOrEqual(1);
-    expect(box.y + box.h).toBeLessThanOrEqual(BAND_EDGE * 1080 - 4 + 0.01);
+    expect(box.h).toBeCloseTo(74, 0);
+    expect(box.w).toBeCloseTo(113, 3);
+    expect(box.y + box.h).toBeLessThanOrEqual(BAND_EDGE * 1080 + 0.01);
     const second = fanBoxes(fanCards(stageBoard(2)), g).get("card:11")!;
-    expect(box.x - (second.x + second.w)).toBeCloseTo(4, 3);
+    expect(box.x - second.x).toBeCloseTo((464 - 113) / 4, 3);
   });
 
   // The owner's choice: never over the land line, at every size swept.
@@ -337,7 +336,7 @@ describe("E · the fan beside the plate", () => {
       expect(fanPlaces(gg)).toBe(FAN_PLACES);
     });
 
-  it('never closes up: past seven places, six cards and a "+N"', () => {
+  it('past seven places, six cards and "Open Pile", never wider than its room', () => {
     const one = fanCards(stageBoard(1))[0]!;
     const many = (n: number): FanCard[] =>
       Array.from({ length: n }, (_, i) => ({ ...one, id: `card:${100 + i}`, at: i }));
@@ -358,11 +357,7 @@ describe("E · the fan beside the plate", () => {
             .sort(),
         );
       }
-      // Every place 63 wide, 4 px apart, none over another: the "+N" too.
-      const all = [...boxes.values(), ...more.map((m) => m.box)].sort((a, b) => b.x - a.x);
-      for (let i = 1; i < all.length; i++) {
-        expect(all[i - 1]!.x - (all[i]!.x + all[i]!.w)).toBeCloseTo(4, 3);
-      }
+      const all = [...boxes.values(), ...more.map((m) => m.box)];
       const left = Math.min(...all.map((b) => b.x));
       expect(g.rail.x - 28 - left).toBeLessThanOrEqual(0.3 * g.play.w + 1);
       expect(fanWidth(n, g)).toBeCloseTo(g.rail.x - 28 - left, 3);
@@ -400,7 +395,7 @@ describe("E · the fan beside the plate", () => {
     expect(Number(dart.style.zIndex)).toBeLessThan(LAYER.hand);
   });
 
-  it("its sign sits inside the card's top-right corner, under the whole-width name bar", () => {
+  it("its sign sits inside the card's right side, under the whole-width name bar", () => {
     // jsdom applies no sheet: read the rule as written (battlefield.css).
     const css = gameText("battlefield.css");
     const rule = (selector: string) => {
@@ -421,14 +416,12 @@ describe("E · the fan beside the plate", () => {
     const size = k(sign, "width");
     expect(right).toBeGreaterThanOrEqual(0);
     expect(top).toBeGreaterThanOrEqual(0);
-    expect(size).toBe(FAN_SIGN);
-    expect(k(sign, "height")).toBe(FAN_SIGN);
+    expect(k(sign, "height")).toBe(size);
     // Under the name bar (its height), so the name has the bar's whole width;
     // and inside the card's height.
-    const bar = k(rule(".bf-bar"), "height");
+    const bar = k(rule(".bf-fan-face > .bf-bar-top"), "height");
     expect(top).toBeGreaterThanOrEqual(bar);
     expect(top + size).toBeLessThanOrEqual(1);
-    expect(css).not.toContain(".bf-fan-face .bf-bar-top {");
   });
 });
 
@@ -770,11 +763,11 @@ describe("a click hurries every part; reduce motion skips it", () => {
 // --- sizes ------------------------------------------------------------------------------------
 
 describe("its size is the canvas's at every height", () => {
-  it("FAN_H at every height: 70 px at 1080, 140 at 2160", () => {
+  it("FAN_H at every height: 74 px at 1080, 148 at 2160", () => {
     const big = geometry({ width: 3840, height: 2160 });
     const box = fanBoxes(fanCards(stageBoard(1)), big).get("card:10")!;
     expect(box.h).toBeCloseTo(FAN_H * 2160, 3);
-    expect(box.h).toBeCloseTo(140, 0);
+    expect(box.h).toBeCloseTo(148, 0);
     expect(box.x + box.w).toBeCloseTo(big.rail.x - 56, 0);
   });
 });

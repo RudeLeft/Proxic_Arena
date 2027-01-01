@@ -47,8 +47,8 @@ function card(id: string, at: number, extra: Partial<FanCard> = {}): FanCard {
   };
 }
 
-describe("past 7 places: the newest 6 and a +N", () => {
-  it("8 cards: 6 and +2; 12 cards: 6 and +6; 7 cards: all shown", () => {
+describe("past 7 places: the newest 6 and Open Pile", () => {
+  it("8 and 12 cards: 6 and Open Pile; 7 cards: all shown", () => {
     const many = (n: number) => Array.from({ length: n }, (_, i) => card(`card:${i}`, i));
     expect(fanMore(many(7), g)).toEqual([]);
     expect(fanBoxes(many(7), g).size).toBe(7);
@@ -59,15 +59,27 @@ describe("past 7 places: the newest 6 and a +N", () => {
     expect(fanMore(many(12), g)[0]!.count).toBe(6);
   });
 
-  it("the +N stands in the seventh place, 4 px left of the sixth card, the same size", () => {
-    const cards = Array.from({ length: 9 }, (_, i) => card(`card:${i}`, i));
-    const boxes = [...fanBoxes(cards, g).values()];
-    const more = fanMore(cards, g)[0]!.box;
-    const leftmost = boxes.reduce((a, b) => (b.x < a.x ? b : a));
-    expect(leftmost.x - (more.x + more.w)).toBeCloseTo(4, 3);
-    expect(more.w).toBeCloseTo(leftmost.w, 6);
-    expect(more.h).toBeCloseTo(70, 0);
-    expect(more.y).toBeCloseTo(990, 0);
+  it("up to 4 stand 4 px apart; more lie over each other like a hand, each showing half or more", () => {
+    for (const n of [2, 4, 5, 7, 9]) {
+      const cards = Array.from({ length: n }, (_, i) => card(`card:${i}`, i));
+      const all = [...fanBoxes(cards, g).values(), ...fanMore(cards, g).map((m) => m.box)];
+      const row = all.sort((a, b) => a.x - b.x);
+      for (const b of row) {
+        expect(b.w).toBeCloseTo(113, 3);
+        expect(b.h).toBeCloseTo(74, 0);
+        expect(b.y).toBeCloseTo(986, 0);
+      }
+      for (let i = 1; i < row.length; i++) {
+        const step = row[i]!.x - row[i - 1]!.x;
+        if (n <= 4) expect(step).toBeCloseTo(117, 3);
+        else {
+          expect(step).toBeLessThan(113);
+          expect(step).toBeGreaterThanOrEqual(113 / 2);
+          // The one on the right lies on top: a name starts in sight.
+          expect(row[i]!.z).toBeGreaterThan(row[i - 1]!.z);
+        }
+      }
+    }
   });
 
   it("shows the newest (by when each arrived), in the fan's order", () => {
@@ -112,19 +124,20 @@ describe("past 7 places: the newest 6 and a +N", () => {
       fanReach({ viewer: 7, opponent: 0 }, g).viewer,
       6,
     );
-    // 7 x 54 + 6 x 4 = 404 px at 1080 (research B).
-    expect(fanWidth(7, g)).toBeCloseTo(7 * fanBoxes([card("a", 0)], g).get("a")!.w + 6 * 4, 3);
+    // Seven share the room of four: 4 x 113 + 3 x 4.
+    expect(fanWidth(7, g)).toBeCloseTo(464, 3);
   });
 
-  it("a screen too narrow for 7: fewer places, never an overlap (UI-006 best effort)", () => {
+  it("a screen too narrow for 7: fewer places, each still showing half (UI-006 best effort)", () => {
     const narrow = geometry({ width: 1000, height: 1080 });
     const places = fanPlaces(narrow);
     expect(places).toBeLessThan(FAN_PLACES);
     const cards = Array.from({ length: 9 }, (_, i) => card(`card:${i}`, i));
     const all = [...fanBoxes(cards, narrow).values(), ...fanMore(cards, narrow).map((m) => m.box)];
     expect(all).toHaveLength(places);
-    const xs = all.map((b) => [b.x, b.x + b.w] as const).sort((a, b) => a[0] - b[0]);
-    for (let i = 1; i < xs.length; i++) expect(xs[i]![0]).toBeGreaterThanOrEqual(xs[i - 1]![1]);
+    const xs = all.map((b) => b.x).sort((a, b) => a - b);
+    for (let i = 1; i < xs.length; i++)
+      expect(xs[i]! - xs[i - 1]!).toBeGreaterThanOrEqual(all[0]!.w / 2 - 0.01);
   });
 });
 

@@ -61,6 +61,9 @@ export function fanViews({
         card={card}
         box={box}
         className={a.className}
+        covered={[...fanBoxesNow.values()].some(
+          (b) => b.y === box.y && b.x > box.x && b.x < box.x + box.w,
+        )}
         breathes={a.breathing && !a.pay && !a.still}
         sight={a.targeted ? (a.theirs ? "theirs" : "mine") : null}
         gem={a.gem}

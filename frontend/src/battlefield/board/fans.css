@@ -1,8 +1,8 @@
 /* The cards usable from a pile, fanned beside it. */
 
 /* ---- The fan of cards still usable from a pile, beside its plate ---- */
-/* Sized by its own --card-h (pileFan.ts FAN_H: 88 px at 1080), so the card face,
-   its sign and its badge are drawn at the fan's size, as the canvas's. */
+/* Sized by its own --card-h (pileFan.ts FAN_H: 74 px at 1080). The owner's choice: a name bar
+   that can be read, and the picture under it. */
 .bf-fan-card {
   position: absolute;
   left: 0;
@@ -21,26 +21,44 @@
   filter: brightness(0.9) saturate(0.825);
   box-shadow: 0 calc(var(--card-h) * 0.02) calc(var(--card-h) * 0.06) rgb(var(--c-black-rgb) / 45%);
 }
+.bf-fan-face > .bf-bar-top {
+  justify-content: center;
+  height: calc(var(--card-h) * 0.297);
+  font-size: calc(var(--card-h) * 0.189);
+}
+.bf-fan-face > .bf-bar-bottom {
+  display: none;
+}
+.bf-fan-face > .bf-window {
+  top: calc(var(--card-h) * 0.297);
+  bottom: 0;
+}
+/* The scan's art box, as wide as the window. */
+.bf-fan-face .bf-art:not([data-art-side]) {
+  --art-h: calc(var(--card-h) * 2.57);
+}
 .bf-fan-leaving {
   pointer-events: none;
 }
 /* Its pile's corner sign: the exile's star on blue, the graveyard's stone on grey.
-   Inside the card's top-right corner, 0.2 of its height
-   (pileFan.ts FAN_SIGN), never over the next card, and just under the name
-   bar (0.132 of the height), so the bar's whole width is the name's (the
-   owner's choice). */
+   At the card's right (its left, when the next card covers it), just under the name
+   bar, so the bar's whole width is the name's (the owner's choice). */
 .bf-fan-sign {
   position: absolute;
   right: calc(var(--card-h) * 0.03);
-  top: calc(var(--card-h) * 0.152);
-  width: calc(var(--card-h) * 0.2);
-  height: calc(var(--card-h) * 0.2);
+  top: calc(var(--card-h) * 0.33);
+  width: calc(var(--card-h) * 0.25);
+  height: calc(var(--card-h) * 0.25);
   border-radius: var(--radius-round);
   display: grid;
   place-items: center;
   z-index: var(--inside-high);
   box-shadow: var(--shadow-fan-sign);
   pointer-events: none;
+}
+.bf-fan-sign[data-at="left"] {
+  right: auto;
+  left: calc(var(--card-h) * 0.03);
 }
 /* A full fan's last place: a card back saying "Open pile". */
 .bf-fan-more {
@@ -51,10 +69,11 @@
 /* The owner's choice: "Open pile" across the card back, no count. */
 .bf-fan-more-n {
   position: absolute;
-  inset: 0;
+  inset: 0 auto 0 0;
   display: grid;
   place-items: center;
-  padding: 0 8%;
+  box-sizing: border-box;
+  padding: 0 var(--space-4);
   text-align: center;
   font: var(--weight-600) calc(var(--card-h) * 0.17) / var(--lh-1-1) var(--pa-text);
   color: var(--c-gold-96b);
@@ -76,7 +95,7 @@
 .bf-fan-mark {
   position: absolute;
   left: calc(var(--card-h) * 0.04);
-  bottom: calc(var(--card-h) * 0.2);
+  bottom: calc(var(--card-h) * 0.04);
   z-index: var(--inside-mid);
   display: block;
   pointer-events: none;

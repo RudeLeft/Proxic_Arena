@@ -143,58 +143,78 @@ const CANVAS_H = 1080;
 // stands in the strip between a side's band (where its land line ends,
 // layout's BAND_EDGE: 94 px at 1080) and the screen's edge, never over a
 // table line.
-// The owner's choice: whole cards, 70 x 50 at 1080, the
-// whole strip inside the gold edge: the corner sign sits inside the card's top-right corner (it
-// no longer stands out above it), the cards stand 4 px apart and never
-// overlap, and at most seven places: past that, six cards and a "+N".
-/** The corner sign's size, of the card's height (battlefield.css .bf-fan-sign). */
-export const FAN_SIGN = 0.2;
-/** The fan keeps this far from the band (as the land line keeps from the hand). */
-const FAN_LAND_GAP = 4 / CANVAS_H;
-/** And this far inside the screen's edge: clear of the table's gold edge. */
+// The owner's choice: a name bar and the picture, as wide as a hand card (113 px at 1080) and the
+// whole strip high, inside the gold edge. Up to four stand 4 px apart; past that they overlap like
+// a hand, each keeping its left side in sight, and at most seven places: past that, "Open Pile".
+/** The fan keeps this far inside the screen's edge: clear of the table's gold edge. */
 const FAN_EDGE = EDGE_ROOM;
-/** A fan card's height: the strip, less its two gaps (70 px at 1080). */
-export const FAN_H = BAND_EDGE - FAN_LAND_GAP - FAN_EDGE;
-/** Between one fan card and the next (4 px at 1080): no overlap. */
+/** A fan card's height: the strip (74 px at 1080). */
+export const FAN_H = BAND_EDGE - FAN_EDGE;
+/** And its width: a hand card's. */
+const FAN_W = 113 / CANVAS_H;
+/** Between one fan card and the next, while they do not overlap (4 px at 1080). */
 const FAN_GAP = 4 / CANVAS_H;
-/** At most this many places in a fan; past it, the last place is "+N". */
+/** So many stand apart; more share that room. */
+const FAN_APART = 4;
+/** A covered card still shows this share of itself. */
+const FAN_SHOWS = 0.5;
+/** At most this many places in a fan; past it, the last place is "Open Pile". */
 export const FAN_PLACES = 7;
 /** The fan's right end, this far left of the column: clear of the edge's corner piece. */
 const FAN_RIGHT = EDGE_CORNER + 2 / CANVAS_H;
-/** Each side's card top: just past its band at the bottom (990 at 1080); just inside the top edge for the other player. */
+/** Each side's card top: just past its band at the bottom (986 at 1080); just inside the top edge for the other player. */
 const FAN_TOP: Record<Side, number> = {
-  viewer: 1 - BAND_EDGE + FAN_LAND_GAP,
+  viewer: 1 - BAND_EDGE,
   opponent: FAN_EDGE,
 };
 /** At most this much of the table's width. */
 const FAN_MAX_W = 0.3;
 /** The hand keeps this far from the fan. */
 const FAN_HAND_GAP = 16 / CANVAS_H;
+/** And has at least this much either side of its middle. */
+const HALF_HAND = 170 / CANVAS_H;
 
 // The fan's z is LAYER.fans (layers.ts): above the table's cards,
 // under the hand.
 
-/** A fan card's drawn size at this geometry. */
-function fanSize(g: Geometry): { w: number; h: number; gap: number } {
-  const h = FAN_H * g.height;
-  return { w: h * (g.cardW / g.cardH), h, gap: FAN_GAP * g.height };
+/** How far [side]'s companion or commanders, which stand right of its fan, reach in from the column. */
+function pastCompanion(side: Side, g: Geometry): number {
+  const c = g.companions?.[side];
+  return c ? Math.max(0, g.halves[side].x + g.halves[side].w - c.x) : 0;
+}
+
+/** A fan card's drawn size at this geometry, and the room [side]'s fan has: the hand keeps its own. */
+function fanSize(side: Side, g: Geometry): { w: number; h: number; gap: number; room: number } {
+  const w = FAN_W * g.height;
+  const gap = FAN_GAP * g.height;
+  const hand = (FAN_RIGHT + FAN_HAND_GAP + HALF_HAND) * g.height + pastCompanion(side, g);
+  const room = Math.min(
+    FAN_MAX_W * g.play.w,
+    FAN_APART * w + (FAN_APART - 1) * gap,
+    Math.max(w, g.halves[side].w / 2 - hand),
+  );
+  return { w, h: FAN_H * g.height, gap, room };
 }
 
 /**
- * How many places a fan has at this size: seven, or fewer where the table's
- * FAN_MAX_W cannot hold seven at the gap (narrower than the supported
- * screens, UI-006 best effort) -- fewer places, never an overlap.
+ * How many places a fan has at this size: seven, or fewer where its room
+ * cannot show enough of seven (narrower than the supported screens, UI-006 best effort).
  */
-export function fanPlaces(g: Geometry): number {
-  const { w, gap } = fanSize(g);
-  const fit = Math.floor((FAN_MAX_W * g.play.w + gap) / (w + gap));
-  return Math.max(1, Math.min(FAN_PLACES, fit));
+export function fanPlaces(g: Geometry, side: Side = "viewer"): number {
+  const { w, room } = fanSize(side, g);
+  return Math.max(1, Math.min(FAN_PLACES, Math.floor((room - w) / (w * FAN_SHOWS)) + 1));
+}
+
+/** From one card's left side to the next one's, in a fan of [n]. */
+function fanStep(n: number, side: Side, g: Geometry): number {
+  const { w, gap, room } = fanSize(side, g);
+  return n < 2 ? w + gap : Math.min(w + gap, (room - w) / (n - 1));
 }
 
 /**
  * One side's fan split into what it shows and what the "+N" stands for:
  * all of it when it fits [places]; else the newest places - 1 (by `at`),
- * kept in the fan's order, and the rest behind the "+N".
+ * kept in the fan's order, and the rest behind "Open Pile".
  */
 export function fanSplit(
   cards: readonly FanCard[],
@@ -233,14 +253,15 @@ export interface FanMore {
   /** The pile of the newest hidden card: the viewer's tab it opens. */
   zone: FanZone;
   box: Box;
+  /** How much of it shows, from its left. */
+  shows: number;
 }
 
 /** How wide [n] fan cards are at this size (0 for none): at most its places. */
-export function fanWidth(n: number, g: Geometry): number {
+export function fanWidth(n: number, g: Geometry, side: Side = "viewer"): number {
   if (n <= 0) return 0;
-  const { w, gap } = fanSize(g);
-  const k = Math.min(n, fanPlaces(g));
-  return k * w + (k - 1) * gap;
+  const k = Math.min(n, fanPlaces(g, side));
+  return fanSize(side, g).w + (k - 1) * fanStep(k, side, g);
 }
 
 /** Each shown fan card's box (its drawn size; `scale` against a table card), by id. */
@@ -259,24 +280,30 @@ export function fanMore(cards: readonly FanCard[], g: Geometry): FanMore[] {
  * cards, so each shows whole and none covers a permanent.
  */
 export function peekBox(side: Side, i: number, taken: number, g: Geometry): Box {
-  return placeAt(side, Math.min(taken, fanPlaces(g)) + i, g);
+  const { w, gap } = fanSize(side, g);
+  const past = taken === 0 ? 0 : fanWidth(taken, g, side) + gap;
+  const first = placeAt(side, 0, 1, g);
+  return { ...first, x: first.x - past - i * (w + gap) };
 }
 
-/** The i-th place of a side's fan, from the column leftwards. */
-function placeAt(side: Side, i: number, g: Geometry): Box {
-  const { w, h, gap } = fanSize(g);
+/**
+ * The i-th place of a side's fan of [n], from the column leftwards. Each lies
+ * over the one on its left, as in a hand.
+ */
+function placeAt(side: Side, i: number, n: number, g: Geometry): Box {
+  const { w, h } = fanSize(side, g);
   // Left of this side's companion, if one waits.
   const c = g.companions?.[side];
   const end = g.halves[side].x + g.halves[side].w;
   const right = (c ? Math.min(end, c.x) : end) - FAN_RIGHT * g.height;
   return {
-    x: right - w - i * (w + gap),
+    x: right - w - i * fanStep(n, side, g),
     y: FAN_TOP[side] * g.height,
     w,
     h,
     scale: h / g.cardH,
     rotation: 0,
-    z: LAYER.fans + i,
+    z: LAYER.fans + n - 1 - i,
   };
 }
 
@@ -286,13 +313,14 @@ function fanLayout(
 ): { boxes: Map<string, Box>; more: FanMore[] } {
   const boxes = new Map<string, Box>();
   const more: FanMore[] = [];
-  const places = fanPlaces(g);
   for (const side of ["viewer", "opponent"] as const) {
+    const places = fanPlaces(g, side);
     const { shown, hidden } = fanSplit(
       cards.filter((c) => c.side === side),
       places,
     );
-    shown.forEach((card, i) => boxes.set(card.id, placeAt(side, i, g)));
+    const n = shown.length + (hidden.length > 0 ? 1 : 0);
+    shown.forEach((card, i) => boxes.set(card.id, placeAt(side, i, n, g)));
     if (hidden.length > 0) {
       const newest = hidden.reduce((a, b) => (b.at >= a.at ? b : a));
       more.push({
@@ -300,7 +328,8 @@ function fanLayout(
         count: hidden.length,
         names: hidden.map(fanName),
         zone: newest.zone,
-        box: placeAt(side, shown.length, g),
+        box: placeAt(side, shown.length, n, g),
+        shows: Math.min(fanSize(side, g).w, fanStep(n, side, g)),
       });
     }
   }
@@ -310,10 +339,9 @@ function fanLayout(
 /** How far each side's fan reaches into the table from the column (for the hands). */
 export function fanReach(counts: Record<Side, number>, g: Geometry): Record<Side, number> {
   // A side's fan stands left of its companion, if one waits.
-  const reach = (n: number, side: Side) => {
-    const c = g.companions?.[side];
-    const past = c ? Math.max(0, g.halves[side].x + g.halves[side].w - c.x) : 0;
-    return n === 0 ? 0 : fanWidth(n, g) + (FAN_RIGHT + FAN_HAND_GAP) * g.height + past;
-  };
+  const reach = (n: number, side: Side) =>
+    n === 0
+      ? 0
+      : fanWidth(n, g, side) + (FAN_RIGHT + FAN_HAND_GAP) * g.height + pastCompanion(side, g);
   return { viewer: reach(counts.viewer, "viewer"), opponent: reach(counts.opponent, "opponent") };
 }
