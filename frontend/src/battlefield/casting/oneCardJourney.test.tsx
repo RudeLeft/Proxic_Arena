@@ -390,7 +390,7 @@ describe("(E1 A+, the answer case) · a spell answering one on the stack waits b
 // --- ---------------------------------------------------------------------------------
 
 describe("no fades, no jumps, one size", () => {
-  it("a question keeps the stack readable; pointing at a stack card fades nothing and brings nothing forward", () => {
+  it("a question keeps the stack readable; pointing at one you can choose fades nothing and brings it forward", () => {
     const c = open("u-1");
     const first = entry("stack:3", "card:40", 2, "Shock");
     const second = entry("stack:2", "card:41", 2, "Lightning Bolt");
@@ -412,9 +412,8 @@ describe("no fades, no jumps, one size", () => {
     expect(stackBox(c, "stack:2").scale).toBe(STACK_READ_SCALE);
     const card = castCard(c)!;
     const lower = slotOf(c, "stack:2");
-    const zBefore = lower.style.zIndex;
-    expect(Number(zBefore)).toBe(LEVEL.stackFront - 1);
-    // Point at the strip behind, inside the card's box: no jump to the front, no fade.
+    expect(Number(lower.style.zIndex)).toBe(LEVEL.stackFront - 1);
+    // Point at the strip behind, inside the card's box: it comes to the front, and nothing fades.
     const strip = c.querySelector<HTMLElement>('button[data-object-id="stack:2"]')!;
     const box = styleBox(card);
     act(() => {
@@ -427,7 +426,7 @@ describe("no fades, no jumps, one size", () => {
         }),
       );
     });
-    expect(slotOf(c, "stack:2").style.zIndex).toBe(zBefore);
+    expect(Number(slotOf(c, "stack:2").style.zIndex)).toBe(LEVEL.stackPointed);
     expect(card.dataset["seeThrough"]).toBeUndefined();
   });
 

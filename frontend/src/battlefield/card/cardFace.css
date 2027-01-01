@@ -301,6 +301,60 @@
 }
 /* The owner's choice: a token with no picture: a carved plate of its colour, a gold line
    round it and its kind's emblem in it. */
+/* A trigger with no card picture: a plaque of dark stone and gold. */
+.bf-plaque-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--card-h) * 0.025);
+  padding: calc(var(--card-h) * 0.045) calc(var(--card-h) * 0.05);
+  border: calc(var(--card-h) * 0.011) solid var(--c-gold-60);
+  border-radius: inherit;
+  background: radial-gradient(circle at 50% 40%, var(--c-off-edge), var(--c-bubble-ink) 75%);
+  color: var(--c-slate-92);
+}
+.bf-plaque-card::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--card-h) * 0.008);
+  border: var(--border-1) solid var(--c-gold-line);
+  border-radius: inherit;
+}
+.bf-plaque-name {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--pa-card);
+  font-size: calc(var(--card-h) * 0.066);
+  color: var(--c-gold-88b);
+}
+.bf-plaque-card svg {
+  flex: none;
+  height: 22%;
+  fill: var(--c-bubble-ink);
+  stroke: var(--c-gold-line);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+.bf-plaque-words {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  font-family: var(--pa-text);
+  font-size: calc(var(--card-h) * 0.046);
+  line-height: var(--lh-1-2);
+  text-align: left;
+  white-space: pre-line;
+}
+.bf-plaque-kind {
+  font-family: var(--pa-card);
+  font-size: calc(var(--card-h) * 0.042);
+  color: var(--c-gold-edge);
+}
 .bf-token-plate {
   position: absolute;
   inset: 0;

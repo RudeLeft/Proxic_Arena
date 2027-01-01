@@ -48,7 +48,13 @@ export function FitName({
  * [ref]'s element keeps its CSS; this sets only its font-size, again when its
  * place changes size, its words change, or the display face loads.
  */
-export function useFit(ref: { current: HTMLElement | null }, words: string, on = true): void {
+export function useFit(
+  ref: { current: HTMLElement | null },
+  words: string,
+  on = true,
+  /** "height": a block of words, smaller until all its lines show. */
+  by: "width" | "height" = "width",
+): void {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !on) return undefined;
@@ -58,7 +64,9 @@ export function useFit(ref: { current: HTMLElement | null }, words: string, on =
       if (!base) return;
       fitScale((scale) => {
         el.style.fontSize = scale === 1 ? "" : `${base * scale}px`;
-        return el.scrollWidth <= el.clientWidth + 0.5;
+        return by === "height"
+          ? el.scrollHeight <= el.clientHeight + 0.5
+          : el.scrollWidth <= el.clientWidth + 0.5;
       });
     };
     fit();
@@ -73,5 +81,5 @@ export function useFit(ref: { current: HTMLElement | null }, words: string, on =
       resized?.disconnect();
       changed?.disconnect();
     };
-  }, [ref, words, on]);
+  }, [ref, words, on, by]);
 }

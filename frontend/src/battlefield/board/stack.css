@@ -129,6 +129,11 @@
   outline: var(--border-2) solid var(--c-theirs);
   outline-offset: -1px;
 }
+/* You are choosing a spell, and it can't be this one. */
+.bf-stack-dark {
+  outline-color: var(--c-slate-28);
+  filter: saturate(0.4) brightness(0.45);
+}
 .bf-stack-tag {
   position: absolute;
   /* Over the outline of a targeted stack card (.bf-tpointer,

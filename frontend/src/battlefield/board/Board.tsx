@@ -3447,6 +3447,7 @@ export function Board({
           peeling,
           nameOfTarget,
           speaker,
+          pointedOnStack,
           setPointedOnStack,
           artUrl,
           restPause,

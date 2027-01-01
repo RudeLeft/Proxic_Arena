@@ -9,6 +9,7 @@ import type { StackRoll } from "./stackRoll";
 import { type Named, nextSaid, type Speaker } from "./stackRead";
 import type { PayPip } from "../casting/manaBalls";
 import { CardFace, STACK_KIND } from "../card/CardFace";
+import { StackPlaque } from "../card/StackPlaque";
 import { LEVEL } from "../look/layers";
 import { RESOLVE_MS } from "../motion/boardTimes";
 import { TargetPointer } from "../casting/TargetPointer";
@@ -44,6 +45,7 @@ export function stackViews({
   peeling,
   nameOfTarget,
   speaker,
+  pointedOnStack,
   setPointedOnStack,
   artUrl,
   restPause,
@@ -108,6 +110,7 @@ export function stackViews({
   peeling: RefObject<Set<string>>;
   nameOfTarget: (id: string) => Named | null;
   speaker: Speaker;
+  pointedOnStack: string | null;
   setPointedOnStack: Dispatch<SetStateAction<string | null>>;
   artUrl: (art: string) => string;
   restPause: { held: boolean; epoch: number };
@@ -122,6 +125,9 @@ export function stackViews({
     before: ReadonlySet<string>;
   } | null;
 }) {
+  // The owner's choice: choosing a spell on the stack, only what you can choose
+  // glows, the rest go dark, and pointing at a strip brings that card forward.
+  const choosing = (stack ?? []).some((s) => act([s.id]).data["data-choosable"]);
   return [
     ...(stack ?? []).map((s, i) => ({ s, i, box: spot[i]! })),
     ...copying.flatMap((s) => {
@@ -135,6 +141,8 @@ export function stackViews({
     // Out of sight right behind the card that covers it.
     const covered = !waiting && places.covered[i] === true;
     const rk = keyOf(s);
+    const dark = choosing && !a.data["data-choosable"] && !a.targeted && a.gem === undefined;
+    const forward = choosing && !dark && pointedOnStack === s.id;
     // Whose (gold yours, red theirs), its place in the
     // order (1 resolves next), its caster's picture; pointing at it
     // shows its line and fades the rest.
@@ -163,6 +171,9 @@ export function stackViews({
         on
       );
     const kind = STACK_KIND[s.kind ?? "spell"] ?? "Spell";
+    // No card picture to show (a dungeon's room, The Initiative, a token).
+    const plaque =
+      kind !== "Spell" && !s.art && !s.crop && s.name !== "Face-down" && !!(s.rulesText ?? s.does);
     // Resting, nobody able to answer: how long its ring runs here.
     const ringMs = restRing(s, i);
     return (
@@ -195,12 +206,16 @@ export function stackViews({
           height: g.cardH,
           transformOrigin: "0 0",
           transform: `translate3d(${box.x}px, ${box.y}px, 0)${lies ? " rotate(90deg)" : ""} scale(${box.scale})`,
-          // The owner's choice: pointing
+          // The owner's choice: unless you are choosing one, pointing
           // brings nothing forward: each card keeps its place in the
           // pile (a pointed card lower in the stack used to jump to the
           // front, and back when the pointer moved on).
           // Copies on their way are in front of it all.
-          zIndex: waiting ? LEVEL.stackWaiting : LEVEL.stackFront - i,
+          zIndex: waiting
+            ? LEVEL.stackWaiting
+            : forward
+              ? LEVEL.stackPointed
+              : LEVEL.stackFront - i,
           ["--stack-scale" as string]: String(box.scale),
           // The share of it that shows: its note,
           // keyboard ring and Tab place go by it.
@@ -246,7 +261,7 @@ export function stackViews({
         )}
         <button
           type="button"
-          className={`bf-card bf-stack-card bf-look-artifact${i === 0 ? " bf-stack-top" : ""}${whose}${a.className}${a.breathing && !a.pay && !a.still ? " bf-breathes" : ""}`}
+          className={`bf-card bf-stack-card bf-look-artifact${i === 0 ? " bf-stack-top" : ""}${whose}${dark ? " bf-stack-dark" : ""}${a.className}${a.breathing && !a.pay && !a.still ? " bf-breathes" : ""}`}
           data-object-id={s.id}
           data-zone="stack"
           // A spell's own triggers (cascade) lift off it.
@@ -288,6 +303,8 @@ export function stackViews({
                 className={`bf-stack-whole${s.flipped ? " bf-scan-flipped" : ""}`}
               />
             </>
+          ) : plaque ? (
+            <StackPlaque name={s.name} text={s.rulesText ?? s.does ?? ""} kind={kind} />
           ) : (
             <CardFace
               name={s.name}
@@ -300,7 +317,6 @@ export function stackViews({
               known={false}
               cost={s.manaCost ?? null}
               // The owner's choice: a spell whose picture is missing or failed: its words.
-              // One of The Initiative's or a token's with no picture: what it does.
               text={s.art ? null : (s.rulesText ?? s.does ?? null)}
               flipped={s.flipped}
               fit

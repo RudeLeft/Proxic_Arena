@@ -112,6 +112,55 @@ describe("theirs red", () => {
   });
 });
 
+describe("choosing a spell on the stack", () => {
+  const dark = (c: Element) =>
+    [...c.querySelectorAll<HTMLElement>(".bf-stack-dark")].map((el) => el.dataset.objectId);
+
+  it("only what can be chosen glows, the rest go dark; its strip pointed at brings it forward", () => {
+    const c = render(board(pile, { choosable: new Set(["stack:13"]), onPick: vi.fn() })).container;
+    expect(dark(c)).toEqual(["stack:14", "stack:12", "stack:2"]);
+    const level = (id: string) => Number(slotOf(c, id).style.zIndex);
+    expect(level("stack:13")).toBeLessThan(level("stack:14"));
+    fireEvent.pointerEnter(c.querySelector('[data-object-id="stack:13"]')!);
+    expect(level("stack:13")).toBeGreaterThan(level("stack:14"));
+    fireEvent.pointerLeave(c.querySelector('[data-object-id="stack:13"]')!);
+    expect(level("stack:13")).toBeLessThan(level("stack:14"));
+    // One that can't be chosen stays where it is.
+    fireEvent.pointerEnter(c.querySelector('[data-object-id="stack:12"]')!);
+    expect(level("stack:12")).toBeLessThan(level("stack:13"));
+  });
+
+  it("nothing goes dark while you choose something else, or nothing", () => {
+    expect(dark(render(board(pile)).container)).toEqual([]);
+    const other = { choosable: new Set(["card:202"]), onPick: vi.fn() };
+    expect(dark(render(board(pile, other)).container)).toEqual([]);
+  });
+});
+
+describe("a trigger whose card has no picture", () => {
+  const plaque = (over: Partial<StackView>) =>
+    render(board([{ ...trigger, ...over }])).container.querySelector<HTMLElement>(
+      ".bf-plaque-card",
+    );
+
+  it("is a plaque: its name, its own mark, all its words and what it is", () => {
+    const words = "Scry 1. (Leads to: Goblin Bazaar)";
+    const room = plaque({ name: "Dungeon Level", does: words })!;
+    expect(room.querySelector(".bf-plaque-name")!.textContent).toBe("Dungeon Level");
+    expect(room.querySelector("svg")!.dataset["emblem"]).toBe("gate");
+    expect(room.querySelector(".bf-plaque-words")!.textContent).toBe(words);
+    expect(room.querySelector(".bf-plaque-kind")!.textContent).toBe("Trigger");
+    const food = plaque({ name: "Food Token", kind: "ability", does: "You gain 3 life." })!;
+    expect(food.querySelector("svg")!.dataset["emblem"]).toBe("Food");
+    expect(food.querySelector(".bf-plaque-kind")!.textContent).toBe("Ability");
+  });
+
+  it("with a picture, or a spell, it is the card", () => {
+    expect(plaque({ does: "Gain 3 life.", art: "angel.jpg" })).toBeNull();
+    expect(plaque({ does: "Gain 3 life.", kind: "spell" })).toBeNull();
+  });
+});
+
 describe("a card printed lying down", () => {
   const room: StackView = {
     ...theirShock,

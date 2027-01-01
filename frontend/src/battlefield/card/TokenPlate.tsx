@@ -40,15 +40,21 @@ const EMBLEM: Readonly<Record<string, string>> = {
   Food: "M12 8c-3-2-7 0-7 5 0 4 3 7 5 7 1 0 1-.5 2-.5s1 .5 2 .5c2 0 5-3 5-7 0-5-4-7-7-5ZM12 8c0-2 1-4 3-4",
   Blood: "M12 3c3 5 6 8 6 12a6 6 0 0 1-12 0c0-4 3-7 6-12Z",
 };
-const CREST = "M12 3l7 2.5V12c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V5.5Z";
+export const CREST = "M12 3l7 2.5V12c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V5.5Z";
+
+/** The emblem of the kind [name] says ("Incubator Token" says none), or null. */
+export function kindEmblem(name: string): { kind: string; path: string } | null {
+  const kind = name.split(" ").find((word) => word in EMBLEM);
+  return kind ? { kind, path: EMBLEM[kind]! } : null;
+}
 
 /** The owner's choice: a token no real card shows, an engraved plate of its color with its kind's emblem. */
 export function TokenPlate({ name, hue }: { name: string; hue: Hue }) {
-  const kind = name.split(" ").find((word) => word in EMBLEM);
+  const emblem = kindEmblem(name);
   return (
     <span className={`bf-token-plate bf-plate-${hue}`}>
-      <svg viewBox="0 0 24 24" data-emblem={kind ?? "crest"}>
-        <path d={kind ? EMBLEM[kind] : CREST} />
+      <svg viewBox="0 0 24 24" data-emblem={emblem?.kind ?? "crest"}>
+        <path d={emblem?.path ?? CREST} />
       </svg>
     </span>
   );

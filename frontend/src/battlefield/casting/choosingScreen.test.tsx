@@ -376,7 +376,7 @@ describe('Esc presses every window\'s "no"', () => {
     expect(said(c)).toContain("No");
   });
 
-  it('a choice titled as a question is refused in words', () => {
+  it("a choice titled as a question is refused in words", () => {
     const c = open();
     send(board());
     ask({
