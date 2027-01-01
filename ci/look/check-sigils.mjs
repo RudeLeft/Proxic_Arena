@@ -1265,10 +1265,7 @@ function selfTest() {
     expect(
         fanCase(
             fanText,
-            sheet.replace(
-                "  bottom: calc(var(--card-h) * 0.2);\n  z-index: var(--inside-mid);",
-                "  bottom: calc(var(--card-h) * 0.2);\n  border: 1px solid var(--c-bone);\n  z-index: var(--inside-mid);",
-            ),
+            sheet.replace(".bf-fan-mark {", ".bf-fan-mark {\n  border: 1px solid var(--c-bone);"),
         ),
         1,
         "a rim of its own on the fan's mark",
