@@ -90,8 +90,12 @@ export function ActionPopup({
             .map((row) => (
               <li key={row.label} className="gs-ab-no gs-ab-use-no" data-use={row.use}>
                 <span className="gs-ab-words">
-                  <span className="gs-ab-said gs-ab-title">{row.label}</span>
-                  <em className="gs-ab-why">{row.why}</em>
+                  <span className="gs-ab-said gs-ab-title">
+                    <ManaText text={row.label} />
+                  </span>
+                  <em className="gs-ab-why">
+                    <ManaText text={row.why} />
+                  </em>
                 </span>
               </li>
             ))}
@@ -168,7 +172,9 @@ export function ActionPopup({
                     <span className="gs-ab-said">
                       <ManaText text={parts.text} />
                     </span>
-                    <em className="gs-ab-why">{row.why}</em>
+                    <em className="gs-ab-why">
+                      <ManaText text={row.why} />
+                    </em>
                   </span>
                 </li>
               );

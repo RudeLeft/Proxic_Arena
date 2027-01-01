@@ -16,6 +16,7 @@ import {
   type LinkLine,
 } from "./closeUpLines";
 import { SIGILS } from "../sigils/sigils";
+import { ManaText } from "./ManaCost";
 import { SaidWords } from "../sigils/SigilParts";
 import { SigilTile } from "../sigils/SigilTile";
 import { Titled } from "../windows/Titled";
@@ -41,7 +42,12 @@ function Link({ line, artUrl }: { line: LinkLine; artUrl: (art: string) => strin
       )}
       <span>
         <b>{line.name}</b>
-        {line.gives && <span className="gs-cu-gives"> {line.gives}</span>}
+        {line.gives && (
+          <span className="gs-cu-gives">
+            {" "}
+            <ManaText text={line.gives} />
+          </span>
+        )}
       </span>
     </li>
   );
@@ -66,7 +72,10 @@ function stickerLine(st: StickerFacts) {
   const cost = st.tickets ? `, ${st.tickets} ${st.tickets === 1 ? "ticket" : "tickets"}` : "";
   return (
     <>
-      <span className="bf-name-sticker gs-cu-sticker">{face}</span> {kind && `${kind} `}sticker
+      <span className="bf-name-sticker gs-cu-sticker">
+        <ManaText text={face} />
+      </span>{" "}
+      {kind && `${kind} `}sticker
       {cost}
       {st.sheet ? <span className="gs-cu-sheet"> · {st.sheet}</span> : null}
     </>
@@ -121,7 +130,9 @@ export function CloseUpSections({
           <ul className="gs-cu-list">
             {card.lostAbilities && <li>It has lost all its abilities</li>}
             {printed.map((words) => (
-              <li key={words}>{words}</li>
+              <li key={words}>
+                <ManaText text={words} />
+              </li>
             ))}
           </ul>
         </Section>
@@ -131,7 +142,10 @@ export function CloseUpSections({
           <ul className="gs-cu-list">
             {given.map((g) => (
               <li key={g.words} data-given-line="">
-                <b>{g.words}</b> {g.from}
+                <b>
+                  <ManaText text={g.words} />
+                </b>{" "}
+                {g.from}
               </li>
             ))}
           </ul>
@@ -142,7 +156,7 @@ export function CloseUpSections({
           <ul className="gs-cu-list">
             {changed.map((words) => (
               <li key={words} className="gs-cu-changed" data-changed-line="">
-                {words}
+                <ManaText text={words} />
               </li>
             ))}
           </ul>
@@ -163,7 +177,9 @@ export function CloseUpSections({
         <Section title="Counters">
           <ul className="gs-cu-list">
             {counters.map((words) => (
-              <li key={words}>{words}</li>
+              <li key={words}>
+                <ManaText text={words} />
+              </li>
             ))}
           </ul>
         </Section>
@@ -209,7 +225,12 @@ export function CloseUpSections({
                     <SaidWords text={mark.words} theirs={mark.theirs} />.
                   </b>{" "}
                   <SaidWords text={mark.meaning} theirs={mark.theirs} />
-                  {mark.given && <span className="gs-cu-gives"> {mark.given.line}</span>}
+                  {mark.given && (
+                    <span className="gs-cu-gives">
+                      {" "}
+                      <ManaText text={mark.given.line} />
+                    </span>
+                  )}
                 </span>
               </li>
             ))}

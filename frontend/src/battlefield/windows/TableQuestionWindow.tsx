@@ -81,7 +81,7 @@ export function TableQuestionWindow(props: Common) {
               disabled={busy}
               onClick={() => onAnswer(decline.id)}
             >
-              {decline.word}
+              <ManaText text={decline.word} />
             </WindowButton>
           )}
           <PassButton

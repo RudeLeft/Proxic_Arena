@@ -11,6 +11,7 @@
 // The owner's choice: each target with whose it is, in its owner's
 // colour (yours gold, theirs red); a copy "a copy of your Grapeshot".
 
+import { ManaText } from "../card/ManaCost";
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { andList } from "../../base/words";
 import { noteAttrs } from "../sigils/ControlNote";
@@ -103,7 +104,9 @@ export function NextLabel({ name, modes, targets }: NextSaid) {
       {modes.map((mode, i) => (
         <span key={i} className="gs-next-mode">
           <span className="gs-next-gem">◆</span>
-          <span className="gs-next-mode-text">{mode}</span>
+          <span className="gs-next-mode-text">
+            <ManaText text={mode} />
+          </span>
         </span>
       ))}
       {targets.length > 0 && (

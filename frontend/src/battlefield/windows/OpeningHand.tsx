@@ -4,6 +4,7 @@
 // enough to read. The game still asks one question at a time; the page
 // answers the later ones from what was clicked here (GameScreen).
 
+import { ManaText } from "../card/ManaCost";
 import type { HandAfter } from "./opening";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import cardBack from "../../assets/card-back.webp";
@@ -300,7 +301,9 @@ export function OpeningHand({
     >
       <div className="gs-opening-head">
         <p className="gs-opening-title">{title}</p>
-        <p className="gs-opening-line">{line}</p>
+        <p className="gs-opening-line">
+          <ManaText text={line} />
+        </p>
         <WindowFactLines />
       </div>
       {kind !== "chooseStartingPlayer" && (
@@ -371,7 +374,11 @@ export function OpeningHand({
             onClick={b.act}
           >
             {b.word}
-            {b.sub && <small>{b.sub}</small>}
+            {b.sub && (
+              <small>
+                <ManaText text={b.sub} />
+              </small>
+            )}
           </WindowButton>
         ))}
       </div>

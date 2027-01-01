@@ -213,7 +213,9 @@ function ReportRow({
         <b className="gs-report-n">{n}</b>
         <span className="gs-report-row-face">{by.face}</span>
         <span className="gs-report-row-words">
-          <span className="gs-reveal-by">{by.line}</span>
+          <span className="gs-reveal-by">
+            <ManaText text={by.line} />
+          </span>
           <span className="gs-report-row-said">
             {/* "your {R} is back": mana in a report's words is drawn as symbols. */}
             <ManaText

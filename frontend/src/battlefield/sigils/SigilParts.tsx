@@ -21,6 +21,7 @@
 //     pointing at it lights the card that gives it -- its tab when it is
 //     attached, else the card itself (`lightSources`).
 
+import { ManaText } from "../card/ManaCost";
 import {
   memo,
   useEffect,
@@ -223,12 +224,12 @@ export interface NoteText {
  */
 export function SaidWords({ text, theirs }: { text: string; theirs?: string | undefined }) {
   const at = theirs ? text.indexOf(theirs) : -1;
-  if (!theirs || at < 0) return <>{text}</>;
+  if (!theirs || at < 0) return <ManaText text={text} />;
   return (
     <>
-      {text.slice(0, at)}
+      <ManaText text={text.slice(0, at)} />
       <span className="bf-said-theirs">{theirs}</span>
-      {text.slice(at + theirs.length)}
+      <ManaText text={text.slice(at + theirs.length)} />
     </>
   );
 }
@@ -408,9 +409,15 @@ export function SigilNote({ anchor, note }: { anchor: HTMLElement; note: NoteTex
         <b>
           <SaidWords text={note.title} theirs={note.mark?.theirs} />
         </b>
-        {note.line && <span>{note.line}</span>}
+        {note.line && (
+          <span>
+            <ManaText text={note.line} />
+          </span>
+        )}
         {note.list?.map((l) => (
-          <span key={l}>{l}</span>
+          <span key={l}>
+            <ManaText text={l} />
+          </span>
         ))}
         {note.also && note.also.length > 0 && <span>Also on this card: {andList(note.also)}</span>}
       </span>

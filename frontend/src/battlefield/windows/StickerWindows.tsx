@@ -13,6 +13,7 @@
 // the game's, in `decision.arrange` (stickers, stickerName); the answers are
 // always the game's own options, by id (UI-001: nothing worked out here).
 
+import { ManaText } from "../card/ManaCost";
 import { useState } from "react";
 import { noteAttrs } from "../sigils/ControlNote";
 import type { StickerLayout, WindowSticker } from "../../match/decision";
@@ -98,7 +99,9 @@ export function StickerSheets({
                   const className = `gs-sticker gs-sticker-${kind}`;
                   const face = (
                     <>
-                      <span className="gs-sticker-face">{stickerFace(st)}</span>
+                      <span className="gs-sticker-face">
+                        <ManaText text={stickerFace(st)} />
+                      </span>
                       {!pick?.free && <Tickets n={st.tickets ?? 0} />}
                       {st.used && <span className="gs-sticker-used">used</span>}
                     </>

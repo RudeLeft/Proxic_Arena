@@ -42,7 +42,11 @@ export function CantMode({ text, why, tick }: { text: string; why: string; tick:
         {tick && <span className="gs-mode-tick" />}
         <span className="gs-mode-words">
           <ManaText text={text} />
-          {why && <small className="gs-mode-why">{why}</small>}
+          {why && (
+            <small className="gs-mode-why">
+              <ManaText text={why} />
+            </small>
+          )}
         </span>
       </div>
     </li>
@@ -164,7 +168,7 @@ export function ChosenLine({
           Chosen so far:
           {chosen.map((t, i) => (
             <span key={i} className="gs-targets-chosen-one">
-              {t}
+              <ManaText text={t} />
             </span>
           ))}
         </p>
@@ -200,7 +204,7 @@ export function PassButton({
       disabled={busy}
       onClick={onPass}
     >
-      {word}
+      <ManaText text={word} />
     </WindowButton>
   );
 }
@@ -294,7 +298,11 @@ export function CostLine({ decision }: { decision: Decision }) {
           <ManaText text={line} />
         </p>
       )}
-      {afford && <p className="gs-win-prompt gs-cost-each">{afford}</p>}
+      {afford && (
+        <p className="gs-win-prompt gs-cost-each">
+          <ManaText text={afford} />
+        </p>
+      )}
       {each && (
         <p className="gs-win-prompt gs-cost-each">
           <ManaText text={each} />

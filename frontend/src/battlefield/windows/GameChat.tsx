@@ -13,6 +13,7 @@
 
 import { Sign } from "../../ui/Sign";
 import { arrowKeys } from "../../ui/arrowKeys";
+import { ManaText } from "../card/ManaCost";
 import {
   Fragment,
   useCallback,
@@ -490,7 +491,7 @@ function gluePunctuation(
     if (typeof p === "string") {
       const rest = p.slice(carry.length);
       carry = "";
-      if (rest) out.push(<Fragment key={i}>{rest}</Fragment>);
+      if (rest) out.push(<ManaText key={i} text={rest} />);
       return;
     }
     const next = parts[i + 1];
@@ -816,7 +817,7 @@ export function PlayLogView({
   };
 
   const part = (p: PlayLogLine["parts"][number], i: number) => {
-    if (typeof p === "string") return <Fragment key={i}>{p}</Fragment>;
+    if (typeof p === "string") return <ManaText key={i} text={p} />;
     if ("player" in p) {
       return (
         <span key={i} className="gs-log-pl">
@@ -838,7 +839,7 @@ export function PlayLogView({
           if (p.id && onInspect(p.id)) setPeek(null);
         }}
       >
-        {words}
+        <ManaText text={words} />
       </button>
     );
   };

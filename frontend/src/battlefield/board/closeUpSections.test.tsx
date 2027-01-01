@@ -19,6 +19,7 @@ import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import { asPtParts } from "../../match/readCards";
+import { CloseUpSections } from "../card/CloseUpSections";
 import { counterSource } from "../card/counterWords";
 import {
   abilityWords,
@@ -173,6 +174,21 @@ describe("power and toughness, one line per source", () => {
     // One signed() for the game's words (words.ts).
     expect(`${signed(2)}/${signed(0)}`).toBe("+2/+0");
     expect(`${signed(-1)}/${signed(-1)}`).toBe("−1/−1");
+  });
+});
+
+describe("a cost in the close-up is its mana symbols", () => {
+  it("printed, and given by another card", () => {
+    const past = card({
+      keywords: ["Flashback {5}{B}{B}", "Ward {2}"],
+      gained: ["Ward {2}"],
+      givenBy: [{ id: "card:8", name: "Bonesplitter", attached: true, keywords: ["Ward {2}"] }],
+    });
+    const c = render(
+      <CloseUpSections card={past} board={board([past, splitter])} mySeat={1} artUrl={(a) => a} />,
+    ).container;
+    expect(c.querySelectorAll(".bf-pip").length).toBeGreaterThanOrEqual(4);
+    expect(c.textContent).not.toMatch(/[{}]/);
   });
 });
 

@@ -95,7 +95,11 @@ export function NumberWindow(props: Common) {
           +
         </WindowButton>
       </div>
-      {words.have && <p className="gs-win-prompt gs-dial-have">{words.have}</p>}
+      {words.have && (
+        <p className="gs-win-prompt gs-dial-have">
+          <ManaText text={words.have} />
+        </p>
+      )}
       <div className="gs-dial-quick">
         <button type="button" className="gs-win-chip-btn" disabled={busy} onClick={() => setAt(0)}>
           {values[0] === 0 ? "None" : `Least: ${values[0]}`}

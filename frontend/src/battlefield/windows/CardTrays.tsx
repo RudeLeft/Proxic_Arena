@@ -23,6 +23,7 @@
 // Where the game asks one card at a time, the tray asks once and hands
 // the page a plan (cardPlans.ts) that answers the rest.
 
+import { ManaText } from "../card/ManaCost";
 import { useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Snapshot, SnapshotCard } from "../../match/board";
 import type { Decision } from "../../match/decision";
@@ -101,7 +102,11 @@ function Tile({
       {many != null && many > 1 && <span className="gs-win-tile-many">×{many}</span>}
       <BigCard card={card} artUrl={artUrl} small={small ?? false} named />
       <span className="gs-win-tile-name">{card.name}</span>
-      {caption && <span className="gs-win-tile-caption">{caption}</span>}
+      {caption && (
+        <span className="gs-win-tile-caption">
+          <ManaText text={caption} />
+        </span>
+      )}
     </button>
   );
 }

@@ -1,5 +1,6 @@
 // One card on the table.
 
+import { ManaText } from "../card/ManaCost";
 import type { Place } from "./sizes";
 import { type CSSProperties, Fragment, memo, type ReactNode, useCallback, useEffect } from "react";
 import { COLOUR } from "../look/colours";
@@ -367,7 +368,7 @@ export function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode }
                     <img key={m} className="bf-makes-pip" src={url} alt="" />
                   ) : (
                     <span key={m} className="bf-makes-pip">
-                      {m}
+                      <ManaText text={m} />
                     </span>
                   );
                 })}

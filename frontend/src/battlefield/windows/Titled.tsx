@@ -13,10 +13,13 @@ export const OwnNames = createContext<readonly string[]>([]);
 
 type Said = { children?: ReactNode; text?: string };
 
-/** Every piece of text in [node], in order, as [write] gives it back; what stands in its own element is left alone. */
+/** Every piece of text in [node], in order, as [write] gives it back, its costs as mana symbols; what stands in its own element is left alone. */
 function pieces(node: ReactNode, write: (text: string) => string): ReactNode {
   return Children.map(node, (child) => {
-    if (typeof child === "string") return write(child);
+    if (typeof child === "string") {
+      const said = write(child);
+      return said.includes("{") ? <ManaText text={said} /> : said;
+    }
     if (typeof child === "number") return write(String(child));
     if (!isValidElement<Said>(child)) return child;
     if (child.type === Fragment) return <>{pieces(child.props.children, write)}</>;

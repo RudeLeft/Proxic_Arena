@@ -204,7 +204,9 @@ export function DiscardAct({
           <span className="gs-act-word">
             <Titled>{discard.word}</Titled>
           </span>
-          <span className="gs-act-sub">{discard.sub}</span>
+          <span className="gs-act-sub">
+            <ManaText text={discard.sub} />
+          </span>
         </span>
       </button>
     </div>

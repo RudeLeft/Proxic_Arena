@@ -8,6 +8,7 @@
 // render its first picture arrives, UNDER the burst, and the burst plays
 // over it -- clicks pass straight through -- for BURST_MS, then goes.
 
+import { ManaText } from "../card/ManaCost";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { symbolUrl } from "../card/ManaCost";
 import { COLOUR, tint } from "../look/colours";
@@ -122,7 +123,9 @@ export function LoadingRing({
             ))
           : null}
       </div>
-      <p className="gs-ring-words">{words}</p>
+      <p className="gs-ring-words">
+        <ManaText text={words} />
+      </p>
     </div>
   );
 }

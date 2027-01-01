@@ -194,7 +194,9 @@ function InspectChips({ card, thisTurn }: { card: SnapshotCard; thisTurn: boolea
   return (
     <ul className="gs-inspect-chips">
       {chips.map((chip) => (
-        <li key={chip}>{chip}</li>
+        <li key={chip}>
+          <ManaText text={chip} />
+        </li>
       ))}
     </ul>
   );
@@ -291,7 +293,7 @@ export function StackInspect({
                       className={mode.chosen ? "gs-mode-on" : "gs-mode-off"}
                       data-mode={mode.chosen ? "chosen" : "not-chosen"}
                     >
-                      {mode.text}
+                      <ManaText text={mode.text} />
                     </li>
                   ))}
                 </ul>
@@ -309,7 +311,9 @@ export function StackInspect({
           {entry.why && (
             <>
               <dt>Why</dt>
-              <dd>{entry.why}</dd>
+              <dd>
+                <ManaText text={entry.why} />
+              </dd>
             </>
           )}
           {targets.length > 0 && (

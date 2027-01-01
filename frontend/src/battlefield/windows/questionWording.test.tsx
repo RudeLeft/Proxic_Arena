@@ -1094,7 +1094,7 @@ describe("W1 the play log's turn line", () => {
               active: 1,
               step: "Main 1",
               kind: "cast",
-              parts: [{ text: "Bob cast a spell." }],
+              parts: ["Bob cast a spell."],
             },
           ] as never
         }

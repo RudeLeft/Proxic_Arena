@@ -130,7 +130,7 @@ export function ConfirmWindow({
   // The owner's choice: the decline is Esc's (data-key="esc").
   const quiet = (word: string, id: string) => (
     <WindowButton look="second" data-key="esc" disabled={busy} onClick={() => onAnswer(id)}>
-      {word}
+      <ManaText text={word} />
     </WindowButton>
   );
   return (
@@ -209,7 +209,7 @@ export function ConfirmWindow({
           <>
             {quiet(noWord, pair.no.actionId)}
             <WindowButton look="main" disabled={busy} onClick={() => onAnswer(pair.yes.actionId)}>
-              {yesWord}
+              <ManaText text={yesWord} />
             </WindowButton>
           </>
         )
@@ -320,7 +320,7 @@ export function CopyTargetWindow({
               disabled={busy}
               onClick={() => (all ? onDeclineAll(cancel) : onAnswer(cancel))}
             >
-              {words.decline}
+              <ManaText text={words.decline} />
             </WindowButton>
           )}
           {/* "up to": enough with none, the same Done as any target question. */}

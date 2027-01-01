@@ -1,5 +1,6 @@
 // The side column: both plates, the turn bar and the act button.
 
+import { ManaText } from "../card/ManaCost";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { MessageNote, noteAttrs } from "../sigils/ControlNote";
 import type { Snapshot, SnapshotPlayer } from "../../match/board";
@@ -311,7 +312,9 @@ export function Rail({
             <span className="gs-act-word">
               <Titled>{combat.word}</Titled>
             </span>
-            <span className="gs-act-sub">{combat.sub}</span>
+            <span className="gs-act-sub">
+              <ManaText text={combat.sub} />
+            </span>
           </span>
         </button>
       )}
@@ -336,7 +339,9 @@ export function Rail({
         <span className="gs-act-word">
           <Titled>{cancel.act.word}</Titled>
         </span>
-        <span className="gs-act-sub">{cancel.act.sub}</span>
+        <span className="gs-act-sub">
+          <ManaText text={cancel.act.sub} />
+        </span>
       </span>
     </button>
   ) : myPriority && countdown !== null ? (
@@ -354,7 +359,9 @@ export function Rail({
         <Coin key={top?.id} emblem="resolve" seconds={countdown} />
         <span className="gs-act-text">
           <span className="gs-act-word">{ticking.word}</span>
-          <span className="gs-act-sub">{ticking.sub}</span>
+          <span className="gs-act-sub">
+            <ManaText text={ticking.sub} />
+          </span>
         </span>
       </button>
       {/* The circle pauses the countdown. Its own
@@ -424,7 +431,9 @@ export function Rail({
         <Coin emblem={passEmblem(words.word)} />
         <span className="gs-act-text">
           <span className="gs-act-word">{words.word}</span>
-          <span className="gs-act-sub">{words.sub}</span>
+          <span className="gs-act-sub">
+            <ManaText text={words.sub} />
+          </span>
         </span>
       </button>
       {board.stack.length > 1 && (

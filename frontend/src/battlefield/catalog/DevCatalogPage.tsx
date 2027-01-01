@@ -14,6 +14,7 @@
 //
 //   ?size=1920|2560|3840  ?seat=yours|theirs  ?reduced=1  ?all=1  ?find=text
 
+import { ManaText } from "../card/ManaCost";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 // The game screen runs inside the Shell, which loads these two (hidden
@@ -123,7 +124,9 @@ function Entry({ entry, all, theirs }: { entry: EntryDef; all: boolean; theirs: 
           <a href={`#${entry.id}`}>{entry.name}</a>
         </h3>
         <Chips row={row} />
-        <p className="ct-what">{entry.what}</p>
+        <p className="ct-what">
+          <ManaText text={entry.what} />
+        </p>
         {entry.states && entry.states.length > 0 && (
           <div className="ct-states">
             {entry.states.map((s) => (
@@ -145,7 +148,9 @@ function Entry({ entry, all, theirs }: { entry: EntryDef; all: boolean; theirs: 
         )}
         <p className="ct-src">
           Drawn by <code>{entry.file}</code> <code>{entry.component}</code> · example{" "}
-          <code>{entry.example}</code>
+          <code>
+            <ManaText text={entry.example} />
+          </code>
         </p>
       </div>
       <MeetsBox row={row} of={`${MATRIX_DOC}#${entry.id}`} />

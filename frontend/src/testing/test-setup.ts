@@ -16,3 +16,11 @@ import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
 
 afterEach(() => cleanup());
+
+// The owner's choice: a cost is always drawn as its mana symbols, in every message. So no test may
+// leave one on the page as it is written ("{1}{R}"). Runs before the clean-up above.
+afterEach(() => {
+  const shown = typeof document === "undefined" ? "" : (document.body.textContent ?? "");
+  const cost = /.{0,40}\{[0-9WUBRGCSTQXYZEP/]+\}.{0,20}/.exec(shown);
+  if (cost) throw new Error(`A cost shown as text, not as symbols (ManaText): "${cost[0]}"`);
+});
