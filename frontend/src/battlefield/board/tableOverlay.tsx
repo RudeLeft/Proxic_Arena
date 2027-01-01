@@ -420,7 +420,7 @@ export function tableOverlay({
           aside={aside}
         />
       )}
-      {/* The fire arrow from the
+      {/* The blade from the
                       attackers (blockers, blue) chosen so far to the pointer. */}
       {declaring && aimAt && (
         <CombatAim

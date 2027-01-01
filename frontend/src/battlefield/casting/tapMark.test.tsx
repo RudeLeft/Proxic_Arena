@@ -33,7 +33,7 @@ import { BADGE_ROOF_PILE, badgeRoof, CardBadges, tapRoof } from "../card/CardBad
 import { geometry } from "../board/geometry";
 import { SIZE_STEPS, TAPPED_ORIGIN, TAPPED_TILT } from "../board/sizes";
 import { GemTone } from "./PickGem";
-import { pointerBoxes } from "./TargetPointer";
+import { shareBox } from "./TargetPointer";
 import type { PayMark } from "./payPicks";
 import {
   CARD_W,
@@ -41,6 +41,7 @@ import {
   GEM_LEFT,
   GEM_TOP,
   GEM_SIZE,
+  GEM_H,
   NAME_BAR_H,
   SIGIL_MIN_PX,
   sigilH,
@@ -96,9 +97,6 @@ const HASTE = { left: 0.045, top: 0.15 };
 /** Another cost's corner sign (.bf-pay-sign) and the attack seal (.bf-marked-n, lifted 0.06). */
 const PAY = { out: 0.081, size: 0.207 };
 const SEAL = { out: 0.08, size: 0.26, lift: 0.06 };
-/** The target pointer (.bf-tpointer-arrow), at most 160 px of card, and its share. */
-const POINTER = { foot: 0.0781, w: 0.1719, h: 0.1094, half: 0.0859 };
-const SHARE = { left: 0.125, foot: 0.06, px: 13 * 1.5 + 4 };
 /** A counter's badge is wider than a sigil: the column's widest piece. */
 const COUNTER_W = 0.45;
 
@@ -185,17 +183,17 @@ function boxes(H: number, c: Combo): Box[] {
   }
   if (c.gem)
     out.push({
-      name: "pick gem",
+      name: "number banner",
       x: GEM_LEFT * H,
       y: GEM_TOP * H,
       w: GEM_SIZE * H,
-      h: GEM_SIZE * H,
+      h: GEM_H * H,
     });
-  // A table card's pointer stands inside it, under the name bar
-  // (TargetPointer.pointerBoxes, its bob included).
-  if (c.pointer)
-    for (const p of pointerBoxes(H, Boolean(c.share)))
-      out.push({ name: p.name, x: p.x * H, y: p.y * H, w: p.w * H, h: p.h * H });
+  // A share of divided damage stands inside the card, under the name bar.
+  if (c.share) {
+    const p = shareBox(H);
+    out.push({ name: "damage share", x: p.x * H, y: p.y * H, w: p.w * H, h: p.h * H });
+  }
   if (c.pay)
     out.push({
       name: "another cost's corner sign",
@@ -299,6 +297,7 @@ describe("the style sheets say what tapPlace says", () => {
     expect(factor(gem, "left")).toBe(GEM_LEFT);
     expect(factor(gem, "top")).toBe(GEM_TOP);
     expect(factor(gem, "width")).toBe(GEM_SIZE);
+    expect(factor(gem, "height")).toBe(GEM_H);
     const pile = css.match(
       /\.bf-pile \{[^}]*left: calc\(var\(--card-h\) \* ([\d.]+)\);\s*top: calc\(var\(--card-h\) \* ([\d.]+)\)/,
     )!;
@@ -318,14 +317,6 @@ describe("the style sheets say what tapPlace says", () => {
     expect([factor(pay, "right"), factor(pay, "width")]).toEqual([-PAY.out, PAY.size]);
     const seal = rule(".bf-marked-n");
     expect([factor(seal, "right"), factor(seal, "width")]).toEqual([-SEAL.out, SEAL.size]);
-    const arrow = rule(".bf-tpointer-arrow");
-    expect(arrow).toContain(`bottom: calc(100% + var(--tp-h) * ${POINTER.foot})`);
-    expect(arrow).toContain(`width: calc(var(--tp-h) * ${POINTER.w})`);
-    expect(arrow).toContain(`height: calc(var(--tp-h) * ${POINTER.h})`);
-    expect(rule(".bf-tpointer")).toContain("min(var(--card-h), 160px)");
-    const share = rule(".bf-tpointer-share");
-    expect(share).toContain(`left: calc(50% + var(--tp-h) * ${SHARE.left})`);
-    expect(share).toContain(`bottom: calc(100% + var(--tp-h) * ${SHARE.foot})`);
   });
 });
 

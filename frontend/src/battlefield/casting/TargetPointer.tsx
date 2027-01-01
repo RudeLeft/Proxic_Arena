@@ -1,116 +1,51 @@
-// The owner's choice (a pointer above): what a spell or ability on the stack
-// targets.
+// The owner's choice: what a spell or ability on the stack targets is held by 4 gold
+// corners (Corners.tsx), red for the other player's. They close in once, then pulse a
+// little by transform only; with reduced motion they stand still (targetPointer.css).
 //
-// The target wears a small glowing arrow bobbing just above it, pointing
-// down at it, and a thin outline round it, in the stack item's owner's
-// colour: gold yours, red theirs (the stack edges' colours, by the same names).
+// They stand a hair outside the card's own corners, so they cover no name, mark or
+// number. A stack card is drawn at the table's card size and scaled up to be read:
+// `scale` undoes that, so its corners are the size they are on a table card.
 //
-// The numbers on a 128-high card: the arrow 22 px wide and 14 px tall, its
-// point 10 px above the card's top edge, bobbing 5 px up and back every 1.4 s;
-// the outline 2 px. Here in fractions of the card's height (--card-h), so they
-// scale with it. The bob moves by transform only and its glow is a still drop
-// shadow (composited, never repainted); with reduced motion the arrow stands
-// still (battlefield.css).
-//
-// A stack card is drawn at the table's card size and scaled up to be read
-// (the pile): `scale` undoes that for the pointer, so the arrow and outline on
-// a stack card are the size they are on a table card.
-//
-// On a card on the table (and one risen from a pile) the arrow stands INSIDE
-// its target, just under its name bar, within its outline (the owner's choice):
-// above it, it would cover the card in the row above when the rows touch. It
-// never covers the target's own marks: it starts right of the zZz, haste, the
-// pile's count and the gem; below the name bar and the tap mark's foot (its bob
-// included); left of nothing on the right; and the left column's roof steps
-// down below it (CardBadges `pointerRoof`). A stack card's pointer stays above.
+// A share of divided damage is a number bubble: inside a table card, under its name
+// bar (or the tap mark's foot), right of the zZz, haste and the pile's count, left of
+// the number banner; the left column's roof steps down below it (CardBadges
+// `shareRoof`). On a stack card or a life shield it stands above.
 
 import { NAME_BAR_H, sigilH, TAP_POKE } from "../sigils/SigilParts";
+import { CornerPiece, CORNERS } from "./Corners";
 
-/** How far above the card's top edge the arrow's point stands, of its height (canvas: 10 / 128). */
-export const POINTER_GAP = 10 / 128;
-/** The arrow's height, of the card's height (canvas: 14 / 128). */
-export const POINTER_H = 14 / 128;
-/** The arrow's width, of the card's height (canvas: 22 / 128). */
-export const POINTER_W = 22 / 128;
-
-/** The arrow's size follows the card up to a 160 px card (battlefield.css `--tp-h`). */
-const POINTER_CAP_PX = 160;
-/** Inside: the arrow's left edge, in card heights (right of the zZz's box, 0.295 + its border). */
-const POINTER_LEFT = 0.31;
-/** The bob's reach upward, of the arrow's own scale (battlefield.css bf-tpointer-bob: 5 / 128). */
-const POINTER_BOB = 0.039;
-/** Between the name bar (or the tap mark's foot) and the bob's highest point. */
-const POINTER_DROP = 0.015;
-/** The divided-damage share inside: its gap after the arrow, of the arrow's scale. */
-export const SHARE_GAP = 0.03;
-/** Its box, in card heights: the number bubble, 9 px text on a 90 px card ("10" fits), 1.3 lines, not its ring. */
+/** The bubble's left edge, in card heights, its ring after the zZz's box. */
+const SHARE_LEFT = 0.31;
+/** Its gap under the name bar (or the tap mark's foot). */
+const SHARE_DROP = 0.02;
+/** Its box, in card heights: 9 px text on a 90 px card ("10" fits), 1.3 lines, not its ring. */
 const SHARE_FONT = 0.1;
-/** The ring round the bubble, in px (--shadow-pile). */
-const SHARE_RING = 2;
 const SHARE_W = SHARE_FONT * 1.5;
 const SHARE_H = SHARE_FONT * 1.3;
-/** The share never stands higher than this: below the attack seal's foot (game.css .bf-marked-n). */
-const SHARE_TOP_MIN = 0.2;
+/** The ring round the bubble, in px (--shadow-pile). */
+const SHARE_RING = 2;
 
-/** The arrow's own scale on a card [drawnH] px tall, of that height. */
-function pointerScale(drawnH: number): number {
-  return drawnH > 0 ? Math.min(drawnH, POINTER_CAP_PX) / drawnH : 1;
+/** The bubble's top inside a card [drawnH] px tall, in card heights. */
+export function shareTop(drawnH: number): number {
+  return Math.max(NAME_BAR_H, sigilH(drawnH) - TAP_POKE) + SHARE_DROP + SHARE_RING / drawnH;
+}
+
+/** The share's box with its ring, in card heights from the card's top left (targetPointer.css draws it). */
+export function shareBox(drawnH: number): { x: number; y: number; w: number; h: number } {
+  const ring = SHARE_RING / drawnH;
+  return {
+    x: SHARE_LEFT,
+    y: shareTop(drawnH) - ring,
+    w: SHARE_W + 2 * ring,
+    h: SHARE_H + 2 * ring,
+  };
 }
 
 /**
- * The arrow's top inside a card [drawnH] px tall, in card
- * heights: under the name bar, or the tap mark's foot where a 20 px sigil
- * reaches lower (SigilParts.tapPlace), the bob's reach and a gap below.
- */
-export function pointerTop(drawnH: number): number {
-  const s = sigilH(drawnH);
-  return Math.max(NAME_BAR_H, s - TAP_POKE) + (POINTER_BOB + POINTER_DROP) * pointerScale(drawnH);
-}
-
-/**
- * The pointer's boxes inside its card, in card heights from the
- * card's top-left corner: the arrow (with its bob's reach) and, for divided
- * damage, the share. lines.css draws these numbers.
- */
-export function pointerBoxes(
-  drawnH: number,
-  share = false,
-): { name: string; x: number; y: number; w: number; h: number }[] {
-  const k = pointerScale(drawnH);
-  const top = pointerTop(drawnH);
-  const w = POINTER_W * k;
-  const out = [
-    {
-      name: "target pointer",
-      x: POINTER_LEFT,
-      y: top - POINTER_BOB * k,
-      w,
-      h: POINTER_H * k + POINTER_BOB * k,
-    },
-  ];
-  if (share)
-    out.push({
-      name: "divided damage share",
-      x: POINTER_LEFT + w + SHARE_GAP * k - SHARE_RING / drawnH,
-      y: Math.max(top, SHARE_TOP_MIN) - SHARE_RING / drawnH,
-      w: SHARE_W + (2 * SHARE_RING) / drawnH,
-      h: SHARE_H + (2 * SHARE_RING) / drawnH,
-    });
-  return out;
-}
-
-/** The pointer's foot inside a card [drawnH] px tall (the left column stays below it). */
-export function pointerFoot(drawnH: number, share = false): number {
-  return Math.max(...pointerBoxes(drawnH, share).map((b) => b.y + b.h));
-}
-
-/**
- * The pointer, drawn over the card's slot (absolute: the outline on the
- * card's edges, the arrow inside under the name; or above them on a stack
- * card). `theirs`: aimed by the other player's spell or ability, red. `share`:
- * its part of divided damage, beside the arrow. `scale`: the card's own drawn
- * scale (a stack card's), undone for the pointer. `drawnH`: the card's drawn
- * height, inside (where its tap mark's foot is).
+ * The corners, over the card's slot. `theirs`: aimed by the other player's spell or
+ * ability, red. `share`: its part of divided damage. `scale`: the card's own drawn scale
+ * (a stack card's), undone. `inside`: where the share stands. `drawnH`: the card's drawn
+ * height (where its tap mark's foot is).
  */
 export function TargetPointer({
   theirs = false,
@@ -127,15 +62,14 @@ export function TargetPointer({
   drawnH?: number | undefined;
   /**
    * A stack card under another shows only its top strip: the part of its height
-   * in sight, and the outline goes round that.
+   * in sight, and the corners go round that.
    */
   shown?: number | undefined;
 } = {}) {
   const style: Record<string, string | number> = {};
   if (scale !== 1 && scale > 0) style["--tp-scale"] = scale;
   if (shown !== undefined && shown > 0 && shown < 1) style["--tp-shown"] = shown.toFixed(4);
-  if (inside && drawnH !== undefined && drawnH > 0)
-    style["--tp-top"] = pointerTop(drawnH).toFixed(4);
+  if (inside && drawnH !== undefined && drawnH > 0) style["--tp-top"] = shareTop(drawnH).toFixed(4);
   return (
     <span
       className={`bf-tpointer${inside ? " bf-tpointer-inside" : ""}${theirs ? " bf-tpointer-theirs" : ""}`}
@@ -143,11 +77,12 @@ export function TargetPointer({
       data-pointer-at={inside ? "inside" : "above"}
       style={Object.keys(style).length > 0 ? style : undefined}
     >
-      <span className="bf-tpointer-outline" />
-      <span className="bf-tpointer-arrow" data-pointer-arrow="true">
-        <svg viewBox="0 0 22 14">
-          <path d="M0 0H22L11 14Z" />
-        </svg>
+      <span className="bf-tpointer-corners" data-pointer-corners="true">
+        {CORNERS.map(([across, down]) => (
+          <svg key={`${across}:${down}`} viewBox="0 0 30 30" preserveAspectRatio="xMinYMin">
+            <CornerPiece theirs={theirs} />
+          </svg>
+        ))}
       </span>
       {share !== undefined && (
         <span className="bf-tpointer-share" data-share={share}>

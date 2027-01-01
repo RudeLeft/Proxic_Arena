@@ -49,12 +49,8 @@
   /* Every arrow and mark is a still picture. */
   .bf-line-chip,
   .bf-line-thread,
-  .bf-fire,
-  .bf-fire-run,
-  .bf-beam,
-  .bf-beam-flow,
-  .bf-ripple-ring,
-  .bf-ripple-spark,
+  .bf-blade,
+  .bf-ribbon,
   .bf-tab-preview,
   .bf-stack-slot {
     animation: none;
@@ -76,10 +72,6 @@
   }
   .bf-line-chip {
     opacity: 1;
-  }
-  .bf-ripple-ring,
-  .bf-ripple-spark {
-    display: none;
   }
   .bf-attacked-life::before {
     transition: none;

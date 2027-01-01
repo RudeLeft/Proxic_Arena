@@ -30,10 +30,6 @@
   --c-attack-ink-rgb: 26 10 2;
   --c-block: #3aa8ff;
   --c-block-rgb: 58 168 255;
-  --c-block-tag: #2f6fae;
-  --c-block-tag-rgb: 47 111 174;
-  --c-block-ink: #eaf4ff;
-  --c-block-ink-rgb: 234 244 255;
   --c-theirs: #a81c1c;
   --c-theirs-rgb: 168 28 28;
   --c-theirs-text: #f47870;
@@ -260,8 +256,6 @@
   --c-gold-77b-rgb: 224 184 96;
   --c-gold-79: #e6bd6c;
   --c-gold-79-rgb: 230 189 108;
-  --c-gold-79b: #ffb547;
-  --c-gold-79b-rgb: 255 181 71;
   --c-gold-80b: #e9c27a;
   --c-gold-80b-rgb: 233 194 122;
   --c-gold-80c: #e8c547;
@@ -484,8 +478,6 @@
   --c-orange-14-rgb: 58 26 8;
   --c-orange-18: #3a2a18;
   --c-orange-18-rgb: 58 42 24;
-  --c-orange-33: #7a3d14;
-  --c-orange-33-rgb: 122 61 20;
   --c-orange-34: #6a4a2a;
   --c-orange-34-rgb: 106 74 42;
   --c-orange-36: #6b5130;
@@ -496,8 +488,6 @@
   --c-orange-45-rgb: 148 96 28;
   --c-orange-55: #c86a3a;
   --c-orange-55-rgb: 200 106 58;
-  --c-orange-63: #ff6a1c;
-  --c-orange-63-rgb: 255 106 28;
   --c-orange-66: #ff7a3d;
   --c-orange-66-rgb: 255 122 61;
   --c-orange-67: #e0905a;
@@ -536,8 +526,6 @@
   --c-red-46b-rgb: 216 22 43;
   --c-red-47: #c2453b;
   --c-red-47-rgb: 194 69 59;
-  --c-red-48: #d6380c;
-  --c-red-48-rgb: 214 56 12;
   --c-red-49b: #d0452a;
   --c-red-49b-rgb: 208 69 42;
   --c-red-49c: #c2532f;

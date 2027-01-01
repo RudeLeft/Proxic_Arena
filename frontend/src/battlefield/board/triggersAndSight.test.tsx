@@ -18,7 +18,6 @@ import { DISCARD_MS, SHOW_MS, SHOW_RISE_MS, SHOW_SCALE, besideTile } from "../mo
 import { ROWS, layoutOf, openReports } from "./reports";
 import { RevealTray } from "../windows/RevealTray";
 import { pileW } from "../plate/plate";
-import { POINTER_GAP, POINTER_H, POINTER_W } from "../casting/TargetPointer";
 import {
   TOP_HOLD_MS,
   TOP_RISE_MS,
@@ -842,7 +841,7 @@ describe("targeted: the pointer; pickable: the breath", () => {
     const target = c.querySelector(`[data-object-id="${ids[0]}"]`)!.closest(".bf-slot")!;
     const other = c.querySelector(`[data-object-id="${ids[1]}"]`)!.closest(".bf-slot")!;
     expect(target.querySelector('[data-pointer="theirs"]')).toBeTruthy();
-    expect(target.querySelectorAll("[data-pointer-arrow] svg")).toHaveLength(1);
+    expect(target.querySelectorAll("[data-pointer-corners] svg")).toHaveLength(4);
     expect(other.querySelector("[data-pointer]")).toBeNull();
   });
 
@@ -858,14 +857,10 @@ describe("targeted: the pointer; pickable: the breath", () => {
     expect(other.closest(".bf-slot")!.querySelector("[data-pointer]")).toBeNull();
   });
 
-  it("the pointer is no script animation (its bob is CSS), and is drawn with reduce motion too", () => {
+  it("the pointer is no script animation (its pulse is CSS), and is drawn with reduce motion too", () => {
     const c = render(board()).container;
     const pointer = c.querySelector<HTMLElement>("[data-pointer]")!;
     expect(calls.some((a) => pointer.contains(a.element))).toBe(false);
-    // The drawing's numbers on its 128-high card: a 22 x 14 arrow, 10 px above it.
-    expect(POINTER_W).toBeCloseTo(22 / 128, 5);
-    expect(POINTER_H).toBeCloseTo(14 / 128, 5);
-    expect(POINTER_GAP).toBeCloseTo(10 / 128, 5);
     still = true;
     const quiet = render(board()).container;
     expect(quiet.querySelector("[data-pointer]")).toBeTruthy();

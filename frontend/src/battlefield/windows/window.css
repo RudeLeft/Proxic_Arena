@@ -125,7 +125,7 @@
   border-color: var(--c-gold);
   box-shadow: var(--shadow-asking-ring);
 }
-/* The thin dashed gold line, from the
+/* The thin gold ribbon, from the
    window to its card. */
 .gs-far-line {
   position: absolute;
@@ -136,13 +136,6 @@
   z-index: var(--layer-decision);
   pointer-events: none;
   transition: opacity var(--t-120) ease;
-}
-.gs-far-line path {
-  fill: none;
-  stroke: var(--c-gold);
-  stroke-width: 2;
-  stroke-dasharray: 6 6;
-  stroke-linecap: round;
 }
 /* The owner's choice: as wide as its cards or its buttons need, with
    a least width for the words; the same space on both sides. */

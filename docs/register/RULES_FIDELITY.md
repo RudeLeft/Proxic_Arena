@@ -200,6 +200,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0316 | Closing things (Decision 203) | Presentation only: how windows close. A question the game asks is still answered, and a click outside never answers it | Faithful |
 | 0317 | What the 500 games change (Decision 204) | None changed. 601.2d (each target of a divided effect gets at least 1), 601.2f to 601.2h (a target whose cost can't be paid is not offered), 103.5c (the free mulligan), 103.6 (beginning with a card on the battlefield), 405 (the stack) | Faithful |
 | 0318 | The attack and block emblems (Decision 205) | None changed: how an attacking (508) or blocking (509) creature is marked | Faithful |
+| 0319 | The arrows, lines and number mark (Decision 206) | None changed: how attacking (508), blocking (509), targets (115) and the order you choose are drawn | Faithful |
 
 ## Summary
 

@@ -138,36 +138,13 @@
   background: var(--c-window-raised);
 }
 
-/* The owner's choice: a spell or ability on
-   the stack targets this player (or you chose them for your own spell): the
-   pointer bobs above the life shield (TargetPointer, sized as on a 96-high
-   card), and a thin outline follows the shield's own shape (still drop
-   shadows on its picture, nothing animated), in the item's owner's colour.
-   The pointer stands on the shield's top edge, never over the number. The
+/* The owner's choice: a spell or ability on the stack targets this player (or
+   you chose them for your own spell): the 4 corners stand round the life shield
+   at a full card's size (Corners.tsx LIFE_CORNER_OUT), never over the number. The
    breathing glow (choosable, not targeted) is its own. */
 .gs-life .bf-tpointer {
-  --card-h: 96px;
-}
-.gs-life .bf-tpointer-arrow {
-  bottom: calc(100% - 1px);
-}
-.gs-life .bf-tpointer-outline {
-  display: none;
-}
-.gs-life.gs-targeted .gs-life-shield,
-.gs-life.gs-chosen-target .gs-life-shield {
-  filter: var(--drop-life-shield-3) var(--drop-life-shield-3) var(--drop-life-shield-3);
-}
-.gs-life.gs-targeted-theirs .gs-life-shield {
-  filter: var(--drop-life-shield-4) var(--drop-life-shield-4) var(--drop-life-shield-4);
-}
-/* The player whose turn it is keeps their shield's light under the outline. */
-.gs-life-active.gs-targeted .gs-life-shield,
-.gs-life-active.gs-chosen-target .gs-life-shield {
-  filter: var(--drop-life-shield-3) var(--drop-life-shield-3) var(--drop-life-shield);
-}
-.gs-life-active.gs-targeted-theirs .gs-life-shield {
-  filter: var(--drop-life-shield-4) var(--drop-life-shield-4) var(--drop-life-shield);
+  --card-h: 193px;
+  --tp-out: -11px;
 }
 /* This player is already a chosen target. */
 .gs-life.gs-chosen-target {

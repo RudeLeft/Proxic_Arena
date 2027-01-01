@@ -32,6 +32,8 @@ import { UI_BASE_HEIGHT } from "./uiScale";
 import { useScreenTabOrder } from "./tabOrder";
 import { useStackRoll } from "./stackRoll";
 import { reducedMotion } from "../motion/reducedMotion";
+import { Ribbon } from "../casting/Arrows";
+import { DRAWN_H, quad, ribbon } from "../casting/bands";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { T } from "../look/lookValues";
 import { FanMoreView } from "./FanCards";
@@ -80,7 +82,7 @@ import {
   TETHER_MS,
   inCommandBox,
 } from "../motion/motion";
-import { fireArrow } from "../casting/fireArrow";
+import { bladeArrow } from "../casting/blade";
 import {
   arc,
   arcToRing,
@@ -2722,7 +2724,7 @@ export function Board({
   // put back, fading, outside React's lines (with reduced motion asked
   // for, it just goes).
   const linesRef = useRef<SVGSVGElement>(null);
-  // The aiming beam (AimPointer) draws into the one arrow SVG,
+  // The aiming ribbon (AimPointer) draws into the one arrow SVG,
   // in this group over the settled lines: one drawing, one level.
   const [aimLayer, setAimLayer] = useState<SVGGElement | null>(null);
   const leavingRef = useRef<SVGGElement>(null);
@@ -2917,13 +2919,7 @@ export function Board({
   // lane, buried the screen and stalled the page).
   const drawn = (id: string) => positions.get(id)?.item ?? id;
   const byKey = new Map<string, Line>();
-  const add = (
-    kind: LineKind,
-    from: string,
-    to: string,
-    route: Route | null,
-    aim?: { at: Point; r: number },
-  ) => {
+  const add = (kind: LineKind, from: string, to: string, route: Route | null) => {
     if (!route) return;
     const key = `${kind}:${drawn(from)}:${to.startsWith("player:") || to.startsWith("pile:") ? to : drawn(to)}`;
     const same = byKey.get(key);
@@ -2936,19 +2932,7 @@ export function Board({
         to,
         route,
         count: 1,
-        ...(aim ? { aim } : {}),
       });
-  };
-  // Where a pointer's ripple is: round a player's life shield
-  // (never over the number); on a card, on its picture.
-  const aimOf = (to: TargetRef, route: Route | null): { at: Point; r: number } | undefined => {
-    if (!route) return undefined;
-    if ("player" in to)
-      return { at: playerPoint(to.player, viewerSeat, where, g.around), r: lifeR + gap };
-    // On the card's picture, clear of its name and its type line.
-    const p = positions.get(to.object);
-    if (!p) return undefined;
-    return { at: pointOn(p.box, p.origin, 0.5, 0.42), r: g.cardH * 0.1 };
   };
   // A blocked attacker hits its blockers, not the player.
   // A blocker standing facing its attacker needs no block
@@ -2958,8 +2942,8 @@ export function Board({
   for (const slot of result?.slots ?? []) {
     if (slot.faces) for (const id of slot.ids) faced.set(id, slot.faces);
   }
-  // The owner's choice: ONE fire arrow per place
-  // attacked, from every unblocked attacker going there (one stud each, a
+  // The owner's choice: ONE steel blade per place
+  // attacked, from every unblocked attacker going there (each once, a
   // pile one card), their lines joined into one with one head.
   // A blocked one has none -- its fights are tied by the blue tether.
   // It shows as the attack is declared, then fades; pointing at
@@ -2988,23 +2972,23 @@ export function Board({
       "player" in group.to
         ? { ring: playerPoint(group.to.player, viewerSeat, where, g.around), r: lifeR + gap }
         : target && { card: target, gap };
-    const fire =
+    const blade =
       end &&
-      fireArrow(
+      bladeArrow(
         sources.map((id) => positions.get(id)!),
         end,
         g.cardH,
       );
-    if (!fire) continue;
+    if (!blade) continue;
     const key = `attack:${to}`;
     byKey.set(key, {
       key,
       kind: "attack",
       from: sources.join(" "),
       to,
-      route: fire.trunk,
+      route: blade.trunk,
       count: group.ids.length,
-      fire,
+      blade,
     });
   }
   // The owner's choice: each blocked attacker is tied to the blockers
@@ -3158,8 +3142,7 @@ export function Board({
       out: { x: -1, y: 0 },
     };
     for (const t of w.targets) {
-      const route = onto(start, t, undefined, box);
-      add("target", w.id, refKey(t), route, aimOf(t, route));
+      add("target", w.id, refKey(t), onto(start, t, undefined, box));
     }
   }
   // The owner's choice: no thread back to the permanent it came from:
@@ -3521,7 +3504,7 @@ export function Board({
           // The owner's choice: the ONE arrow drawing, over
           // every card: the table's, the stack's, the fans' and the hand's;
           // under the casting card, pop-outs, notices and every window. An
-          // arrow still goes round the stack. The aiming beam (AimPointer)
+          // arrow still goes round the stack. The aiming ribbon (AimPointer)
           // draws in here too.
           style={{ zIndex: LAYER.arrows }}
         >
@@ -3565,7 +3548,7 @@ export function Board({
           {effectViews({ effects, sizes })}
         </div>
         {tethers.length > 0 && (
-          // The gold line a stolen creature is pulled along.
+          // The gold ribbon a stolen creature is pulled along.
           <svg
             className="bf-tethers"
             width={g.width}
@@ -3576,7 +3559,7 @@ export function Board({
             }}
           >
             {tethers.map((t) => (
-              <path
+              <g
                 key={t.key}
                 // Gone when its own fade ends -- on the animation clock, so
                 // a hurry or a slowed clock keeps the line and the card it
@@ -3585,9 +3568,20 @@ export function Board({
                   if (event.animationName === "bf-tether-fade")
                     setTethers((list) => list.filter((x) => x.key !== t.key));
                 }}
-                pathLength={1}
-                d={`M${t.from.x} ${t.from.y} Q ${(t.from.x + t.to.x) / 2} ${Math.min(t.from.y, t.to.y) - g.cardH * 0.6} ${t.to.x} ${t.to.y}`}
-              />
+              >
+                <Ribbon
+                  shape={ribbon(
+                    quad(
+                      t.from,
+                      { x: (t.from.x + t.to.x) / 2, y: Math.min(t.from.y, t.to.y) - g.cardH * 0.6 },
+                      t.to,
+                    ),
+                    g.cardH,
+                  )}
+                  k={g.cardH / DRAWN_H}
+                  reduced={false}
+                />
+              </g>
             ))}
           </svg>
         )}

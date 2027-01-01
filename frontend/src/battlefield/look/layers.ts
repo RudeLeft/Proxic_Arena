@@ -27,8 +27,8 @@ export const LAYER = Object.freeze({
   fans: 9000,
   /** Both hands (`hand + i`), the enlarged reading card (`hand + 2000 + i`), cards leaving a hand. */
   hand: 10000,
-  /** ONE arrow drawing: settled blades, beams, ripples, swords, source threads AND the aiming
-   *  beam and tab preview. Over every card (the owner's choice: place 2); under the casting card,
+  /** ONE arrow drawing: settled blades, chains, ribbons AND the aiming
+   *  ribbon and tab preview. Over every card (the owner's choice: place 2); under the casting card,
    *  pop-outs, notices, prompts and every window (the owner's choice). */
   arrows: 13000,
   /** Flights and effects: stack cards leaving, strikes, fizzles, damage numbers and fight

@@ -1,50 +1,31 @@
-// The owner's choice: the one "chosen" mark: a faceted gold gem with its number
-// in the card-title lettering (1 = chosen first), popping in with a small burst
-// of golden light (game.css `.bf-gem`; still under reduced motion). The same
-// gem on a card on the battlefield, in the hand, on the stack, on a life total
-// and on a window's tile; the window says "1 of 2". A pick is never drawn like
-// a state: it is a gem, never a word tag.
+// The owner's choice: the one "chosen" mark ("gem" in the code): a small dark blue banner
+// with gold trim hanging from a gold bar, its number in the card-title lettering (1 = chosen
+// first). It unrolls as it comes (still under reduced motion). The same banner on a card on
+// the battlefield, in the hand, on the stack, on a life total and on a window's tile; the
+// window says "1 of 2". A pick is never drawn like a state, and never as a word tag.
 //
-// Chosen with no number (a target, a window's "Chosen"): the same gem with a
-// tick.
+// Chosen with no number (a target, a window's "Chosen"): the same banner with a tick.
 
 import { createContext, useContext } from "react";
 import { COLOUR } from "../look/colours";
+import { ensureSigilDefs } from "../sigils/SigilTile";
 
 /**
- * The owner's choice ("a: orange damage gem"): while damage is dealt
- * by clicking, every gem on the table is the damage gem: the same cut in
- * the damage colour (orange, Standard 2), its number the points given, and
- * a − that takes one back when pointed at. A gold gem means "chosen 1st";
- * an orange one "1 damage": the two are never shown together.
+ * The owner's choice: while damage is dealt by clicking, every banner on the table is the
+ * damage banner: its trim and number orange, its number the points given, and a − that takes
+ * one back when pointed at. Gold means "chosen 1st", orange "1 damage": never shown together.
  */
 export const GemTone = createContext<"gold" | "damage">("gold");
 
-/** The facets' fills, lit from the top left: gold, or the damage colour. */
-const FILLS = {
-  gold: [
-    COLOUR.gold53,
-    COLOUR.gold96,
-    COLOUR.gold91,
-    COLOUR.gold81,
-    COLOUR.gold60,
-    COLOUR.gold49,
-    COLOUR.gold,
-  ],
-  damage: [
-    COLOUR.orange42,
-    COLOUR.orange79,
-    COLOUR.orange72,
-    COLOUR.orange66,
-    COLOUR.orange55,
-    COLOUR.orange33,
-    COLOUR.attack,
-  ],
+const METAL = {
+  gold: `url(#bf-metal-gold) ${COLOUR.gold81b}`,
+  damage: `url(#bf-metal-damage) ${COLOUR.orange66}`,
 } as const;
 
-/** The gem's facets: an eight-sided cut, lit from the top left. */
-const OUTLINE = "M12 1.5 L19.4 4.6 L22.5 12 L19.4 19.4 L12 22.5 L4.6 19.4 L1.5 12 L4.6 4.6 Z";
-const TABLE = "M12 5.6 L16.5 7.5 L18.4 12 L16.5 16.5 L12 18.4 L7.5 16.5 L5.6 12 L7.5 7.5 Z";
+/** The cloth, its foot a point, from the bar down. */
+const TRIM = "M-15 -24H15V12L0 24L-15 12Z";
+const CLOTH = "M-11.5 -24H11.5V10L0 19.5L-11.5 10Z";
+const FOLD = "M-11.5 -24H-4V16L-11.5 10Z";
 
 export function PickGem({
   n,
@@ -52,40 +33,53 @@ export function PickGem({
 }: {
   /** Its number (1 = chosen first); none: a tick. */
   n?: number | undefined;
-  /** Where it sits on its card (game.css): the battlefield's top left, the hand's top middle. */
+  /** Where it sits on its card (game.css): the battlefield's top right, the hand's top middle. */
   corner?: "top-left" | "top" | undefined;
 }) {
   const tone = useContext(GemTone);
-  const [edge, rim, top, left, right, bottom, table] = FILLS[tone];
+  ensureSigilDefs();
+  const metal = METAL[tone];
   return (
     <span
       className={`bf-gem${corner ? ` bf-gem-${corner}` : ""}${tone === "damage" ? " bf-gem-damage" : ""}`}
       data-gem={n ?? "tick"}
       data-gem-tone={tone === "damage" ? "damage" : undefined}
     >
-      <svg viewBox="0 0 24 24">
-        <path d={OUTLINE} fill={edge} stroke={rim} strokeWidth="1.2" />
-        <path d="M12 1.5 L19.4 4.6 L16.5 7.5 L12 5.6 L7.5 7.5 L4.6 4.6 Z" fill={top} />
-        <path d="M1.5 12 L4.6 4.6 L7.5 7.5 L5.6 12 Z" fill={left} />
-        <path d="M22.5 12 L19.4 19.4 L16.5 16.5 L18.4 12 Z" fill={right} />
-        <path d="M12 22.5 L4.6 19.4 L7.5 16.5 L12 18.4 L16.5 16.5 L19.4 19.4 Z" fill={bottom} />
-        <path d={TABLE} fill={table} />
-      </svg>
-      {n !== undefined ? (
-        <b>{n}</b>
-      ) : (
-        <svg className="bf-gem-tick" viewBox="0 0 24 24">
+      <svg viewBox="-21 -29.5 42 55.5">
+        <path
+          d={TRIM}
+          fill={COLOUR.slate4}
+          stroke={COLOUR.slate4}
+          strokeWidth="4"
+          strokeLinejoin="round"
+        />
+        <path d={TRIM} fill={metal} />
+        <path d={CLOTH} fill={COLOUR.blue20} />
+        <path d={FOLD} fill={COLOUR.white} fillOpacity=".07" />
+        <rect
+          x="-19"
+          y="-28"
+          width="38"
+          height="6"
+          rx="3"
+          fill={metal}
+          stroke={COLOUR.slate4}
+          strokeWidth="1.5"
+        />
+        {n === undefined && (
           <path
-            d="M7.5 12.5l3 3 6-6.5"
+            className="bf-gem-tick"
+            d="M-7 -2L-2 3L8 -9"
             fill="none"
-            stroke={COLOUR.mainInk}
-            strokeWidth="2.6"
+            stroke={COLOUR.gold91}
+            strokeWidth="4"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-        </svg>
-      )}
-      {/* Pointing at a damage gem shows a − that takes one point back. */}
+        )}
+      </svg>
+      {n !== undefined && <b>{n}</b>}
+      {/* Pointing at a damage banner shows a − that takes one point back. */}
       {tone === "damage" && (
         <i className="bf-gem-minus" data-gem-minus="">
           −

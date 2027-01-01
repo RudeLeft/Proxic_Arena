@@ -326,9 +326,7 @@ test("states as sigils with their notes; the blue block tether; a chosen name; f
         [A2, [B3]],
       ] as const) {
         const shield = (await page
-          .locator(
-            `[data-block-tether][data-attacker="${attacker}"] .bf-block-tether-shield circle`,
-          )
+          .locator(`[data-block-tether][data-attacker="${attacker}"] .bf-block-tether-shield`)
           .first()
           .boundingBox())!;
         const sc = { x: shield.x + shield.width / 2, y: shield.y + shield.height / 2 };

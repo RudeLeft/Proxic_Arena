@@ -6,9 +6,7 @@
 
 import type { ReactNode } from "react";
 import { COLOUR as C } from "../look/colours";
-
-const stops = (list: readonly (readonly [number, string])[]) =>
-  list.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("");
+import { stops } from "../look/metals";
 
 /** The two emblems' gradients, beside the tiles' own. */
 export function combatDefsMarkup(): string {

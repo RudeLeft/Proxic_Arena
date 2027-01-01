@@ -12,20 +12,6 @@
   visibility: hidden;
 }
 
-/* A slow glint running down the beam. Only opacity animates in CSS; the travel is the SVG's. */
-.bf-beam-glint-dot {
-  opacity: 0;
-  animation: bf-beam-glint var(--t-2200) ease-in-out infinite;
-}
-@keyframes bf-beam-glint {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  50% {
-    opacity: 1;
-  }
-}
 /* Pointing at a stack card: its source and its targets glow gold. Nothing dims.
    The owner's choice: they glow where they are; they do not lift (they would
    snap back down as it resolves). */
@@ -36,7 +22,7 @@
   z-index: var(--inside-mid);
   transition: box-shadow calc(var(--t-180) * var(--pa-pace, 1)) ease-out;
 }
-/* A lit target's arrow stays over its card. */
+/* A lit target's corners stay over its card. */
 .bf-tpointer:has(+ .bf-card.bf-lifted) {
   z-index: var(--inside-high);
 }
@@ -148,9 +134,6 @@
   box-shadow: var(--shadow-peek-card);
 }
 @media (prefers-reduced-motion: reduce) {
-  .bf-beam-glint {
-    display: none;
-  }
   .bf-card.bf-lifted,
   .gs-cast-xmed {
     transition: none;

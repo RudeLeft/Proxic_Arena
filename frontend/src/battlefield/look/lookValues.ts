@@ -172,8 +172,6 @@ export const SHADOW = list({
   fightWardring: `0 0 8px ${COLOUR.blue79}`,
   focusVisible: `0 0 0 5px ${tint(COLOUR.focusHalo, 0.7)}`,
   gem: `0 0 10px ${tint(COLOUR.goldEdge, 0.8)}`,
-  gemAfter: `0 0 0 2px ${tint(COLOUR.gold87, 0.8)}`,
-  gemDamageAfter: `0 0 0 2px ${tint(COLOUR.attackGlow, 0.8)}`,
   ghostStackCard: `0 0 0 2px ${COLOUR.gold81b}, 0 0 26px 8px ${tint(COLOUR.gold74, 0.6)}`,
   knownFace: `0 0 0 1px ${COLOUR.black}, 0 6px 16px ${tint(COLOUR.black, 0.6)}`,
   libtop: `0 2px 6px ${tint(COLOUR.black, 0.6)}`,
@@ -264,7 +262,6 @@ export const SHADOW = list({
 
 /** Text shadows: `--text-shadow-<name>`. */
 export const TEXT_SHADOW = list({
-  gemB: `0 1px 0 ${tint(COLOUR.gold96, 0.7)}`,
   life: `0 1px 2px ${tint(COLOUR.black, 0.9)}, 0 0 6px ${tint(COLOUR.black, 0.6)}`,
   mode: `0 1px 2px ${COLOUR.black}`,
   number: `0 0 3px ${COLOUR.black}, 0 2px 8px ${COLOUR.black}`,
@@ -294,8 +291,6 @@ export const DROP = list({
   lifeHit: `drop-shadow(0 0 8px ${COLOUR.red57})`,
   lifeShield: `drop-shadow(0 0 4px ${tint(COLOUR.gold81b, 0.95)})`,
   lifeShield2: `drop-shadow(0 0 10px ${COLOUR.gold87})`,
-  lifeShield3: `drop-shadow(0 0 0.5px ${COLOUR.goldEdge})`,
-  lifeShield4: `drop-shadow(0 0 0.5px ${COLOUR.theirs})`,
   poisonClosed: `drop-shadow(0 0 14px ${tint(COLOUR.green83, 0.9)})`,
   poisonPulse: `drop-shadow(0 0 10px ${COLOUR.gain})`,
   revealMarkImg: `drop-shadow(0 6px 10px ${tint(COLOUR.black, 0.55)})`,
@@ -303,7 +298,6 @@ export const DROP = list({
   shieldGlow: `drop-shadow(0 0 12px ${COLOUR.gold81b})`,
   strikePath: `drop-shadow(0 0 4px ${COLOUR.gold})`,
   strikeTheirsPath: `drop-shadow(0 0 4px ${COLOUR.theirs})`,
-  tethersPath: `drop-shadow(0 0 4px ${tint(COLOUR.gold, 0.7)})`,
   vortexPipImg: `drop-shadow(0 0 10px ${tint(COLOUR.gold89, 0.55)})`,
 });
 

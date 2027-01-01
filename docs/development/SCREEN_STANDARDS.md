@@ -30,7 +30,7 @@ window title quoted below in small letters is drawn in main words: "Keep This Ha
    hand, arrows, flights and effects, player marks, rail pop-outs, casting, notices, prompts, replay, report windows,
    decision windows, game-state windows (result, pause, away), gear, chat, close-ups, loading, dev-only. Marks on a card
    are part of the card.
-3. **Where the special pieces go:** the aiming beam and the settled arrows are one drawing on one level. What opens from
+3. **Where the special pieces go:** the aiming ribbon and the settled arrows are one drawing on one level. What opens from
    a plate (status list, watching list, "This turn" list, known cards, dungeon map) is drawn through a portal, above
    cards, arrows and the stack. The pause and result windows share the away window's level. The turn sweep and the
    "nothing to do" note are on the notices' level. The Report dialog is on the close-ups' level. No unused layer number
@@ -57,7 +57,7 @@ window title quoted below in small letters is drawn in main words: "Keep This Ha
 9. **Protections:** work on layers never touches `layout()` or a card's transform, and is measured for redraws and
    loading before and after. Check it on the real screen from both seats, and with a targeted jump check on the Lab
    scenarios that open a status list, aim a spell, fight and venture. The real-screen check covers: an arrow over a
-   battlefield, stack, hand and fan card; the beam before and after the click; arrows past the plates while a dungeon
+   battlefield, stack, hand and fan card; the ribbon before and after the click; arrows past the plates while a dungeon
    map steps; the target sign on a battlefield and a pile-fan card; a card leaving under or over arrows; marks on and
    beside a card; arrows under every window and pop-out; the arrows during a replay.
 10. **Not changed by this standard:** the arrows' and pay marks' looks and timing, the away window, the casting card, the
@@ -105,10 +105,10 @@ window title quoted below in small letters is drawn in main words: "Keep This Ha
 
    | Colour | Means | On |
    |---|---|---|
-   | Gold | You can click or choose it | Choosable and playable cards, the act button, a window's main answer, your aim and your target gem (the gold gem with a tick), "Your turn" and the step now |
+   | Gold | You can click or choose it | Choosable and playable cards, the act button, a window's main answer, your aim and your target corners and number banner (dark blue, gold trim), "Your turn" and the step now |
    | Orange | Attack and damage | The attack sword, attacker glow, the attacking emblem (a steel sword with orange enamel), the attacked life circle, damage numbers, the act button while choosing attackers, any side button with a sword |
-   | Blue | Block | The block tether, a block line where a blocker is not in line, the blocking emblem (a steel shield with blue enamel), the blocker's glow, the act button while choosing blockers, any side button with a shield. Paying from the hand never borrows it |
-   | Dark red | The other player's | Their aim, the target pointer on what their stack item aims at, their stack card's edge, the ring while they choose, their source lit on the table. Their words are a lighter red that reads on a dark window |
+   | Blue | Block | The block chain, a block line where a blocker is not in line, the blocking emblem (a steel shield with blue enamel), the blocker's glow, the act button while choosing blockers, any side button with a shield. Paying from the hand never borrows it |
+   | Dark red | The other player's | Their aim, the corners round what their stack item aims at, their stack card's edge, the ring while they choose, their source lit on the table. Their words are a lighter red that reads on a dark window |
    | Dark violet | Something you lose | Picked to discard or sacrifice, the Discard act button, the can't / must sigil rims, a nearly empty library (3 or fewer: a light violet edge and number), an empty library (the full violet) |
    | Green | Gains and growth | Life gained, +1/+1, power and toughness up, a player back |
    | Ice | Protection | Shield, ward, prevented damage, phased out |
@@ -360,11 +360,11 @@ Binding on every battlefield question, window and choice, now and in future.
      card), not its upright box.
    - The action pop-up follows the same rule.
 2. **One choosing look,** the same on cards, life totals, stack cards and window tiles: soft gold glow = choosable; gold
-   edge + a **gold gem** number = chosen, "N of M" in the window; no glow + a reason on pointing = can't. A second click
+   edge + a **number banner** (dark blue, gold trim; a tick when order means nothing) = chosen, "N of M" in the window; no glow + a reason on pointing = can't. A second click
    takes back, targets and undoable mana included; mana that can't be undone says why.
    - **Except a card tapped to pay mana:** a land, mana rock or mana creature, and a creature or artifact tapped to help
-     pay a cost's mana (Convoke, Improvise, Waterbend), shows the tap sign and no numbered gem. The Done button stays. The
-     tap sign is the one grey tap mark (Standard 6 item 8). The numbered gem is only where order or count matters:
+     pay a cost's mana (Convoke, Improvise, Waterbend), shows the tap sign and no number banner. The Done button stays. The
+     tap sign is the one grey tap mark (Standard 6 item 8). The number banner is only where order or count matters:
      targets, sacrifice and discard picks, attackers and blockers being chosen, ordering windows, damage.
    - **A choosable life shield** has no square box: a gold glow follows the shield's own outline, about twice a card's
      brightness at its peak, one breath every 1.8 s with the shield swelling about 8% and back. With reduced motion a
@@ -375,7 +375,7 @@ Binding on every battlefield question, window and choice, now and in future.
 3. **Confirming:** one pick = the click answers. Several or "up to" = Done with the count, never automatic. One decline,
    named for the effect, only for a "may". Cancel only where legal, saying what comes back; no Cancel on a mandatory
    trigger. A "may" is asked once. Never auto-choose (the countdown and auto-pass stay), with 2 exceptions of
-   the owner's: a required choice with 1 answer you can see is made for you, its card in the gold gem first; crewing ends at
+   the owner's: a required choice with 1 answer you can see is made for you, its card under the banner first; crewing ends at
    enough power. "Always This Order" repeats your own order for the rest of that game. A "you may" trigger with a target
    keeps the rules' order: the target when it goes on the stack, the one "no" when it resolves.
    - **A starting bid:** the caster must open (0 is allowed); only topping the bid is optional. The question has no Pass
@@ -383,18 +383,18 @@ Binding on every battlefield question, window and choice, now and in future.
    - **Choose X** opens at 0 too; "Most you can pay" sets the most. Nothing is sent until the button is pressed.
 4. **Table or window:** cards on the table are chosen on the table (targets, costs, attackers, blockers, damage). Hidden
    cards, ordering, modes, numbers, names, dice, piles, scry and yes/no stay windows. Damage and divided damage: click a
-   card to add 1, shown as an **orange damage gem**; − on a gem takes one back; Start over; Done only when all is
+   card to add 1, shown as an **orange damage banner**; − on a banner takes one back; Start over; Done only when all is
    assigned; the game checks it.
 5. **The waiting player:** the card ringed and the right card named; unfinished picks private until sent. **The ring** is
    the other player's dark red, and there is none on a card shown on the stack or on the card they are casting. **No
-   target pointer ahead of the table:** never while their cast is still hidden on its way, never on their targets before
+   target corners ahead of the table:** never while their cast is still hidden on its way, never on their targets before
    they are sent.
 6. **Wrong clicks:** a shake, then the game's reason at the card; picks kept. When the game gives no reason: "Wait for
    your turn to act" while the other player has the move; "This card can't do anything right now" on your own move.
 7. **Action button and keys:** no misleading words while a window holds the answer. Enter = main button, Escape =
    decline, cancel or start over; no number keys. Escape presses every window's "no": an optional cost's "No" and a "Pass"
    too; a "Done" is not one.
-8. **Ordering:** click pictures in turn in a window, gold gem numbers, take back from a number on, Start over, Done when
+8. **Ordering:** click pictures in turn in a window, banner numbers, take back from a number on, Start over, Done when
    all are numbered.
 9. **Rules safety:** the game alone decides legality, counts and refunds. Nothing is skipped, chosen for the player,
    hidden or re-timed. Hidden cards stay hidden. Standards 1-3 apply.
@@ -431,7 +431,7 @@ Binding on every battlefield question, window and choice, now and in future.
     keeps its stickers: the choosing window. **Sheets on the plate:** a player with sheets has a Stickers row; a click
     shows them to either player, the used ones marked, to look at only. The player selects no sheets: a sticker deck gets
     10 of the 48 from Arena at random, the game dealing 3 (CR 123.2a).
-13. **Attacking and blocking on the board:** a fire arrow follows the mouse from the attackers you pick and snaps to what
+13. **Attacking and blocking on the board:** a steel blade with an orange middle follows the mouse from the attackers you pick and snaps to what
     you point at. Several going to one place join in smooth curves into one arrow with one head. After you choose it
     strikes, then fades; pointing at an attacker shows it again. Blocking is the same, in blue. Tapping lands never moves
     your other permanents: the tapped lands overlap each other, and the row tidies at your next untap. No zZz on an
@@ -472,10 +472,10 @@ UI-013).
    where the board says its card is, or is gone at once when the board puts it nowhere. The stack-fade check allows only
    the exceptions it names (`ALLOWED` in `ci/look/check-stack-fades.mjs`).
 3. **Answering a stack item:** the big card floats beside the stack, never over it or its caption, with an aim line to the
-   target while choosing. After landing the target wears the target pointer (item 5).
+   target while choosing. After landing the target wears the target corners (item 5).
 4. **No fades, no jumps, one size:** pointing over the stack fades nothing and brings nothing forward. The big card steps
    aside only when a stack card must be chosen. The stack keeps one size for both players.
-5. **A readable pile:** **no line of words on a stack card.** What an item aims at is shown by the target pointer and
+5. **A readable pile:** **no line of words on a stack card.** What an item aims at is shown by the target corners and
    outline and named by the Next label (item 6). No item is hidden: on a long stack the name strips behind the front card
    roll, the front card staying (`stackRoll.ts`; Standard 2 item 19). The other player's items have a **dark red** edge.
    - **The X coin** is over the stack card's top-right corner, its outer edge 8 px (1080 units) short of the side column;
@@ -486,13 +486,12 @@ UI-013).
      heading, its chosen modes). A card with no picture keeps its plain face. Nothing marks a trigger tucked behind its
      own spell.
    - **No whose-only line:** an item that aims at nothing says so nowhere; its edge and the Next label say whose it is.
-   - **The target pointer, no beams:** nothing is drawn from a stack item to what it targets, and no numbered pointers.
-     The target wears a small glowing arrow bobbing just above it and a thin outline, in the item's owner's colour (gold
-     yours, dark red theirs): always the front item's targets, a lower item's instead while it is pointed at; above a
-     player's life shield; above a stack card a counterspell aims at. The targets you choose for your own spell wear it
-     gold. With reduced motion the arrow does not bob. **On a table card the arrow stands inside the target:** just under
-     its name bar, within its outline, never over the card in the row above nor over the target's own sigils or gems. The
-     pointer above a stack card may sit on the card behind.
+   - **The target corners, no lines:** nothing is drawn from a stack item to what it targets, and no numbered pointers.
+     4 corners close in round the target and stay, in the item's owner's colour (gold yours, red theirs): always the
+     front item's targets, a lower item's instead while it is pointed at; round a player's life shield; round a stack
+     card a counterspell aims at. The targets you choose for your own spell wear them gold. They hug the card's own
+     corners and turn with it, so they cover no name, mark or number. With reduced motion they stand still. Only while
+     you choose does a line show: a gold ribbon from the card being cast to where you point.
    - **No source thread:** no dotted thread from a stack item to the card it came from; pointing at the stack item lights
      its source in the item's owner's colour.
 6. **The Next label:** on the plate column under the act button, never over a card: a small "Next", the spell or ability in
@@ -543,8 +542,8 @@ UI-013).
 
 Binding on every card on the battlefield, its close-up and the player plates, now and in future (AGENTS UI-014).
 
-1. **Names:** ability sigils, state sigils and player sigils; counters; aim marks (the gold gem for picks; the target
-   pointer, gold yours and dark red theirs); attachment tabs. A pick is never called or drawn like a state.
+1. **Names:** ability sigils, state sigils and player sigils; counters; aim marks (the number banner for picks; the target
+   corners, gold yours and red theirs); attachment tabs. A pick is never called or drawn like a state.
 2. **At a glance:** every combat ability and every can't / must state shows all the time, printed or given. Haste shows
    only on the turn it matters, where the zZz would be. Abilities that matter at one moment share one "more abilities"
    sigil with a number; its note is titled "Other abilities", no count, and names each.
@@ -567,7 +566,7 @@ Binding on every card on the battlefield, its close-up and the player plates, no
      it. On cards the simple tile (emblem 80% of the sigil); in the close-up and the pointing note the full tile. The rows
      on a player's plate (item 7) wear the same tile.
    - **Attacking and blocking** have no tile: a steel sword with orange enamel and a steel shield with blue enamel, a quarter of the card's
-     height (48 px on a full-size card), between the left column and the pick gem.
+     height (48 px on a full-size card), between the left column and the number banner.
    - **What a protection holds:** a protection or hexproof sigil holds what it names: a colour's mana symbol inside the
      ivory shield; a claw for creatures, a gear for artifacts, a star for everything. **Hexproof** is a hexagon with a
      crossed-out aim mark; **ward** a dome barrier with a coin.
@@ -604,16 +603,16 @@ Binding on every card on the battlefield, its close-up and the player plates, no
    - **The sideboard:** a Sideboard pile on the player's own plate only, in the one row of piles. A chosen companion waits
      as a small face-up card beside its player's plate, seen by both; clicking it pays {3} to put it into the hand.
 8. **No words across cards:** attacking and blocking are state sigils in the middle strip; every other state is a sigil in
-   the left column; a target and a chosen card wear gold gems.
+   the left column; a target wears corners and a chosen card a banner.
    - **Tapped:** one grey tap mark on the top-left corner of every tapped card, however it was tapped, never over another
-     mark; no gold tap sign on a table card. Its picture is the owner's Tapped.svg inside the silver tile. The gem stands
-     on the picture, off the name bar, at the picture's right, 0.19 of the card's height.
+     mark; no gold tap sign on a table card. Its picture is the owner's Tapped.svg inside the silver tile. The
+     number banner hangs from the name bar at the picture's right, 0.19 of the card's height wide and 0.251 tall.
    - **The "seen" eye** sits on the cut-corner tile like every other card mark, no ring.
    - **The pile fan's marks:** foretold, plotted and usable-from-there wear the same tile, bone rim, the seen eye's size;
      the suspend teal count stays. **Its last place** is an "Open Pile" card, no count; its note, "Also playable", names
      each card behind it.
-9. **Blocks:** blockers line up with their attacker. **The blue tether:** a short blue line from the foot of each blocker
-   curves to its attacker, the lines of one fight meeting at one small blue shield in the gap just above the attacker,
+9. **Blocks:** blockers line up with their attacker. **The chain:** a steel chain from the foot of each blocker
+   curves to its attacker, the chains of one fight meeting at one small steel shield in the gap just above the attacker,
    never over a card's name; the same for one, two or three blockers, on either side. **The 28 px block gap:** while
    blocks are set, each fight's blockers and its attacker glide apart to about a 28 px gap (12 px otherwise), using only
    spare room, and glide back after combat. **Borrowed cards:** they cross to their controller's side and back; a violet

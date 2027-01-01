@@ -104,7 +104,7 @@
     scale: 0.4;
   }
 }
-/* Pulled across: a gold line from the spell to the
+/* Pulled across: a gold ribbon from the spell to the
    creature, which is pulled along it gold-edged and lands with a pulse. */
 .bf-tethers {
   position: absolute;
@@ -114,31 +114,22 @@
   z-index: var(--layer-light);
   overflow: visible;
 }
-.bf-tethers path {
-  fill: none;
-  stroke: var(--c-gold);
-  stroke-width: calc(var(--card-h) * 0.028);
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  filter: var(--drop-tethers-path);
+.bf-tethers > g {
   animation:
-    bf-tether-draw calc(var(--tether-ms, var(--t-260)) * var(--pa-catch-up, 1)) ease-out both,
+    bf-tether-show calc(var(--tether-ms, var(--t-260)) * var(--pa-catch-up, 1)) ease-out both,
     bf-tether-fade calc(var(--pull-ms, var(--t-560)) * var(--pa-catch-up, 1)) ease-in
       calc(var(--tether-ms, var(--t-260)) * var(--pa-catch-up, 1)) both;
 }
-@keyframes bf-tether-draw {
-  to {
-    stroke-dashoffset: 0;
+@keyframes bf-tether-show {
+  from {
+    opacity: 0;
   }
 }
 @keyframes bf-tether-fade {
   from {
-    stroke-dashoffset: 0;
     opacity: 1;
   }
   to {
-    stroke-dashoffset: 0;
     opacity: 0;
   }
 }

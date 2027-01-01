@@ -385,7 +385,7 @@ describe("item 9 · the life shield follows the stack card pointed at", () => {
     // Bob's Shock -- the red pointer above Alice's shield.
     expect(shield().className).toContain("gs-targeted-theirs");
     expect(shield().querySelector("[data-pointer]")!.getAttribute("data-pointer")).toBe("theirs");
-    expect(shield().querySelector("[data-pointer] [data-pointer-arrow]")).toBeTruthy();
+    expect(shield().querySelector("[data-pointer] [data-pointer-corners]")).toBeTruthy();
   });
 
   it("Alice's own Shock at Bob, in front: a gold pointer above Bob's shield, none on hers", () => {
@@ -405,12 +405,9 @@ describe("item 9 · the life shield follows the stack card pointed at", () => {
     expect(shield(2).querySelector("[data-pointer]")!.getAttribute("data-pointer")).toBe("mine");
     expect(shield(2).className).not.toContain("gs-targeted-theirs");
     expect(shield(1).querySelector("[data-pointer]")).toBeNull();
-    // The shield's outline and the pointer's look: no pulsing glow any more.
+    // The corners are its mark: no pulsing glow any more.
     const css = withLookTokens(gameText("game.css"));
     expect(css).not.toMatch(/gs-life-targeted/);
-    expect(css).toMatch(
-      /\.gs-life\.gs-targeted-theirs \.gs-life-shield \{\s*filter: drop-shadow\(0 0 0\.5px var\(--c-theirs\)\)/,
-    );
   });
 });
 

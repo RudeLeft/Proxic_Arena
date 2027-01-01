@@ -384,7 +384,7 @@ describe("Board movement", () => {
       .querySelector(`[data-object-id="${stolen.id}"]`)!
       .closest(".bf-slot")!;
     expect(slot.classList.contains("bf-pulled")).toBe(true);
-    expect(view.container.querySelectorAll(".bf-tethers path")).toHaveLength(1);
+    expect(view.container.querySelectorAll(".bf-tethers .bf-ribbon")).toHaveLength(1);
     const pull = calls.find((c) => c.element === slot)!;
     expect(asTransform(pull.frames.at(-1)!.transform)).toBe((slot as HTMLElement).style.transform);
     // It leans into the turn mid-flight.
@@ -433,7 +433,7 @@ describe("Board movement", () => {
     view.rerender(board([...cards, { ...gear, attachedTo: a.id }], n));
     const ghost = view.container.querySelector(`[data-ghost-of="${gear.id}"]`)!;
     expect(ghost.getAttribute("data-chained")).toBe("true");
-    expect(view.container.querySelectorAll(".bf-tethers path")).toHaveLength(1);
+    expect(view.container.querySelectorAll(".bf-tethers .bf-ribbon")).toHaveLength(1);
     const tab = view.container.querySelector(`.bf-tag[data-object-id="${gear.id}"]`)!;
     expect(tab.classList.contains("bf-tab-arrive")).toBe(true);
     expect(tab.closest(".bf-slot")!.classList.contains("bf-clink")).toBe(true);
@@ -912,10 +912,9 @@ describe("Board lines and effects", () => {
       LIFE_R * g.height + TIP_GAP * g.cardH,
       0,
     );
-    // A stud on each attacker, one body, one arrowhead.
-    expect(line.querySelectorAll(".bf-fire-stud")).toHaveLength(2);
-    expect(line.querySelectorAll(".bf-fire-head")).toHaveLength(1);
-    expect(line.querySelectorAll(".bf-fire-body")).toHaveLength(1);
+    // From each attacker, one body, one head.
+    expect(line.querySelector<SVGElement>(".bf-blade")!.dataset.cards).toBe("2");
+    expect(line.querySelectorAll(".bf-blade-head")).toHaveLength(1);
     // The Goblin token's arrow at The Wandering Emperor: always drawn, and
     // no part of it is on the planeswalker's card.
     const walker = c.querySelector<SVGGElement>('[data-line="attack"][data-to="card:215"]')!;
@@ -930,32 +929,12 @@ describe("Board lines and effects", () => {
     const x1 = Math.max(...corners.map((p) => p.x));
     const y0 = Math.min(...corners.map((p) => p.y));
     const y1 = Math.max(...corners.map((p) => p.y));
-    // Along the body (its cubic pieces), and the head's corners.
-    const n = [
-      ...walker
-        .querySelector(".bf-fire-body")!
-        .getAttribute("d")!
-        .matchAll(/-?[\d.]+/g),
-    ].map((m) => Number(m[0]));
-    const pts: number[][] = [];
-    for (let i = 0; i + 7 < n.length; i += 8)
-      for (let k = 0; k <= 20; k++) {
-        const t = k / 20;
-        const u = 1 - t;
-        const at = (o: number) =>
-          u * u * u * n[i + o]! +
-          3 * u * u * t * n[i + o + 2]! +
-          3 * u * t * t * n[i + o + 4]! +
-          t * t * t * n[i + o + 6]!;
-        pts.push([at(0), at(1)]);
-      }
-    const head = [
-      ...walker
-        .querySelector(".bf-fire-head")!
-        .getAttribute("d")!
-        .matchAll(/(-?[\d.]+) (-?[\d.]+)/g),
-    ];
-    for (const m of head) pts.push([Number(m[1]), Number(m[2])]);
+    // Every point of its outline, the head's included.
+    const body = walker.querySelector(".bf-blade-body")!.getAttribute("d")!;
+    const pts = [...body.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [
+      Number(m[1]),
+      Number(m[2]),
+    ]);
     expect(pts.length).toBeGreaterThan(20);
     for (const [x, y] of pts) {
       const inside = x! > x0 + 1 && x! < x1 - 1 && y! > y0 + 1 && y! < y1 - 1;
@@ -971,7 +950,7 @@ describe("Board lines and effects", () => {
   type P = { x: number; y: number };
   function curve(d: string): P[] {
     const n = [...d.matchAll(/-?[\d.]+/g)].map((m) => Number(m[0]));
-    expect(d, "M x y C x y x y x y").toMatch(/^M[-\d. ]+C[-\d. ]+$/);
+    expect(d, "M x y C x y x y x y").toMatch(/^M[-\d. ]+C[-\d., ]+$/);
     const [x0, y0, x1, y1, x2, y2, x3, y3] = n as [
       number,
       number,
@@ -1016,7 +995,6 @@ describe("Board lines and effects", () => {
   const blockTethers = (c: Element) =>
     [...c.querySelectorAll<SVGGElement>("[data-block-tether]")].map((m) => {
       const shield = m.querySelector<SVGGElement>(".bf-block-tether-shield");
-      const circles = [...(shield?.querySelectorAll("circle") ?? [])];
       return {
         el: m,
         attacker: m.dataset.attacker!,
@@ -1026,16 +1004,13 @@ describe("Board lines and effects", () => {
         lines: [...m.querySelectorAll<SVGPathElement>(".bf-block-tether-line")].map((l) => ({
           blocker: l.dataset.blocker!,
           points: curve(l.getAttribute("d")!),
-          width: Number(l.getAttribute("stroke-width")),
           colour: l.getAttribute("stroke"),
         })),
+        links: m.querySelectorAll(".bf-block-tether-link").length,
         shields: m.querySelectorAll(".bf-block-tether-shield").length,
-        cx: Number(circles[0]?.getAttribute("cx")),
-        cy: Number(circles[0]?.getAttribute("cy")),
-        halo: Number(circles[0]?.getAttribute("r")),
-        r: Number(circles[1]?.getAttribute("r")),
-        rim: circles[1]?.getAttribute("stroke"),
-        glyph: shield?.querySelector("path")?.getAttribute("fill"),
+        cx: Number(shield?.dataset.cx),
+        cy: Number(shield?.dataset.cy),
+        halo: Number(shield?.dataset.r),
       };
     });
   /** A fight's checks: one line per blocker from its foot to one shield, clear of every name. */
@@ -1049,11 +1024,10 @@ describe("Board lines and effects", () => {
     for (const t of all) {
       const at = `${what}: ${t.attacker}`;
       expect(t.shields, `${at}: one shield`).toBe(1);
-      expect(t.rim, `${at}: block-blue rim`).toBe(COLOUR.block);
-      expect(t.glyph, `${at}: light shield glyph`).toBe(COLOUR.blockInk);
-      // A 9 px shield, 3 px lines, at 1920x1080.
-      expect(t.r, at).toBeGreaterThan(7);
-      expect(t.r, at).toBeLessThan(12);
+      // A chain from each blocker: never a bare line.
+      expect(t.links, at).toBeGreaterThanOrEqual(t.lines.length * 3);
+      expect(t.halo, at).toBeGreaterThan(9);
+      expect(t.halo, at).toBeLessThan(14);
       expect(t.lines.map((l) => l.blocker).sort(), `${at}: a line per blocker`).toEqual(t.blockers);
       const attacker = boxes.get(t.attacker)!;
       // Just above the attacker (or at its foot when it stands above): within it, side to side.
@@ -1061,8 +1035,6 @@ describe("Board lines and effects", () => {
       expect(fa.x > 0 && fa.x < 1, `${at}: over the attacker`).toBe(true);
       for (const l of t.lines) {
         expect(l.colour, at).toBe(COLOUR.block);
-        expect(l.width, at).toBeGreaterThan(2);
-        expect(l.width, at).toBeLessThan(4.5);
         // From the blocker's foot (the edge facing its attacker) ...
         const f = frame(l.points[0]!, boxes.get(l.blocker)!);
         expect(Math.abs(f.x - 0.5), `${at}: from the middle of ${l.blocker}`).toBeLessThan(0.02);
@@ -1610,8 +1582,8 @@ describe("Board lines and effects", () => {
     const fire = view.container.querySelectorAll('[data-line="attack"]');
     expect(fire).toHaveLength(1);
     expect(fire[0]!.getAttribute("data-count")).toBe("300");
-    expect(fire[0]!.querySelectorAll(".bf-fire-stud")).toHaveLength(20);
-    expect(fire[0]!.querySelectorAll(".bf-fire-head")).toHaveLength(1);
+    expect(fire[0]!.querySelector<SVGElement>(".bf-blade")!.dataset.cards).toBe("20");
+    expect(fire[0]!.querySelectorAll(".bf-blade-head")).toHaveLength(1);
     expect(fire[0]!.querySelector("[data-chip]")).toBeNull();
     // Every pile answers: the next one shows the same arrow.
     fireEvent.pointerLeave(piles[3]!);

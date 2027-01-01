@@ -9,7 +9,7 @@
   pointer-events: none;
   overflow: visible;
 }
-.bf-line path {
+.bf-line-thread path {
   stroke-linecap: round;
   fill: none;
 }
@@ -23,8 +23,8 @@
 .bf-line-out {
   animation: bf-line-out calc(var(--t-160) * var(--pa-pace, 1)) ease-in forwards;
 }
-.bf-line-out .bf-fire,
-.bf-line-out .bf-beam,
+.bf-line-out .bf-blade,
+.bf-line-out .bf-ribbon,
 .bf-line-out .bf-line-thread,
 .bf-line-out .bf-line-chip {
   animation: none;
@@ -60,11 +60,10 @@
 .bf-line-out .bf-line-thread {
   opacity: var(--o-80);
 }
-/* The owner's choice (the fire arrow): it fades in from its attacker; a light
-   runs along it toward its head. The pointer's copy (CombatAim.tsx) is drawn at
-   once. */
-.bf-line .bf-fire,
-.bf-beam {
+/* The blade and the ribbon fade in as they come; the pointer's copies
+   (CombatAim.tsx, AimPointer.tsx) are drawn at once. */
+.bf-line .bf-blade,
+.bf-line .bf-ribbon {
   animation: bf-arrow-in calc(var(--t-220) * var(--pa-pace, 1)) ease-out both;
 }
 @keyframes bf-arrow-in {
@@ -72,74 +71,16 @@
     opacity: 0;
   }
 }
-.bf-fire path {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.bf-fire-glow {
+/* Its soft shadow on the table. */
+.bf-blade-shade {
   opacity: var(--o-50);
+  transform: translateY(3px);
 }
-.bf-fire-run {
-  animation: bf-fire-run var(--t-900) linear infinite;
+.bf-ribbon-glow {
+  fill: var(--c-gold-81b);
+  opacity: var(--o-40);
 }
-@keyframes bf-fire-run {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-/* (T4 · Beam) a glow, a gold body, light flowing
-   along it toward what it points at. */
-.bf-beam-aura {
-  opacity: var(--o-35);
-}
-.bf-beam-flow {
-  stroke-dasharray: 0.015 0.035;
-  animation: bf-beam-flow var(--t-800) linear infinite;
-}
-@keyframes bf-beam-flow {
-  from {
-    stroke-dashoffset: 0.05;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-/* (L3 · Ripple and sparks) rings grow outward from the ring
-   round the target and fade; small sparks fly off it. */
-.bf-ripple-ring {
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: bf-ripple var(--t-1200) ease-out infinite;
-}
-@keyframes bf-ripple {
-  0% {
-    opacity: var(--o-90);
-    scale: 1;
-  }
-  100% {
-    opacity: 0;
-    scale: 1.7;
-  }
-}
-.bf-ripple-spark {
-  animation: bf-ripple-spark var(--t-1200) ease-out infinite;
-}
-@keyframes bf-ripple-spark {
-  0% {
-    opacity: 1;
-    translate: 0 0;
-  }
-  100% {
-    opacity: 0;
-    translate: 0 var(--fly);
-  }
-}
-/* Choosing targets: the beam follows the pointer from
+/* Choosing targets: the ribbon follows the pointer from
    the card being cast (AimPointer.tsx), over the cards on the table. */
 .bf-pointer {
   position: absolute;
@@ -147,10 +88,6 @@
   top: 0;
   pointer-events: none;
   overflow: visible;
-}
-.bf-pointer path {
-  fill: none;
-  stroke-linecap: round;
 }
 .bf-pointer [data-off="true"],
 .bf-combat-aim[data-off="true"] {
@@ -180,12 +117,11 @@
 .bf-tab-preview[data-off="true"] {
   display: none;
 }
-/* The owner's choice: the blue tether that ties each
-   blocked attacker to the blockers in line with it: a short line from each
-   blocker's foot to one small blue shield just above the attacker, its soft
-   blue glow under it. It arrives once the cards have glided into line (only
-   opacity moves) and fades when combat ends; pointing at one of the fight
-   brightens it and dims the rest. */
+/* The owner's choice: each blocked attacker is chained to the blockers in
+   line with it: a steel chain from each blocker to the steel shield above the
+   attacker, a soft blue light under it. It arrives once the cards have glided
+   into line (only opacity moves) and fades when combat ends; pointing at one
+   of the fight brightens its light and dims the rest. */
 .bf-block-tether {
   fill: none;
   stroke-linecap: round;
@@ -201,16 +137,12 @@
   animation: none;
   opacity: 1;
 }
-.bf-block-tether-line,
-.bf-block-tether-glow {
-  fill: none;
-}
-.bf-block-tether-glow {
+.bf-block-tether-line {
   opacity: var(--o-35);
 }
 .bf-block-tether-dim {
   opacity: var(--o-40);
 }
-.bf-block-tether-hot .bf-block-tether-glow {
+.bf-block-tether-hot .bf-block-tether-line {
   opacity: var(--o-70);
 }

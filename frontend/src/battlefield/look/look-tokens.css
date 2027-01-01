@@ -192,8 +192,6 @@
   --shadow-fight-wardring: 0 0 8px var(--c-blue-79);
   --shadow-focus-visible: 0 0 0 5px rgb(var(--c-focus-halo-rgb) / 70%);
   --shadow-gem: 0 0 10px rgb(var(--c-gold-edge-rgb) / 80%);
-  --shadow-gem-after: 0 0 0 2px rgb(var(--c-gold-87-rgb) / 80%);
-  --shadow-gem-damage-after: 0 0 0 2px rgb(var(--c-attack-glow-rgb) / 80%);
   --shadow-ghost-stack-card:
     0 0 0 2px var(--c-gold-81b), 0 0 26px 8px rgb(var(--c-gold-74-rgb) / 60%);
   --shadow-known-face: 0 0 0 1px var(--c-black), 0 6px 16px rgb(var(--c-black-rgb) / 60%);
@@ -319,7 +317,6 @@
   --shadow-ztray-card-nameable: 0 0 0 1.5px var(--c-gold-88c);
 
   /* Text shadows. */
-  --text-shadow-gem-b: 0 1px 0 rgb(var(--c-gold-96-rgb) / 70%);
   --text-shadow-life:
     0 1px 2px rgb(var(--c-black-rgb) / 90%), 0 0 6px rgb(var(--c-black-rgb) / 60%);
   --text-shadow-mode: 0 1px 2px var(--c-black);
@@ -348,8 +345,6 @@
   --drop-life-hit: drop-shadow(0 0 8px var(--c-red-57));
   --drop-life-shield: drop-shadow(0 0 4px rgb(var(--c-gold-81b-rgb) / 95%));
   --drop-life-shield-2: drop-shadow(0 0 10px var(--c-gold-87));
-  --drop-life-shield-3: drop-shadow(0 0 0.5px var(--c-gold-edge));
-  --drop-life-shield-4: drop-shadow(0 0 0.5px var(--c-theirs));
   --drop-poison-closed: drop-shadow(0 0 14px rgb(var(--c-green-83-rgb) / 90%));
   --drop-poison-pulse: drop-shadow(0 0 10px var(--c-gain));
   --drop-reveal-mark-img: drop-shadow(0 6px 10px rgb(var(--c-black-rgb) / 55%));
@@ -357,7 +352,6 @@
   --drop-shield-glow: drop-shadow(0 0 12px var(--c-gold-81b));
   --drop-strike-path: drop-shadow(0 0 4px var(--c-gold));
   --drop-strike-theirs-path: drop-shadow(0 0 4px var(--c-theirs));
-  --drop-tethers-path: drop-shadow(0 0 4px rgb(var(--c-gold-rgb) / 70%));
   --drop-vortex-pip-img: drop-shadow(0 0 10px rgb(var(--c-gold-89-rgb) / 55%));
 
   /* Spacing (px): every padding, margin and gap; --space-n<N> is -N px. */

@@ -3,11 +3,47 @@
 import type { Geometry } from "../board/layoutTypes";
 import type { Line } from "../motion/ghosts";
 import { reducedMotion } from "../motion/reducedMotion";
-import { LINE_THEME, pathOf, routeAt } from "../motion/arcs";
-import { FireArrow, TargetBeam } from "./Arrows";
+import { LINE_THEME, pathOf, routeAt, type Route } from "../motion/arcs";
+import { BladeArrow, Ribbon } from "./Arrows";
+import { DRAWN_H, ribbon, spotOn } from "./bands";
+import { COMBAT_EMBLEMS } from "../sigils/combatEmblems";
 import { COLOUR } from "../look/colours";
 
-/** One blue tether for each fight. */
+/** A chain's links along a route, a link every 4 widths: flat and edge on by turns. */
+function linksOn(route: Route, w: number): { x: number; y: number; turn: number }[] {
+  const { start, end } = route[0]!;
+  const far = Math.hypot(end.x - start.x, end.y - start.y);
+  // The first link hangs clear of its card's name, whole.
+  const from = Math.min(0.5, (w * 3) / Math.max(1, far));
+  const n = Math.max(2, Math.round((far * (1 - from)) / (w * LINK_STEP)));
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const p = spotOn(route, from + (i / n) * (1 - from));
+    return { x: p.x, y: p.y, turn: (Math.atan2(p.dy, p.dx) * 180) / Math.PI };
+  });
+}
+/** Between 2 links' middles, in widths of a link's metal. */
+const LINK_STEP = 3.2;
+
+/** One link, drawn at the metal's width 1. */
+function ChainLink({ flat }: { flat: boolean }) {
+  if (!flat)
+    return (
+      <>
+        <path d="M-2 0H2" stroke={COLOUR.blue12} strokeWidth="2" />
+        <path d="M-2 0H2" stroke={COLOUR.steel} strokeWidth="1.1" />
+      </>
+    );
+  const ring = { x: -2.2, y: -1.35, width: 4.4, height: 2.7, rx: 1.35 };
+  return (
+    <>
+      <rect {...ring} stroke={COLOUR.blue12} strokeWidth="1.75" />
+      <rect {...ring} stroke={COLOUR.slate92} strokeWidth="0.9" />
+      <path d="M-1.2 1.35H1.2" stroke={COLOUR.block} strokeWidth="0.5" />
+    </>
+  );
+}
+
+/** One chain for each blocker of each fight, and the shield where they meet. */
 export function tethersOf({
   lined,
   bounds,
@@ -23,7 +59,7 @@ export function tethersOf({
 }) {
   return [...lined].map(([attacker, blockers]) => {
     const a = bounds(attacker);
-    const r = Math.max(5, g.cardW * 0.094); // 9 px on a 96 px card
+    const r = Math.max(5, g.cardW * 0.105); // 10 px on a 96 px card: it nearly fills the gap
     const halo = r + Math.max(1, g.cardW * 0.021); // the dark ring round it
     const w = Math.max(1.5, g.cardW * 0.031); // 3 px
     // Each blocker's foot: the middle of its edge facing the attacker.
@@ -62,14 +98,15 @@ export function tethersOf({
       // From the blocker's edge (its round cap just touching it) to the shield.
       const y0 = f.y + s * (w / 2);
       const k = Math.max(4, Math.abs(cy - y0) * 0.6);
-      return {
-        id: f.id,
-        d:
-          `M${f.x.toFixed(1)} ${y0.toFixed(1)}` +
-          `C${f.x.toFixed(1)} ${(y0 + s * k).toFixed(1)} ` +
-          `${cx.toFixed(1)} ${(cy - s * k).toFixed(1)} ` +
-          `${cx.toFixed(1)} ${cy.toFixed(1)}`,
-      };
+      const route: Route = [
+        {
+          start: { x: f.x, y: y0 },
+          c1: { x: f.x, y: y0 + s * k },
+          c2: { x: cx, y: cy - s * k },
+          end: { x: cx, y: cy },
+        },
+      ];
+      return { id: f.id, d: pathOf(route), links: linksOn(route, w) };
     });
     const fight = `${attacker}:${feet.map((f) => drawn(f.id)).join("+")}`;
     return {
@@ -109,15 +146,15 @@ export function lineViews({
   return lines.map((line) => {
     const still = reducedMotion();
     const route = line.route;
-    // An attack's ends are its first stud and its head's point.
-    const first = line.fire?.studs[0] ?? route[0]!.start;
-    const tip = line.fire?.tip ?? route[route.length - 1]!.end;
+    // An attack's ends are where it leaves its first card and its head's point.
+    const first = line.blade?.starts[0] ?? route[0]!.start;
+    const tip = line.blade?.tip ?? route[route.length - 1]!.end;
     const theme = LINE_THEME[line.kind];
     const w = sizes.line;
     const d = pathOf(route);
     // A pile's one arrow says how many it stands for.
     const chip =
-      line.fire && line.fire.studs.length === 1 && line.count > 1 ? routeAt(route, 0.5) : null;
+      line.blade && line.blade.starts.length === 1 && line.count > 1 ? routeAt(route, 0.5) : null;
     return (
       <g
         key={line.key}
@@ -130,13 +167,12 @@ export function lineViews({
         data-start={`${first.x.toFixed(1)},${first.y.toFixed(1)}`}
         data-end={`${tip.x.toFixed(1)},${tip.y.toFixed(1)}`}
       >
-        {line.fire ? (
-          // The owner's choice: the fire arrow.
-          <FireArrow shape={line.fire} uid={lookId(line.key)} tone="attack" reduced={still} />
+        {line.blade ? (
+          <BladeArrow shape={line.blade} uid={lookId(line.key)} tone="attack" reduced={still} />
         ) : line.kind === "target" ? (
-          // The beam stops at the card's top edge, never over its name. Only a
+          // The ribbon stops at the card's top edge, never over its name. Only a
           // card of copies on its way.
-          <TargetBeam route={route} aim={line.aim} w={w} reduced={still} />
+          <Ribbon shape={ribbon(route, g.cardH)} k={g.cardH / DRAWN_H} reduced={still} />
         ) : (
           // The short bar of a blocker not facing its
           // attacker: faint and dotted, no end. (An ability has no thread back
@@ -186,7 +222,7 @@ export function lineViews({
   });
 }
 
-/** Each fight's tether, drawn. */
+/** The owner's choice: each fight's steel chains, and the blocking shield where they meet. */
 export function tetherViews({
   blockTethers,
   aimed,
@@ -197,7 +233,7 @@ export function tetherViews({
     fight: string;
     attacker: string;
     blockers: string[];
-    lines: { id: string; d: string }[];
+    lines: { id: string; d: string; links: ReturnType<typeof linksOn> }[];
     cx: number;
     cy: number;
     r: number;
@@ -212,7 +248,6 @@ export function tetherViews({
       aimed !== null &&
       (aimed === drawn(t.attacker) || t.blockers.some((id) => drawn(id) === aimed));
     const dim = aimed !== null && !hot;
-    const q = t.r * 0.62;
     return (
       <g
         key={`block-tether:${t.key}`}
@@ -225,46 +260,38 @@ export function tetherViews({
         <g className="bf-block-tether-in">
           {t.lines.map((l) => (
             <path
-              key={`glow:${l.id}`}
-              className="bf-block-tether-glow"
+              key={l.id}
+              className="bf-block-tether-line"
+              data-blocker={l.id}
               d={l.d}
               stroke={COLOUR.block}
               strokeWidth={t.w * 2.2}
               filter="url(#bf-glow)"
             />
           ))}
-          {t.lines.map((l) => (
-            <path
-              key={l.id}
-              className="bf-block-tether-line"
-              data-blocker={l.id}
-              d={l.d}
-              stroke={COLOUR.block}
-              strokeWidth={t.w}
-            />
-          ))}
-          <g className="bf-block-tether-shield" data-cx={t.cx.toFixed(1)} data-cy={t.cy.toFixed(1)}>
-            <circle cx={t.cx} cy={t.cy} r={t.halo} fill={COLOUR.blue12} />
-            <circle
-              className="bf-block-tether-rim"
-              cx={t.cx}
-              cy={t.cy}
-              r={t.r}
-              fill={COLOUR.blue20}
-              stroke={COLOUR.block}
-              strokeWidth={Math.max(1, t.w * 0.67)}
-            />
-            <path
-              d={
-                `M${t.cx.toFixed(1)} ${(t.cy - q).toFixed(1)}` +
-                `l${(q * 0.83).toFixed(1)} ${(q * 0.33).toFixed(1)}` +
-                `v${(q * 0.58).toFixed(1)}` +
-                `c0 ${(q * 0.58).toFixed(1)} ${(-q * 0.42).toFixed(1)} ${(q * 0.92).toFixed(1)} ${(-q * 0.83).toFixed(1)} ${(q * 1.08).toFixed(1)}` +
-                `c${(-q * 0.42).toFixed(1)} ${(-q * 0.17).toFixed(1)} ${(-q * 0.83).toFixed(1)} ${(-q * 0.5).toFixed(1)} ${(-q * 0.83).toFixed(1)} ${(-q * 1.08).toFixed(1)}` +
-                `v${(-q * 0.58).toFixed(1)}z`
-              }
-              fill={COLOUR.blockInk}
-            />
+          {t.lines.flatMap((l) =>
+            l.links.map((at, i) => (
+              <g
+                key={`${l.id}:${i}`}
+                className="bf-block-tether-link"
+                transform={`translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) rotate(${at.turn.toFixed(1)}) scale(${t.w.toFixed(2)})`}
+              >
+                <ChainLink flat={i % 2 === 0} />
+              </g>
+            )),
+          )}
+          <g
+            className="bf-block-tether-shield"
+            data-cx={t.cx.toFixed(1)}
+            data-cy={t.cy.toFixed(1)}
+            data-r={t.halo.toFixed(1)}
+          >
+            {/* The sigils' 24 box, as large as the room between the 2 cards lets it be. */}
+            <g
+              transform={`translate(${(t.cx - t.halo).toFixed(1)} ${(t.cy - t.halo).toFixed(1)}) scale(${(t.halo / 12).toFixed(3)})`}
+            >
+              {COMBAT_EMBLEMS.blocking}
+            </g>
           </g>
         </g>
       </g>

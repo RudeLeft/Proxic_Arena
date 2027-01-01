@@ -22,7 +22,7 @@ import {
   type NoteText,
 } from "../sigils/SigilParts";
 import { SigilTile } from "../sigils/SigilTile";
-import { pointerFoot } from "../casting/TargetPointer";
+import { shareBox } from "../casting/TargetPointer";
 import {
   BADGE_GROW_MS,
   BADGE_OUT_MS,
@@ -270,14 +270,14 @@ export function tapRoof(drawnH: number | undefined): number {
   return 1 - 1 / drawnH - (at.top + h);
 }
 /**
- * The roof on a card wearing the target pointer inside it, drawn [drawnH] px
- * tall: below the pointer's foot (TargetPointer.pointerFoot, the share
- * included), by the column's own gap. The column stands in the padding box (1
- * px border), as tapRoof's.
+ * The roof on a card drawn [drawnH] px tall with a share of divided damage inside it:
+ * below the bubble (TargetPointer.shareBox), by the column's own gap. The column stands
+ * in the padding box (1 px border), as tapRoof's.
  */
-export function pointerRoof(drawnH: number | undefined, share = false): number {
+export function shareRoof(drawnH: number | undefined): number {
   if (drawnH === undefined || !(drawnH > 0)) return 1;
-  return 1 - 1 / drawnH - pointerFoot(drawnH, share) - BADGE_GAP;
+  const at = shareBox(drawnH);
+  return 1 - 1 / drawnH - (at.y + at.h) - BADGE_GAP;
 }
 /** Below a pile's x N (top 0.155, about 0.12 tall at the smallest card). */
 export const BADGE_ROOF_PILE = 0.72;
@@ -313,12 +313,8 @@ interface BadgeRoom {
   zzz: boolean;
   /** Tapped: the column's top keeps below the tap mark (tapRoof). */
   tapped?: boolean;
-  /**
-   * The target pointer stands inside the card, under its name
-   * (with the divided-damage share): the column's top keeps below it
-   * (pointerRoof).
-   */
-  pointer?: { share: boolean } | undefined;
+  /** A share of divided damage inside the card: the column's top keeps below it (shareRoof). */
+  share?: boolean;
   /** The sigils' share of the card's height (sigilH), for the middle strip's band. */
   sigilH?: number;
   /** The column's top on this card (badgeRoof); BADGE_ROOF when not known. */
@@ -531,7 +527,7 @@ function CardBadgesView({
     roof: Math.min(
       badgeRoof(drawnH),
       room.tapped ? tapRoof(drawnH) : 1,
-      room.pointer ? pointerRoof(drawnH, room.pointer.share) : 1,
+      room.share ? shareRoof(drawnH) : 1,
     ),
   };
   const counterWordsOf = (c: Counter) =>

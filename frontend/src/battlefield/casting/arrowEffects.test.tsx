@@ -9,8 +9,9 @@
 
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AimPointer, aimPath } from "./AimPointer";
-import { TargetBeam } from "./Arrows";
+import { AimPointer, aimRoute } from "./AimPointer";
+import { Ribbon } from "./Arrows";
+import { ribbon, spotOn } from "./bands";
 import { Board } from "../board/Board";
 import { type StackView } from "../board/boardTypes";
 import { combatScript } from "../dev/fixture";
@@ -76,10 +77,9 @@ const out = layout(
 );
 const g = out.geometry;
 
-// The owner's choice: no beam from a stack card to what it
-// targets; the target wears the pointer (targetPointer.test.tsx). The beam's
-// look is still a copy's on its way, drawn here alone.
-describe("the beam and its ripple (a waiting copy's only)", () => {
+// The owner's choice: no line from a stack card to what it targets; the target wears
+// the corners (targetPointer.test.tsx). The ribbon is a waiting copy's, drawn here alone.
+describe("the ribbon (a waiting copy's only)", () => {
   it("no beam from a stack card at a card: the target wears the pointer instead", () => {
     const c = render(board([shock, bolt])).container;
     expect(c.querySelectorAll('[data-line="target"]')).toHaveLength(0);
@@ -87,20 +87,23 @@ describe("the beam and its ripple (a waiting copy's only)", () => {
     expect(knight.querySelector("[data-pointer]")).not.toBeNull();
   });
 
-  it("the beam's own look: glow, body and flowing light, one arc, the ripple's rings and sparks", () => {
-    const route = [
-      { start: { x: 10, y: 10 }, c1: { x: 40, y: 0 }, c2: { x: 80, y: 0 }, end: { x: 120, y: 60 } },
-    ];
+  const route = [
+    { start: { x: 10, y: 10 }, c1: { x: 40, y: 0 }, c2: { x: 80, y: 0 }, end: { x: 120, y: 60 } },
+  ];
+
+  it("ends in a fine point on its target, a glint running along it", () => {
     const c = render(
       <svg>
-        <TargetBeam route={route} aim={{ at: { x: 120, y: 90 }, r: 20 }} w={3} reduced={false} />
+        <Ribbon shape={ribbon(route, 140)} k={1} reduced={false} />
       </svg>,
     ).container;
-    expect(c.querySelectorAll(".bf-beam-aura, .bf-beam-body, .bf-beam-flow")).toHaveLength(3);
-    expect(c.querySelectorAll("polygon, text")).toHaveLength(0);
-    expect(c.querySelector(".bf-beam-body")!.getAttribute("d")!.match(/C/g)).toHaveLength(1);
-    expect(c.querySelectorAll(".bf-ripple .bf-ripple-ring")).toHaveLength(3);
-    expect(c.querySelectorAll(".bf-ripple .bf-ripple-spark")).toHaveLength(8);
+    const [x, y] = c
+      .querySelector(".bf-ribbon-head")!
+      .getAttribute("d")!
+      .match(/-?[\d.]+/g)!
+      .map(Number);
+    expect([x, y]).toEqual([120, 60]);
+    expect(c.querySelectorAll(".bf-glint")).toHaveLength(1);
   });
 
   it("no beam from a stack card at a player either", () => {
@@ -124,7 +127,7 @@ describe("something on the stack as the target", () => {
     const c = render(board([counter, bolt])).container;
     expect(c.querySelectorAll('[data-line="target"]')).toHaveLength(0);
     const target = c.querySelector(`[data-object-id="${bolt.id}"]`)!.closest(".bf-stack-slot")!;
-    expect(target.querySelector("[data-pointer] [data-pointer-arrow]")).not.toBeNull();
+    expect(target.querySelector("[data-pointer] [data-pointer-corners]")).not.toBeNull();
     const own = c.querySelector('[data-object-id="stack:9"]')!.closest(".bf-stack-slot")!;
     expect(own.querySelector("[data-pointer]")).toBeNull();
   });
@@ -162,13 +165,24 @@ describe("choosing targets", () => {
   const moveTo = (target: Element, x: number, y: number) =>
     fireEvent.pointerMove(target, { clientX: x, clientY: y });
 
-  it("the beam follows the pointer from the card being cast; the ripple shows on what is pointed at", () => {
+  it("the ribbon follows the pointer from the card being cast; the corners hold what is pointed at", () => {
     const { c, el } = table(null);
     const beam = el(".bf-pointer-beam");
-    const ripple = el(".bf-pointer-ripple");
+    const corners = el(".bf-pointer-corners");
+    /** Where the ribbon's point is, and where it leaves the card. */
+    const tip = () =>
+      el(".bf-pointer-beam .bf-ribbon-head")
+        .getAttribute("d")!
+        .match(/-?[\d.]+/g)!
+        .slice(0, 2)
+        .map(Number);
+    const pieces = () =>
+      [...c.querySelectorAll(".bf-pointer-corners .bf-corners > g")].map((g) =>
+        g.getAttribute("transform")!,
+      );
     // Nothing until the pointer moves.
     expect(beam.dataset.off).toBe("true");
-    expect(ripple.dataset.off).toBe("true");
+    expect(corners.dataset.off).toBe("true");
     // Lying where the card was clicked, or stirring there: it points at nothing yet.
     moveTo(el(".bf-board"), 600, 1000);
     moveTo(el(".bf-board"), 604, 1000);
@@ -176,44 +190,29 @@ describe("choosing targets", () => {
     // Over the empty table: the beam from the card's edge to just short of the pointer.
     moveTo(el(".bf-board"), 200, 900);
     expect(beam.dataset.off).toBe("false");
-    expect(ripple.dataset.off).toBe("true");
-    const ds = [...beam.querySelectorAll("path")].map((p) => p.getAttribute("d")!);
-    expect(ds).toHaveLength(3);
-    expect(new Set(ds).size).toBe(1);
-    const n = ds[0]!.match(/-?[\d.]+/g)!.map(Number);
-    // It starts on the card's edge (its left side, toward the pointer)...
-    expect(n[0]).toBeCloseTo(from.x, 0);
-    // ...and ends within a twentieth of a card of the pointer.
-    expect(Math.hypot(n[4]! - 200, n[5]! - 900)).toBeLessThan(geo.cardH * 0.05);
+    expect(corners.dataset.off).toBe("true");
+    expect(Math.hypot(tip()[0]! - 200, tip()[1]! - 900)).toBeLessThan(geo.cardH * 0.05);
     // It follows: a new place, a new end.
     moveTo(el(".bf-board"), 1500, 150);
-    const m = beam
-      .querySelector("path")!
-      .getAttribute("d")!
-      .match(/-?[\d.]+/g)!
-      .map(Number);
-    expect(Math.hypot(m[4]! - 1500, m[5]! - 150)).toBeLessThan(geo.cardH * 0.05);
-    expect(m[0]).toBeCloseTo(from.x + from.w, 0);
-    // On a card that can be chosen: the ripple on its picture, the beam to its rim.
+    expect(Math.hypot(tip()[0]! - 1500, tip()[1]! - 150)).toBeLessThan(geo.cardH * 0.05);
+    // On a card that can be chosen: the 4 corners just outside it, the point at its edge.
     moveTo(el('[data-object-id="card:7"]'), 310, 210);
-    expect(ripple.dataset.off).toBe("false");
-    expect(ripple.dataset.on).toBe("card:7");
-    expect(ripple.getAttribute("transform")).toContain("translate(350.0 258.8) scale(1.000)");
-    const k = beam
-      .querySelector("path")!
-      .getAttribute("d")!
-      .match(/-?[\d.]+/g)!
-      .map(Number);
-    expect(Math.hypot(k[4]! - 350, k[5]! - 258.8)).toBeCloseTo(geo.cardH * 0.1, 0);
-    // On a card that cannot: no ripple, the beam at the pointer.
+    expect(corners.dataset.off).toBe("false");
+    expect(corners.dataset.on).toBe("card:7");
+    expect(corners.getAttribute("transform")).toBe("translate(350.0 270.0)");
+    expect(pieces()).toHaveLength(4);
+    const first = /translate\((-?[\d.]+) (-?[\d.]+)\)/.exec(pieces()[0]!)!;
+    expect(Number(first[1])).toBeCloseTo(-50 - geo.cardH * 0.021, 0);
+    expect(Number(first[2])).toBeCloseTo(-70 - geo.cardH * 0.021, 0);
+    expect(tip()[0]).toBeGreaterThan(400);
+    expect(tip()[0]).toBeLessThan(400 + geo.cardH * 0.05);
+    // On a card that cannot: no corners, the ribbon at the pointer.
     moveTo(el('[data-object-id="card:8"]'), 510, 210);
-    expect(ripple.dataset.off).toBe("true");
-    // On a player's life shield: the ripple round the whole shield.
+    expect(corners.dataset.off).toBe("true");
+    // On a player's life shield: round the whole shield.
     moveTo(el('[data-object-id="player:2"]'), 1850, 50);
-    expect(ripple.dataset.on).toBe("player:2");
-    const scale = Number(/scale\(([\d.]+)\)/.exec(ripple.getAttribute("transform")!)![1]);
-    expect(scale * geo.cardH * 0.1).toBeGreaterThanOrEqual(65 / 2);
-    expect(ripple.getAttribute("transform")).toContain("translate(1865.5 72.5)");
+    expect(corners.dataset.on).toBe("player:2");
+    expect(corners.getAttribute("transform")).toBe("translate(1865.5 72.5)");
     // Inside the card being cast, over nothing: no stub of a beam.
     moveTo(el(".bf-board"), 960, 540);
     expect(beam.dataset.off).toBe("true");
@@ -221,8 +220,10 @@ describe("choosing targets", () => {
   });
 
   it("the path is one gentle arc", () => {
-    const d = aimPath({ x: 100, y: 500 }, { x: 700, y: 500 }, 140);
-    expect(d).toBe("M100.0 500.0 Q400.0 430.0 700.0 500.0");
+    expect(spotOn(aimRoute({ x: 100, y: 500 }, { x: 700, y: 500 }, 140), 0.5)).toMatchObject({
+      x: 400,
+      y: 465,
+    });
   });
 
   it("an Aura or Equipment: no line; the creature pointed at shows the tab the card will sit in", () => {
@@ -269,38 +270,15 @@ describe("reduce motion: still pictures", () => {
     ).container;
     // The attack arrow at the planeswalker: its shape, no running light.
     const fire = c.querySelector('[data-line="attack"]')!;
-    expect(fire.querySelector(".bf-fire-body")).not.toBeNull();
-    expect(fire.querySelectorAll(".bf-fire-run")).toHaveLength(0);
+    expect(fire.querySelector(".bf-blade-body")).not.toBeNull();
+    expect(fire.querySelectorAll(".bf-glint")).toHaveLength(0);
     // No beam from the stack; the target's pointer is drawn.
     expect(c.querySelectorAll('[data-line="target"]')).toHaveLength(0);
     expect(c.querySelectorAll("[data-pointer]").length).toBeGreaterThan(0);
-    // A beam drawn still (a waiting copy's): the ripple's ring, no moving parts.
-    const beam = render(
-      <svg>
-        <TargetBeam
-          route={[
-            {
-              start: { x: 10, y: 10 },
-              c1: { x: 40, y: 0 },
-              c2: { x: 80, y: 0 },
-              end: { x: 120, y: 60 },
-            },
-          ]}
-          aim={{ at: { x: 120, y: 90 }, r: 20 }}
-          w={3}
-          reduced
-        />
-      </svg>,
-    ).container;
-    expect(beam.querySelector(".bf-beam-body")).not.toBeNull();
-    expect(beam.querySelectorAll(".bf-ripple circle")).toHaveLength(1);
-    expect(beam.querySelectorAll(".bf-ripple-ring, .bf-ripple-spark, animateMotion")).toHaveLength(
-      0,
-    );
     // The block tethers: drawn, still shapes, there at once.
     expect(c.querySelectorAll("[data-block-tether] .bf-block-tether-line").length).toBe(3);
     expect(c.querySelectorAll("[data-block-tether] .bf-block-tether-shield").length).toBe(2);
-    // The pointer while choosing: a still ring.
+    // The ribbon while choosing: no glint.
     const aim = render(
       <div className="bf-board">
         <AimPointer
@@ -310,18 +288,17 @@ describe("reduce motion: still pictures", () => {
         />
       </div>,
     ).container;
-    expect(aim.querySelectorAll(".bf-ripple-ring, .bf-ripple-spark")).toHaveLength(0);
-    expect(aim.querySelectorAll(".bf-ripple circle")).toHaveLength(1);
+    expect(aim.querySelector(".bf-ribbon")).not.toBeNull();
+    expect(aim.querySelectorAll(".bf-glint")).toHaveLength(0);
   });
 
   it("the stylesheet stops every arrow animation when motion is reduced", () => {
     const css = gameText("battlefield.css");
     const blocks = css.split("@media (prefers-reduced-motion: reduce)").slice(1).join("\n");
     for (const name of [
-      ".bf-fire",
-      ".bf-fire-run",
-      ".bf-beam",
-      ".bf-beam-flow",
+      ".bf-blade",
+      ".bf-ribbon",
+      ".bf-tpointer-corners",
       ".bf-block-tether",
       ".bf-block-tether-in",
       ".bf-tab-preview",

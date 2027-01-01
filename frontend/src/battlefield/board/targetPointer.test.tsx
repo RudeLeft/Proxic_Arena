@@ -159,7 +159,7 @@ describe("the pointer on the front item's targets, in its owner's colour", () =>
     // On the card's own slot: it goes where the card goes.
     const bears = c.querySelector<HTMLElement>('button[data-object-id="card:214"]')!;
     expect(bears.closest(".bf-slot")!.querySelector("[data-pointer]")).not.toBeNull();
-    expect(bears.closest(".bf-slot")!.querySelector("[data-pointer-arrow]")).not.toBeNull();
+    expect(bears.closest(".bf-slot")!.querySelector("[data-pointer-corners]")).not.toBeNull();
   });
 
   it("the card wearing it draws over its neighbours (LEVEL.marked): the arrow is never under the row above", () => {
@@ -181,7 +181,7 @@ describe("the pointer on the front item's targets, in its owner's colour", () =>
     const c = render(board(pile)).container;
     expect(pointers(c)).toEqual(["stack:13 theirs"]);
     const shock = c.querySelector('[data-object-id="stack:13"]')!.closest(".bf-stack-slot")!;
-    expect(shock.querySelector('[data-pointer="theirs"] [data-pointer-arrow]')).not.toBeNull();
+    expect(shock.querySelector('[data-pointer="theirs"] [data-pointer-corners]')).not.toBeNull();
   });
 
   it("on a stack card scaled up to be read, the pointer undoes its scale (a table card's size)", () => {

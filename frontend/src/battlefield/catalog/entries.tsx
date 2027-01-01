@@ -869,8 +869,8 @@ const MARKS: EntryDef[] = [
   },
   {
     id: "marks-pick-gem",
-    name: "The gold pick gem",
-    what: "Chosen, and in what order: a cut gold gem with its number, or a tick.",
+    name: "The number banner",
+    what: "Chosen, and in what order: a dark blue banner with its number, or a tick.",
     file: "battlefield/casting/PickGem.tsx",
     component: "<PickGem>",
     example: "1, 2 and a tick",
@@ -885,7 +885,7 @@ const MARKS: EntryDef[] = [
   },
   {
     id: "marks-damage-gem",
-    name: "The orange damage gem",
+    name: "The orange damage banner",
     what: 'Damage you assign, on its creature: orange, with a "−" to take one back.',
     file: "battlefield/casting/PickGem.tsx",
     component: '<PickGem> in GemTone "damage"',
@@ -1168,9 +1168,9 @@ const ARROWS: EntryDef[] = [
   {
     id: "attack-blade",
     name: "Attack arrow",
-    what: "The fire arrow from the attackers to what they attack, joined into one; shown as the attack is declared and when an attacker is pointed at.",
+    what: "The steel blade from the attackers to what they attack, joined into one; shown as the attack is declared and when an attacker is pointed at.",
     file: "battlefield/casting/Arrows.tsx",
-    component: "<FireArrow> (through Board)",
+    component: "<BladeArrow> (through Board)",
     example: "Hill Giant attacks you",
     draw: () => (
       <BoardStage
@@ -1184,7 +1184,7 @@ const ARROWS: EntryDef[] = [
   {
     id: "block-tether",
     name: "Block tether",
-    what: "A short blue line from each blocker's foot to a small blue shield above its attacker.",
+    what: "A steel chain from each blocker's foot to a steel shield above its attacker.",
     file: "battlefield/casting/Arrows.tsx, battlefield/board/layout.ts",
     component: "<Board combat> (block lines)",
     example: "Grizzly Bears blocks Hill Giant",
@@ -1199,7 +1199,7 @@ const ARROWS: EntryDef[] = [
   {
     id: "target-pointer",
     name: "Target pointer",
-    what: "A small glowing arrow inside what a stack item targets, just under its name, in the item owner's colour.",
+    what: "4 corners round what a stack item targets: gold yours, red theirs.",
     file: "battlefield/casting/TargetPointer.tsx",
     component: "<TargetPointer>",
     example: "Lightning Bolt at Grizzly Bears",
@@ -1249,8 +1249,8 @@ const ARROWS: EntryDef[] = [
   },
   {
     id: "aim-beam",
-    name: "Aim beam while choosing",
-    what: "While you choose a target, a gold beam from the card to where you point.",
+    name: "Aim ribbon while choosing",
+    what: "While you choose a target, a gold ribbon from the card to where you point, and 4 corners round what you can choose there.",
     file: "battlefield/casting/AimPointer.tsx",
     component: "<AimPointer>",
     example: "your Shock, pointing at their Hill Giant",

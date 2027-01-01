@@ -12,7 +12,7 @@ import {
   type Placed,
   type Point,
 } from "./motion";
-import type { FireShape } from "../casting/fireArrow";
+import type { BladeShape } from "../casting/blade";
 import type { LineKind, Route } from "./arcs";
 import type { SurviveMark } from "./survive";
 import type { Drawn } from "./drawn";
@@ -462,8 +462,6 @@ export interface Line {
   route: Route;
   /** How many relationships it stands for: a pile's members are one line. */
   count: number;
-  /** A target pointer's crosshair: where it locks on, and how big. */
-  aim?: { at: Point; r: number };
-  /** An attack's fire arrow (its trunk is `route`). */
-  fire?: FireShape;
+  /** An attack's blade (its trunk is `route`). */
+  blade?: BladeShape;
 }

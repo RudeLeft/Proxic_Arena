@@ -20,7 +20,7 @@ import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board } from "./Board";
 import { type StackView } from "./boardTypes";
-import { CardBadges, badgeRoof, pointerRoof } from "../card/CardBadges";
+import { CardBadges, badgeRoof, shareRoof } from "../card/CardBadges";
 import { combatScript } from "../dev/fixture";
 import { geometry } from "./geometry";
 import { SIZE_STEPS } from "./sizes";
@@ -31,12 +31,13 @@ import {
   GEM_LEFT,
   GEM_TOP,
   GEM_SIZE,
+  GEM_H,
   NAME_BAR_H,
   sigilH,
   stripPlace,
   tapPlace,
 } from "../sigils/SigilParts";
-import { pointerBoxes, pointerFoot, pointerTop } from "../casting/TargetPointer";
+import { shareBox, shareTop } from "../casting/TargetPointer";
 import { screenZoom, uiScaleFor, uiScaleStyle, unzoomRect } from "./uiScale";
 import { gameFiles, gameText } from "../../testing/gameFiles";
 
@@ -67,11 +68,11 @@ function marks(H: number, gem: boolean, share: boolean): (R & { name: string })[
   const B = 1 / H; // the 1 px border
   const tap = tapPlace(S);
   const strip = stripPlace(1, S);
-  const roof = Math.min(badgeRoof(H), tapRoof(H), pointerRoof(H, share));
+  const roof = Math.min(badgeRoof(H), tapRoof(H), share ? shareRoof(H) : 1);
   return [
     { name: "name bar", x: 0, y: 0, w: CARD_W, h: NAME_BAR_H },
     { name: "tap mark", x: tap.left, y: tap.top, w: S, h: S },
-    ...(gem ? [{ name: "pick gem", x: GEM_LEFT, y: GEM_TOP, w: GEM_SIZE, h: GEM_SIZE }] : []),
+    ...(gem ? [{ name: "number banner", x: GEM_LEFT, y: GEM_TOP, w: GEM_SIZE, h: GEM_H }] : []),
     // The left column at its roof (a counter's badge is its widest piece).
     {
       name: "left column",
@@ -98,7 +99,7 @@ function marks(H: number, gem: boolean, share: boolean): (R & { name: string })[
 
 describe("the pick and damage gems stand on the picture", () => {
   it("off the name bar, inside the card, meeting none of its marks nor the pointer, at every card height", () => {
-    const gem = { x: GEM_LEFT, y: GEM_TOP, w: GEM_SIZE, h: GEM_SIZE };
+    const gem = { x: GEM_LEFT, y: GEM_TOP, w: GEM_SIZE, h: GEM_H };
     for (const H of HEIGHTS)
       for (const share of [false, true]) {
         const where = `${H.toFixed(1)} px card${share ? " with a share" : ""}`;
@@ -106,8 +107,9 @@ describe("the pick and damage gems stand on the picture", () => {
         expect(gem.x + gem.w, where).toBeLessThanOrEqual(CARD_W);
         expect(gem.y + gem.h, `${where}: over the bottom bar`).toBeLessThanOrEqual(1 - NAME_BAR_H);
         const others = [
-          ...marks(H, false, share).filter((m) => m.name !== "pick gem"),
-          ...pointerBoxes(H, share),
+          // An attacking pile's seal stands in its place, never beside it.
+          ...marks(H, false, share).filter((m) => m.name !== "attack seal"),
+          ...(share ? [{ name: "damage share", ...shareBox(H) }] : []),
         ];
         for (const m of others)
           expect(meets(gem, m), `${where}: the gem meets the ${m.name}`).toBe(false);
@@ -115,53 +117,32 @@ describe("the pick and damage gems stand on the picture", () => {
   });
 });
 
-describe("the target pointer inside its target", () => {
-  it("within its card's outline, under the name bar, at every card height", () => {
-    for (const H of HEIGHTS)
-      for (const share of [false, true])
-        for (const p of pointerBoxes(H, share)) {
-          const where = `${H.toFixed(1)} px card, ${p.name}`;
-          // Never above its card's top edge: the card in the row above is safe.
-          expect(p.y, where).toBeGreaterThan(NAME_BAR_H);
-          expect(p.x, where).toBeGreaterThan(0);
-          expect(p.x + p.w, where).toBeLessThanOrEqual(CARD_W);
-          expect(p.y + p.h, where).toBeLessThan(0.5);
-        }
-  });
-
-  it("meets none of the card's own marks (tapped, a gem, sick, a pile, attacking, the column...)", () => {
-    for (const H of HEIGHTS)
-      for (const gem of [false, true])
-        for (const share of [false, true])
-          for (const p of pointerBoxes(H, share))
-            for (const m of marks(H, gem, share))
-              expect(
-                meets(p, m),
-                `${H.toFixed(1)} px card${gem ? " with a gem" : ""}: the ${p.name} meets the ${m.name}`,
-              ).toBe(false);
-  });
-
-  it("the left column's roof steps down below it, and the column folds under it (drawn)", () => {
+describe("a share of divided damage inside its target", () => {
+  it("under the name bar, and meets none of the card's own marks, at every card height", () => {
     for (const H of HEIGHTS) {
-      expect(pointerRoof(H)).toBeLessThan(badgeRoof(H));
-      expect(1 - 1 / H - pointerRoof(H, true)).toBeGreaterThan(pointerFoot(H, true));
-      // Still room for two sigils (BADGE_ROOF_PILE is the pile's lower roof).
-      expect(pointerRoof(H, true)).toBeGreaterThan(BADGE_ROOF_PILE - 0.2);
+      const p = shareBox(H);
+      expect(p.y, `${H.toFixed(1)} px card`).toBeGreaterThan(NAME_BAR_H);
+      for (const gem of [false, true])
+        for (const m of marks(H, gem, true))
+          expect(
+            meets(p, m),
+            `${H.toFixed(1)} px card${gem ? " with a banner" : ""}: the share meets the ${m.name}`,
+          ).toBe(false);
     }
+  });
+
+  it("the left column folds under it, and stands as ever with corners only (drawn)", () => {
     const H = 120;
+    expect(shareRoof(H)).toBeLessThan(badgeRoof(H));
+    // Still room for two sigils (BADGE_ROOF_PILE is the pile's lower roof).
+    for (const h of HEIGHTS) expect(shareRoof(h)).toBeGreaterThan(BADGE_ROOF_PILE - 0.2);
     const KEYWORDS = ["Flying", "Deathtouch", "Lifelink", "Vigilance", "Trample", "Reach"];
-    const column = (n: number, pointer: boolean) => {
+    const column = (n: number, share: boolean) => {
       const view = render(
         <CardBadges
           card={{ keywords: KEYWORDS.slice(0, n) }}
           pile={false}
-          room={{
-            pile: false,
-            mana: false,
-            state: false,
-            zzz: false,
-            pointer: pointer ? { share: false } : undefined,
-          }}
+          room={{ pile: false, mana: false, state: false, zzz: false, share }}
           drawnH={H}
         />,
       );
@@ -169,31 +150,25 @@ describe("the target pointer inside its target", () => {
       view.unmount();
       return more;
     };
-    // The most sigils that stand up a 120 px card without a "+N"; with the
-    // pointer inside, that many fold: the column stops below the pointer.
+    // The most sigils that stand up a 120 px card unfolded; with a share inside, that many fold.
     let most = 0;
     while (most < KEYWORDS.length && column(most + 1, false) === null) most++;
     expect(most).toBeGreaterThan(1);
-    expect(column(most, false)).toBeNull();
     expect(column(most, true)).not.toBeNull();
   });
 
-  it("the style sheet draws pointerBoxes' numbers", () => {
+  it("the style sheet draws its numbers", () => {
     const css = withLookTokens(gameText("battlefield.css"));
-    const arrow = /\.bf-tpointer-inside \.bf-tpointer-arrow \{([^}]*)\}/.exec(css)![1]!;
-    expect(arrow).toContain("left: calc(var(--card-h) * 0.31);");
-    expect(arrow).toContain("top: calc(var(--card-h) * var(--tp-top, 0.186));");
-    expect(arrow).toContain("bottom: auto;");
     const share = /\.bf-tpointer-inside \.bf-tpointer-share \{([^}]*)\}/.exec(css)![1]!;
-    expect(share).toContain("left: calc(var(--card-h) * 0.31 + var(--tp-h) * 0.2019);");
-    expect(share).toContain("top: calc(var(--card-h) * max(var(--tp-top, 0.186), 0.2));");
+    expect(share).toContain("left: calc(var(--card-h) * 0.31 + 2px);");
+    expect(share).toContain("top: calc(var(--card-h) * var(--tp-top, 0.167));");
     expect(share).toContain("font-size: calc(var(--card-h) * 0.1);");
+    expect(share).toContain("padding: 0 calc(var(--card-h) * 0.02);");
     const bubble = /\n\.bf-tpointer-share \{([^}]*)\}/.exec(css)![1]!;
     expect(bubble).toContain("min-width: 1.5em;");
     expect(bubble).toContain("line-height: 1.5;");
-    expect(share).toContain("padding: 0 calc(var(--card-h) * 0.02);");
     // The fallback top is a 136.5 px card's (1920x1080 Normal).
-    expect(pointerTop(geometry({ width: 1920, height: 1080 }).cardH)).toBeCloseTo(0.186, 3);
+    expect(shareTop(geometry({ width: 1920, height: 1080 }).cardH)).toBeCloseTo(0.167, 2);
   });
 });
 
@@ -257,7 +232,7 @@ const board = (stack: StackView[]) => (
 );
 
 describe("on the board", () => {
-  it("a table card's pointer is inside it at its own pointerTop; a stack card's stays above", () => {
+  it("a table card's share stands inside it at its own shareTop; a stack card's above", () => {
     const c = render(board([theirShock])).container;
     const target = c.querySelector<HTMLElement>('button.bf-card[data-object-id="card:202"]')!;
     const pointer = target.parentElement!.querySelector<HTMLElement>(":scope > [data-pointer]")!;
@@ -268,7 +243,7 @@ describe("on the board", () => {
         "--card-h",
       ),
     );
-    expect(Number(pointer.style.getPropertyValue("--tp-top"))).toBeCloseTo(pointerTop(h), 3);
+    expect(Number(pointer.style.getPropertyValue("--tp-top"))).toBeCloseTo(shareTop(h), 3);
     const pile = render(board([counter, myShock])).container;
     const slot = pile.querySelector('[data-object-id="stack:13"]')!.closest(".bf-stack-slot")!;
     expect(slot.querySelector<HTMLElement>("[data-pointer]")!.dataset["pointerAt"]).toBe("above");

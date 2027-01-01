@@ -652,7 +652,7 @@ export function GameScreen({
     [board],
   );
   // Where each of those lies, and its picture: a spell
-  // aiming at one draws its beam to the tile, the card peeking out of it.
+  // aiming at one draws its ribbon to the tile, the card peeking out of it.
   const piled = useMemo(() => {
     const out = new Map<string, PiledCard>();
     if (!board) return out;
@@ -1990,7 +1990,7 @@ export function GameScreen({
     if (!dealing || !dealReady(dealing, dealClicks) || refusedWhilePaused()) return;
     setPlan(dealSteps(dealing, dealClicks));
   }, [dealing, dealClicks, refusedWhilePaused]);
-  // While you choose targets the beam follows
+  // While you choose targets the ribbon follows
   // your pointer from the card it is for (the card being cast, or the card
   // whose ability it is, or the front stack card); an Aura or Equipment
   // shows no line, only the tab it will sit in on the creature pointed at.

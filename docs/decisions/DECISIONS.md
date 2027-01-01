@@ -1229,3 +1229,18 @@ A but i dont like the crossed swords can we design something else", then "A: 1 b
 
 1. Blocking is a steel shield with blue enamel; attacking is 1 broad steel sword with an orange enamel blade. Neither has a tile.
 2. They are 48 pixels on a full-size card (34 before). Replaces the look of these 2 in Decision 65; every other mark keeps its tile.
+
+## Decision 206 — The arrows, the lines and the number mark
+
+**Owner, 2027-01-01:** "I want to rework how those look. so the attack arrow, target arrow, creature blocking attacker and any other
+arrow. Also i want to change how the diamond emblem looks when selecting multiple cards or ordering cards." By prompt (Canvas 123). Spec 0319.
+
+1. **Attack (A):** a curved steel blade with an orange enamel middle, wider toward its target, with a sword-point head. Blue while you
+   choose blockers.
+2. **Target (B):** a tapered gold ribbon with a fine point while you aim; 4 gold corners close in around the target and stay as its mark.
+   Red for the other player's. This replaces the beam, the ripple, the bobbing triangle and the outline.
+3. **Block (B):** a steel chain from each blocker to its attacker, with the steel shield where the chains meet.
+4. **Small lines (A):** the line that pulls a creature to its new side, and the line from a question to a card it cannot stand beside,
+   are the same gold ribbon.
+5. **Number mark (B):** a small dark blue banner with gold trim hanging from a gold bar, in place of the yellow diamond. A tick means
+   chosen with no order; orange counts damage.

@@ -12,7 +12,8 @@ import { AimLayerContext } from "./AimPointer";
 import { Board } from "../board/Board";
 import { CombatAim } from "./CombatAim";
 import { routePoints, type Route } from "../motion/arcs";
-import { fireArrow, insideCard, type ArrowCard, type ArrowEnd } from "./fireArrow";
+import { COLOUR } from "../look/colours";
+import { bladeArrow, bladeParts, insideCard, type ArrowCard, type ArrowEnd } from "./blade";
 import { combatScript } from "../dev/fixture";
 import { geometry } from "../board/geometry";
 import { TAPPED_ORIGIN } from "../board/sizes";
@@ -46,7 +47,7 @@ function turns(r: Route): number[] {
 }
 const heading = (a: Point, b: Point) => (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
 
-describe("the fire arrow's shape", () => {
+describe("the blade's shape", () => {
   const ends: [string, ArrowEnd][] = [
     ["the life shield up right", { ring: { x: 1850, y: 70 }, r: 40 }],
     ["up left", { point: { x: 150, y: 120 } }],
@@ -58,13 +59,13 @@ describe("the fire arrow's shape", () => {
     for (const [what, end] of ends)
       it(`${n} attacker${n > 1 ? "s" : ""} to ${what}: studs on the facing edge, smooth, one head`, () => {
         const cards = row(n);
-        const shape = fireArrow(cards, end, H)!;
+        const shape = bladeArrow(cards, end, H)!;
         expect(shape).not.toBeNull();
         // One head, one stud per card, one line from each when several.
-        expect(shape.head.match(/M/g)).toHaveLength(1);
-        expect(shape.studs).toHaveLength(n);
+        expect(bladeParts(shape).head.match(/M/g)).toHaveLength(1);
+        expect(shape.starts).toHaveLength(n);
         expect(shape.feeds).toHaveLength(n > 1 ? n : 0);
-        for (const [i, s] of shape.studs.entries()) {
+        for (const [i, s] of shape.starts.entries()) {
           const b = cards[i]!.box;
           const onTop = Math.abs(s.y - b.y) < 0.01 && s.x >= b.x && s.x <= b.x + b.w;
           const onSide =
@@ -96,16 +97,16 @@ describe("the fire arrow's shape", () => {
 
   it("from the other side of the table: the other player's attackers leave by their bottom edge", () => {
     const cards = row(3, 200);
-    const shape = fireArrow(cards, { ring: { x: 1850, y: 1000 }, r: 40 }, H)!;
-    for (const [i, s] of shape.studs.entries()) expect(s.y).toBeCloseTo(cards[i]!.box.y + H, 5);
+    const shape = bladeArrow(cards, { ring: { x: 1850, y: 1000 }, r: 40 }, H)!;
+    for (const [i, s] of shape.starts.entries()) expect(s.y).toBeCloseTo(cards[i]!.box.y + H, 5);
     const j = shape.trunk[0]!.start;
     expect(j.y).toBeGreaterThan(200 + H);
   });
 
   it("a tapped (leaning) attacker: its stud on its edge as drawn, the arrow never inside it", () => {
     const c = card(900, 700, 5);
-    const shape = fireArrow([c], { point: { x: 1600, y: 100 } }, H)!;
-    const s = shape.studs[0]!;
+    const shape = bladeArrow([c], { point: { x: 1600, y: 100 } }, H)!;
+    const s = shape.starts[0]!;
     // On the edge: just outside along its way out, just inside back in.
     const out = {
       x: s.x + Math.sin((5 * Math.PI) / 180) * 2,
@@ -121,7 +122,7 @@ describe("the fire arrow's shape", () => {
   });
 
   it("the pointer on the chosen card itself: no arrow", () => {
-    expect(fireArrow(row(1), { point: { x: 940, y: 760 } }, H)).toBeNull();
+    expect(bladeArrow(row(1), { point: { x: 940, y: 760 } }, H)).toBeNull();
   });
 });
 
@@ -207,7 +208,7 @@ describe("while choosing: the arrow follows the pointer", () => {
   }
   const tipOf = (c: Element) =>
     c
-      .querySelector(".bf-fire-head")!
+      .querySelector(".bf-blade-head")!
       .getAttribute("d")!
       .match(/-?[\d.]+/g)!
       .slice(0, 2)
@@ -230,8 +231,8 @@ describe("while choosing: the arrow follows the pointer", () => {
     fireEvent.pointerMove(el(".bf-board"), { clientX: 400, clientY: 150 });
     expect(aim.dataset.off).toBe("false");
     // Two studs, one head, at the pointer.
-    expect(aim.querySelectorAll(".bf-fire-stud")).toHaveLength(2);
-    expect(aim.querySelectorAll(".bf-fire-head")).toHaveLength(1);
+    expect(el(".bf-blade").dataset.cards).toBe("2");
+    expect(aim.querySelectorAll(".bf-blade-head")).toHaveLength(1);
     const [x, y] = tipOf(c);
     expect(Math.hypot(x! - 400, y! - 150)).toBeLessThan(0.5);
     // It follows.
@@ -261,18 +262,16 @@ describe("while choosing: the arrow follows the pointer", () => {
     );
     fireEvent.pointerMove(el('[data-object-id="card:9"]'), { clientX: 900, clientY: 600 });
     expect(el(".bf-combat-aim").dataset.off).toBe("false");
-    const head = el(".bf-fire-head");
-    expect(el(".bf-fire").classList.contains("bf-fire-block")).toBe(true);
-    expect(head.style.fill).toBe("rgb(234, 244, 255)"); // COLOUR.blue96
-    expect(el(".bf-fire-stud circle").style.fill).toBe("rgb(58, 168, 255)"); // COLOUR.block
+    expect(el(".bf-blade").classList.contains("bf-blade-block")).toBe(true);
+    expect(el(".bf-blade-enamel").getAttribute("fill")).toBe(COLOUR.block);
   });
 
   it("reduce motion: no running light, the rest drawn", () => {
     reduced = true;
     const { el, c } = table("attack");
     fireEvent.pointerMove(el(".bf-board"), { clientX: 400, clientY: 150 });
-    expect(c.querySelector(".bf-fire-run")).toBeNull();
-    expect(c.querySelector(".bf-fire-body")).not.toBeNull();
+    expect(c.querySelector(".bf-glint")).toBeNull();
+    expect(c.querySelector(".bf-blade-body")).not.toBeNull();
   });
 });
 
@@ -299,8 +298,8 @@ describe("after choosing: it strikes, then fades; pointing shows it again", () =
     // Serra Angel and White Knight attack you: ONE arrow, a stud each, one head.
     const lines = atPlayer(c);
     expect(lines).toHaveLength(1);
-    expect(lines[0]!.querySelectorAll(".bf-fire-stud")).toHaveLength(2);
-    expect(lines[0]!.querySelectorAll(".bf-fire-head")).toHaveLength(1);
+    expect(lines[0]!.querySelector<SVGElement>(".bf-blade")!.dataset.cards).toBe("2");
+    expect(lines[0]!.querySelectorAll(".bf-blade-head")).toHaveLength(1);
     // The Goblin token's at the planeswalker: its own arrow.
     expect(c.querySelectorAll('[data-line="attack"][data-to="card:215"]')).toHaveLength(1);
     // Still there just before the second is out...
@@ -319,7 +318,7 @@ describe("after choosing: it strikes, then fades; pointing shows it again", () =
     const knight = c.querySelector('[data-object-id="card:202"]')!;
     fireEvent.pointerEnter(knight);
     expect(atPlayer(c)).toHaveLength(1);
-    expect(atPlayer(c)[0]!.querySelectorAll(".bf-fire-stud")).toHaveLength(2);
+    expect(atPlayer(c)[0]!.querySelector<SVGElement>(".bf-blade")!.dataset.cards).toBe("2");
     fireEvent.pointerLeave(knight);
     expect(atPlayer(c)).toHaveLength(0);
   });

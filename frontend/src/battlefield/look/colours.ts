@@ -54,8 +54,6 @@ export const COLOUR = Object.freeze({
   attackInk: "#1a0a02",
   /** Blue: block -- the block arrow, the blocker's glow. Nothing else. */
   block: "#3aa8ff",
-  blockTag: "#2f6fae",
-  blockInk: "#eaf4ff",
   /** Dark red: the other player's (the owner's choice) -- their beams and aim, the target pointer
    *  on what they aim at, their stack card's edge, the ring while they choose, their source lit on
    *  the table. Edges and marks only: every WORD in their colour is `theirsText`, a lighter red:
@@ -197,7 +195,6 @@ export const COLOUR = Object.freeze({
   gold77: "#e9b54a",
   gold77b: "#e0b860",
   gold79: "#e6bd6c", // also #e7bf6d #e8c172
-  gold79b: "#ffb547",
   gold80b: "#e9c27a",
   gold80c: "#e8c547",
   gold81: "#e9c46a",
@@ -309,13 +306,11 @@ export const COLOUR = Object.freeze({
   orange13: "#2a1f14", // also #2a2216 #2c1f15 #2e2119
   orange14: "#3a1a08",
   orange18: "#3a2a18", // also #3a2a1c
-  orange33: "#7a3d14",
   orange34: "#6a4a2a", // also #6b4a2e
   orange36: "#6b5130", // also #6b5330
   orange42: "#a04822",
   orange45: "#94601c",
   orange55: "#c86a3a",
-  orange63: "#ff6a1c",
   orange66: "#ff7a3d", // also #ff783c #ff7a3a #ff7a3c
   orange67: "#e0905a",
   orange71: "#e0a07a",
@@ -335,7 +330,6 @@ export const COLOUR = Object.freeze({
   red46: "#d3202a",
   red46b: "#d8162b",
   red47: "#c2453b", // also #c0443a
-  red48: "#d6380c",
   red49b: "#d0452a",
   red49c: "#c2532f",
   red52: "#e63f27",

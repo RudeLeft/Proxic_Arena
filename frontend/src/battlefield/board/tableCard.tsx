@@ -269,8 +269,7 @@ export function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode }
           />
         )}
         <Flight flies={flies(lead)} className={flyClass} style={motionDelay(lead.id)}>
-          {/* The owner's choice: targeted: the pointer, an outline round it.
-              Inside it, under its name bar. */}
+          {/* The owner's choice: targeted: the 4 corners. */}
           <TablePointer
             card={lead.id}
             targeted={k.act.targeted}
@@ -345,8 +344,7 @@ export function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode }
                 shown: k.shown,
                 zzz: sick(lead) || hasty(lead),
                 tapped: tapMarked,
-                // The target pointer inside it: the column stays below.
-                pointer: k.act.targeted ? { share: k.act.share !== undefined } : undefined,
+                share: k.act.targeted && k.act.share !== undefined,
               }}
             />
             {/* Attacking or blocking as a state
@@ -406,11 +404,10 @@ export function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode }
               pick={{ id: k.act.pickId, ids: k.ids, onPick: k.onPick, onInspect: k.onInspect }}
             />
           )}
-          {/* The owner's choice: chosen: the gold gem with its number,
-            beside the card on its top left, as the pay sign is. A
+          {/* The owner's choice: chosen: the banner with its number. A
             pile with several selected to attack keeps its "✓ 2" seal instead. */}
           {k.act.gem !== undefined && !(k.act.marks > 0 && count > 1) && <PickGem n={k.act.gem} />}
-          {/* Chosen with no number: the gold gem with a tick, never a word. */}
+          {/* Chosen with no number: the banner with a tick, never a word. */}
           {k.act.chosen && k.act.gem === undefined && <PickGem />}
           {/* The seal hangs over the card's corner, so
             it sits beside the card, which clips what crosses its edge. */}

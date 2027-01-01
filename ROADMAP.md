@@ -32,6 +32,7 @@ history under the Git tags `with-old-papers` and `phase-15-papers`.
 | How things get closed: 1 × button, 1 way per window, 1 rule for Esc and a click outside, 4 words | Out in 1.161.0: `docs/features/0316-closing-things.md` (Decision 203, Canvas 120) |
 | What 500 games showed: 15 fixes and improvements to clicks, look and words | Being built: `docs/features/0317-what-the-500-games-change.md` (Decision 204, Canvas 121) |
 | New attack and block emblems: a steel sword and a steel shield | Being built: `docs/features/0318-attack-and-block-emblems.md` (Decision 205, Canvas 122) |
+| New arrows, lines and number mark: a steel blade, gold corners, chains, a gold ribbon and a banner | Being built: `docs/features/0319-arrows-lines-and-number-mark.md` (Decision 206, Canvas 123) |
 | Two-Headed Giant | Planned (owner, 2026-10-17; not scoped) |
 | Planechase: a planar deck (173 planes and phenomena) beside the library, and the planar die | Planned (owner, 2026-12-16, Decision 88; a possible later mode, not scoped) |
 | Ante: an optional "play for ante" table setting so the about 9 ante cards (Jeweled Bird, Contract from Below) do something. What happens to a lost card of an uploaded deck is decided when it is scoped | Planned (owner, 2026-12-17, Decision 93; a possible later option, not scoped) |

@@ -56,6 +56,8 @@ import { EYE_PATH } from "../look/iconPaths";
 import { WindowClose } from "../../ui/WindowClose";
 import { noteAttrs } from "../sigils/ControlNote";
 import { Titled } from "./Titled";
+import { TieRibbon } from "../casting/Arrows";
+import { reducedMotion } from "../motion/reducedMotion";
 
 // Rule 6: holding Space, or holding any window's Peek
 // button, fades EVERY open window at once to show the table; letting go
@@ -256,7 +258,7 @@ export function useMeasuredHeight(
 
 /**
  * The owner's choice: the far spot's gold ring on the card and the thin
- * dashed gold line to it (step 4 only); nothing otherwise.
+ * gold ribbon to it (step 4 only); nothing otherwise.
  */
 export function FarMarks({
   placed,
@@ -272,7 +274,7 @@ export function FarMarks({
   return (
     <>
       <svg className={`gs-far-line${peek ? " gs-win-peek" : ""}`}>
-        <path d={`M ${from.x} ${from.y} L ${to.x} ${to.y}`} />
+        <TieRibbon from={from} to={to} reduced={reducedMotion()} />
       </svg>
       <span
         className={`gs-asking-ring gs-far-ring${peek ? " gs-win-peek" : ""}`}

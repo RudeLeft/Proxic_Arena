@@ -56,7 +56,7 @@ const look = (page: Page) =>
     const act = document.querySelector(".gs-act, .gs-waiting")!.getBoundingClientRect();
     const over = [
       ...document.querySelectorAll(
-        ".bf-card, .gs-seat-viewer, .gs-seat-viewer .bf-tpointer-arrow, .gs-act, .gs-waiting",
+        ".bf-card, .gs-seat-viewer, .gs-seat-viewer .bf-tpointer-corners svg, .gs-act, .gs-waiting",
       ),
     ].filter((el) => {
       const r = el.getBoundingClientRect();

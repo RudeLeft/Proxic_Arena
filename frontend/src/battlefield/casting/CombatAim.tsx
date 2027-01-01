@@ -1,5 +1,5 @@
 // The owner's choice: while attackers (or
-// blockers) are chosen: from the moment one is picked, the fire arrow (blue
+// blockers) are chosen: from the moment one is picked, the steel blade (blue
 // for blockers) runs from them to the pointer, and snaps onto a player's life
 // shield, a planeswalker or battle (an attacker, blocking) the game offers as
 // the pointer comes over it. As AimPointer's beam (the owner's choice):
@@ -9,9 +9,9 @@
 import { useContext, useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { AimLayerContext } from "./AimPointer";
-import { FireArrow, paintFire, type FireTone } from "./Arrows";
+import { BladeArrow, paintBlade, type BladeTone } from "./Arrows";
 import { TIP_GAP } from "../motion/arcs";
-import { fireArrow, type ArrowCard, type ArrowEnd, type FireShape } from "./fireArrow";
+import { bladeArrow, type ArrowCard, type ArrowEnd, type BladeShape } from "./blade";
 import { TAPPED_ORIGIN } from "../board/sizes";
 import { type Box, type Geometry } from "../board/layoutTypes";
 import { LIFE_R } from "../motion/motion";
@@ -29,7 +29,7 @@ export function CombatAim({
   from: readonly Box[];
   /** What the game offers to point them at. */
   targets: ReadonlySet<string>;
-  tone: FireTone;
+  tone: BladeTone;
 }) {
   const layer = useContext(AimLayerContext);
   const own = useRef<SVGGElement>(null);
@@ -67,9 +67,9 @@ export function CombatAim({
             gap: TIP_GAP * cardH,
           };
     }
-    const shape: FireShape | null = fireArrow(cards, end, cardH);
+    const shape: BladeShape | null = bladeArrow(cards, end, cardH);
     g.dataset.off = String(!shape);
-    if (shape) paintFire(g, shape);
+    if (shape) paintBlade(g, shape);
   };
   const aimNow = useRef(aim);
   // Each drawing writes the stand-in shape below: straight back to the pointer.
@@ -85,12 +85,12 @@ export function CombatAim({
     window.addEventListener("pointermove", move);
     return () => window.removeEventListener("pointermove", move);
   }, []);
-  // Drawn once, hidden until the pointer moves; paintFire moves it after.
-  const shape = fireArrow(cards, { point: { x: 0, y: -geometry.height } }, cardH);
+  // Drawn once, hidden until the pointer moves; paintBlade moves it after.
+  const shape = bladeArrow(cards, { point: { x: 0, y: -geometry.height } }, cardH);
   if (!layer || !shape) return null;
   return createPortal(
     <g ref={own} className="bf-combat-aim" data-off="true">
-      <FireArrow shape={shape} uid={`combat-aim-${tone}`} tone={tone} reduced={reducedMotion()} />
+      <BladeArrow shape={shape} uid={`combat-aim-${tone}`} tone={tone} reduced={reducedMotion()} />
     </g>,
     layer,
   );

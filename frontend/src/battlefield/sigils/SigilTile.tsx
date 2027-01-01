@@ -18,6 +18,7 @@
 // flat list colours (battlefield.css `.bf-tile`).
 
 import { memo, type ReactNode } from "react";
+import { metalDefsMarkup } from "../look/metals";
 import { COLOUR } from "../look/colours";
 import { sameProps } from "../board/sameProps";
 import { combatDefsMarkup, COMBAT_EMBLEMS } from "./combatEmblems";
@@ -117,7 +118,7 @@ export function ensureSigilDefs(
   svg.setAttribute("width", "0");
   svg.setAttribute("height", "0");
   svg.setAttribute("style", "position:absolute;width:0;height:0;overflow:hidden");
-  svg.innerHTML = `<defs>${sigilDefsMarkup()}</defs>`;
+  svg.innerHTML = `<defs>${sigilDefsMarkup()}${metalDefsMarkup()}</defs>`;
   doc.body.append(svg);
 }
 

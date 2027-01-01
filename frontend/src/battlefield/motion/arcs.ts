@@ -17,8 +17,8 @@ export type TargetRef = { object: string } | { player: number };
 /**
  * The colours of each line (MTG Arena-style): one family
  * of clean, glowing arrows -- gold for a spell's target, ember for an
- * attack, steel blue for a block. (the attack is a fire arrow, fireArrow.ts;
- * the target a beam; an attachment has no line.)
+ * attack, steel blue for a block. (the attack is a steel blade, blade.ts;
+ * the target a ribbon; an attachment has no line.)
  */
 export const LINE_THEME = {
   attack: { aura: COLOUR.attackGlow, body: COLOUR.orange66, core: COLOUR.orange91 },

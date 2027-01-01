@@ -77,7 +77,7 @@ type Pile = {
   /** Every stack beam's source (there must be none). */
   beams: string[];
   /** Each target pointer: the card it is on, its colour, its arrow above the card. */
-  pointers: { on: string; tone: string; above: boolean; arrowColour: string }[];
+  pointers: { on: string; tone: string; round: boolean; metal: string }[];
   next: string[];
   act: string;
   /** Stack numbers whose centre or corners show something else on top. */
@@ -105,15 +105,25 @@ const pileOf = (page: Page): Promise<Pile> =>
     );
     const pointers = [...document.querySelectorAll<HTMLElement>("[data-pointer]")].map((m) => {
       const card = m.parentElement!.querySelector<HTMLElement>("button[data-object-id]");
-      const arrow = m.querySelector("[data-pointer-arrow] svg")!;
-      const a = arrow.getBoundingClientRect();
+      const corners = [...m.querySelectorAll("[data-pointer-corners] svg")].map((s) =>
+        s.getBoundingClientRect(),
+      );
       const c = card?.getBoundingClientRect();
       return {
         on: card?.dataset["objectId"] ?? "",
         tone: m.dataset["pointer"] ?? "",
-        // Its point a little above the card's top edge (the bob takes it up, never down).
-        above: !!c && a.bottom <= c.top + 1 && a.bottom >= c.top - 30,
-        arrowColour: getComputedStyle(arrow).fill,
+        // 4 corners, each on its own corner of the card, reaching a little outside it.
+        round:
+          !!c &&
+          corners.length === 4 &&
+          [c.left, c.right].every((x) =>
+            [c.top, c.bottom].every((y) =>
+              corners.some(
+                (r) => r.left < x + 1 && r.right > x - 1 && r.top < y + 1 && r.bottom > y - 1,
+              ),
+            ),
+          ),
+        metal: /bf-metal-(\w+)/.exec(m.innerHTML)?.[1] ?? "",
       };
     });
     // Every number fully seen: its centre and four inset corners are its own.
@@ -122,7 +132,7 @@ const pileOf = (page: Page): Promise<Pile> =>
     const probe = document.createElement("style");
     probe.textContent =
       ".bf-stack-tag, .bf-stack-tag * { pointer-events: auto !important; }" +
-      " .bf-tpointer-arrow, .bf-tpointer-arrow * { pointer-events: auto !important; }";
+      " .bf-tpointer-corners, .bf-tpointer-corners * { pointer-events: auto !important; }";
     document.head.append(probe);
     const hiddenNow = () =>
       [...document.querySelectorAll<HTMLElement>(".bf-stack-n")]
@@ -388,16 +398,16 @@ test("four spells from both players: every number readable, no line of words, th
         // The owner's choice: no line of words on a stack card.
         for (const item of p.items)
           expect(item.words, `${at}: item ${item.order} says what it aims at`).not.toContain("→");
-        // No arrow; the front's target (the other Counterspell) wears the pointer above it -- gold on the
+        // No arrow; the front's target (the other Counterspell) wears the corners round it -- gold on the
         // page whose Counterspell is in front (the guest's), red on the other.
         expect(p.beams, `${at}: no stack beam`).toEqual([]);
         expect(
           p.pointers.map((m) => [m.on, m.tone]),
           `${at}: one pointer, on the front's target`,
         ).toEqual([[p.items[1]!.id, seat === "guest" ? "mine" : "theirs"]]);
-        expect(p.pointers[0]!.above, `${at}: the arrow above the stack card`).toBe(true);
-        expect(p.pointers[0]!.arrowColour, `${at}: its colour, the stack edge's`).toBe(
-          seat === "guest" ? "rgb(224, 164, 74)" : "rgb(168, 28, 28)",
+        expect(p.pointers[0]!.round, `${at}: corners round the stack card`).toBe(true);
+        expect(p.pointers[0]!.metal, `${at}: whose they are`).toBe(
+          seat === "guest" ? "gold" : "red",
         );
         // What is next, and whose move it is.
         expect(p.next, `${at}: the Next label`).toEqual(

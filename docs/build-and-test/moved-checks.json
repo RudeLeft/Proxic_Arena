@@ -78,5 +78,13 @@
   {
     "was": "expect(await page.locator(\"button.bf-card\").evaluateAll((cards) => cards.flatMap((c) => { const strip = c.querySelector<HTMLElement>(\".bf-strip\"); if (!strip) return []; const box = (el: HTMLElement) => { let l = 0; let t = 0; for (let e: HTMLElement | null = el; e && e !== c;) { l += e.offsetLeft; t += e.offsetTop; e = e.offsetParent as HTMLElement | null; } return { l, t, r: l + el.offsetWidth, b: t + el.offsetHeight }; }; const s = box(strip); s.t -= strip.offsetHeight / 2; s.b -= strip.offsetHeight / 2; return [...c.querySelectorAll<HTMLElement>(\".bf-badge-at\")].flatMap((at) => { const b = box(at); const apart = b.r <= s.l + 0.5 || b.l >= s.r - 0.5 || b.b <= s.t + 0.5 || b.t >= s.b - 0.5; return apart ? [] : [c.getAttribute(\"data-object-id\")]; }); }))).toEqual([])",
     "now": "match-sigils: the same look, with the strip measured where it is drawn now."
+  },
+  {
+    "was": "expect(p.pointers[0]!.above, `${at}: the arrow above the stack card`).toBe(true)",
+    "now": "match-stack-read: the 4 corners stand round the stack card."
+  },
+  {
+    "was": "expect(p.pointers[0]!.arrowColour, `${at}: its colour, the stack edge's`).toBe(seat === \"guest\" ? \"rgb(224, 164, 74)\" : \"rgb(168, 28, 28)\")",
+    "now": "match-stack-read: the corners are gold on the caster's page, red on the other."
   }
 ]

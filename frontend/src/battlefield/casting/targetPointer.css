@@ -1,71 +1,73 @@
-/* The pointer over what a spell aims at. */
+/* The corners round what a spell aims at. */
 
-/* The owner's choice (a pointer above): what the stack item in focus targets
-   (and what you have chosen for your own spell) wears a small glowing arrow
-   bobbing just above it, pointing down, and a thin outline round it, in the
-   item's owner's colour: gold yours, red theirs (the stack edges':
-   --c-gold-edge, --c-theirs). The numbers on a 128-high card
-   (TargetPointer.tsx): a 22 x 14 arrow, its point 10 px above the card, bobbing
-   5 px every 1.4 s; a 2 px outline. The glow is a still drop shadow and only
-   transform animates. */
+/* The owner's choice: 4 gold corners close in round what the stack item in focus
+   targets (and what you have chosen for your own spell), red for the other
+   player's, and stay as its mark (TargetPointer.tsx). Only transform animates. */
 .bf-tpointer {
-  --pointer: var(--c-gold-edge);
-  /* The arrow's own scale: the card's height, at most a table card's and a
-     little (a close-up drawn larger keeps a small arrow); on a stack card
-     scaled up to be read, its scale undone (--tp-scale, TargetPointer.tsx). */
-  --tp-h: calc(min(var(--card-h), 160px) / var(--tp-scale, 1));
+  /* The corners' own scale: the card's height, at most a full table card's (a
+     close-up keeps small corners); on a stack card scaled up to be read, its
+     scale undone (--tp-scale). */
+  --tp-h: calc(min(var(--card-h), 200px) / var(--tp-scale, 1));
+  --tp-out: calc(var(--tp-h) * -0.021);
   position: absolute;
   inset: 0;
   z-index: var(--inside-low);
   pointer-events: none;
 }
-.bf-tpointer-theirs {
-  --pointer: var(--c-theirs);
-}
-.bf-tpointer-outline {
+.bf-tpointer-corners {
   position: absolute;
-  inset: 0;
+  inset: var(--tp-out);
   /* Round only the strip in sight of a buried stack card. */
-  bottom: calc(100% * (1 - var(--tp-shown, 1)));
-  border-radius: calc(var(--card-h) * 0.045);
-  box-shadow: 0 0 0 calc(2px / var(--tp-scale, 1)) var(--pointer);
+  bottom: calc(100% * (1 - var(--tp-shown, 1)) + var(--tp-out));
+  animation:
+    bf-corners-in calc(var(--t-220) * var(--pa-pace, 1)) ease-out both,
+    bf-corners-hold calc(var(--t-1600) * var(--pa-pace, 1)) ease-in-out
+      calc(var(--t-220) * var(--pa-pace, 1)) infinite;
 }
-.bf-tpointer-arrow {
+.bf-tpointer-corners svg {
   position: absolute;
-  left: 50%;
-  bottom: calc(100% + var(--tp-h) * 0.0781);
-  width: calc(var(--tp-h) * 0.1719);
-  height: calc(var(--tp-h) * 0.1094);
-  margin-left: calc(var(--tp-h) * -0.0859);
-  /* Over every mark on the card's own top edge. */
-  z-index: var(--inside-high);
-  will-change: transform;
-  animation: bf-tpointer-bob calc(var(--t-1400) * var(--pa-pace, 1)) ease-in-out infinite;
-}
-.bf-tpointer-arrow svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+  left: 0;
+  top: 0;
+  width: calc(var(--tp-h) * 0.155);
+  height: calc(var(--tp-h) * 0.155);
+  max-width: 46%;
+  max-height: 46%;
   overflow: visible;
-  fill: var(--pointer);
-  /* A dark rim: it shows on a red card too. */
-  stroke: var(--c-slate-4);
-  stroke-width: 2;
-  stroke-linejoin: round;
-  paint-order: stroke;
-  filter: drop-shadow(0 0 calc(var(--tp-h) * 0.039) var(--pointer));
 }
-@keyframes bf-tpointer-bob {
-  50% {
-    transform: translateY(calc(var(--tp-h) * -0.039));
+.bf-tpointer-corners svg:nth-child(even) {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+.bf-tpointer-corners svg:nth-child(n + 3) {
+  top: auto;
+  bottom: 0;
+  transform: scaleY(-1);
+}
+.bf-tpointer-corners svg:nth-child(4) {
+  transform: scale(-1);
+}
+@keyframes bf-corners-in {
+  from {
+    opacity: 0;
+    transform: scale(1.25);
   }
 }
-/* Its share of divided damage, beside the arrow,
-   in the one number bubble. */
+@keyframes bf-corners-hold {
+  50% {
+    transform: scale(1.04);
+  }
+}
+/* The corners on what you point at while you aim (AimPointer.tsx). */
+.bf-corners {
+  animation: bf-corners-hold var(--t-1600) ease-in-out infinite;
+}
+/* Its share of divided damage, above it, in the one number bubble. */
 .bf-tpointer-share {
   position: absolute;
-  left: calc(50% + var(--tp-h) * 0.125);
+  left: 50%;
   bottom: calc(100% + var(--tp-h) * 0.06);
+  translate: -50% 0;
   z-index: var(--inside-high);
   min-width: 1.5em;
   padding: 0 var(--space-4);
@@ -74,28 +76,20 @@
   line-height: var(--lh-1-5);
   text-align: center;
 }
-/* The owner's choice: on a table card the arrow stands inside its target, just
-   under its name bar (or the tap mark's foot), within its outline: never over
-   the card in the row above. Its top (--tp-top, card heights) and these numbers
-   are TargetPointer.tsx's pointerTop / POINTER_LEFT / SHARE_*; the share stands
-   right of it. */
-.bf-tpointer-inside .bf-tpointer-arrow {
-  left: calc(var(--card-h) * 0.31);
-  top: calc(var(--card-h) * var(--tp-top, 0.186));
-  bottom: auto;
-  margin-left: 0;
-}
+/* On a table card it stands inside, just under the name bar (or the tap mark's
+   foot). These numbers are TargetPointer.tsx's SHARE_* and shareTop. */
 .bf-tpointer-inside .bf-tpointer-share {
-  left: calc(var(--card-h) * 0.31 + var(--tp-h) * 0.2019);
-  top: calc(var(--card-h) * max(var(--tp-top, 0.186), 0.2));
+  left: calc(var(--card-h) * 0.31 + 2px);
+  top: calc(var(--card-h) * var(--tp-top, 0.167));
   bottom: auto;
+  translate: none;
   padding: 0 calc(var(--card-h) * 0.02);
   font-size: calc(var(--card-h) * 0.1);
   line-height: var(--lh-1-3);
 }
 @media (prefers-reduced-motion: reduce) {
-  /* The owner's choice: with reduced motion the arrow does not bob. */
-  .bf-tpointer-arrow {
+  .bf-tpointer-corners,
+  .bf-corners {
     animation: none;
   }
 }

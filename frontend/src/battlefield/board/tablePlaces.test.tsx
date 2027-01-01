@@ -154,17 +154,16 @@ describe("a pointer to a buried stack card", () => {
     expect(front.y).toBeGreaterThan(box.y);
     const pointer = target.querySelector<HTMLElement>("[data-pointer]")!;
     const shown = Number(pointer.style.getPropertyValue("--tp-shown"));
-    // The outline's foot: inside what the front card leaves in sight, and all of it.
+    // The corners' foot: inside what the front card leaves in sight, and all of it.
     expect(box.y + shown * box.h).toBeCloseTo(front.y, 3);
   });
 
-  it("the outline reads the strip, and the arrow wears a dark rim", () => {
+  it("the corners go round the strip", () => {
     const css = gameText("battlefield.css");
-    const outline = /\n\.bf-tpointer-outline \{([^}]*)\}/.exec(css)![1]!;
-    expect(outline).toMatch(/bottom: calc\(100% \* \(1 - var\(--tp-shown, 1\)\)\)/);
-    const svg = /\n\.bf-tpointer-arrow svg \{([^}]*)\}/.exec(css)![1]!;
-    expect(svg).toMatch(/stroke: var\(--c-slate-4\)/);
-    expect(svg).toMatch(/paint-order: stroke/);
+    const corners = /\n\.bf-tpointer-corners \{([^}]*)\}/.exec(css)![1]!;
+    expect(corners).toMatch(
+      /bottom: calc\(100% \* \(1 - var\(--tp-shown, 1\)\) \+ var\(--tp-out\)\)/,
+    );
   });
 });
 

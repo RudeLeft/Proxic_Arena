@@ -5,7 +5,10 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { CornerPiece } from "../casting/Corners";
 import { COLOUR, rgbOf, tint } from "./colours";
 import { SIGN_COLOUR } from "../casting/PaySign";
 import { SIZE_COLOUR } from "../motion/sizeTicks";
@@ -120,8 +123,10 @@ describe("one colour, one meaning", () => {
     expect(BOARD).not.toMatch(/--rim: var\(--c-gold/);
   });
 
-  it("the other player's target pointer is red; nothing is periwinkle", () => {
-    expect(rule(BOARD, ".bf-tpointer-theirs")).toContain("--pointer: var(--c-theirs);");
+  it("the other player's target corners are red; nothing is periwinkle", () => {
+    const red = renderToStaticMarkup(createElement(CornerPiece, { theirs: true }));
+    expect(red).toContain("bf-metal-red");
+    expect(red).not.toContain("gold");
     expect(Object.values(COLOUR)).not.toContain("#8f9cff");
   });
 

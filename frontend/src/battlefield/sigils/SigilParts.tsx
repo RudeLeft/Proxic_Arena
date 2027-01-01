@@ -123,14 +123,14 @@ function stripAt(w: number, h: number): { left: number; clears: boolean } {
 /** The name bar's height (battlefield.css .bf-bar). */
 export const NAME_BAR_H = 0.132;
 /**
- * The pick gem's box (game.css .bf-gem): its side, and its left and top.
- * The owner's choice: on the picture, at its right, under the target
- * pointer and its share, right of the middle strip and the left column (was
- * 0.34 over the top-left corner and the name).
+ * The chosen banner's box (choosing.css .bf-gem): its width and height, and its
+ * left and top. The owner's choice: it hangs from the name bar at the picture's
+ * right, right of the middle strip, the left column and a share of damage.
  */
 export const GEM_SIZE = 0.19;
+export const GEM_H = 0.251;
 export const GEM_LEFT = 0.51;
-export const GEM_TOP = 0.37;
+export const GEM_TOP = 0.14;
 /** Between the tap mark and what it stands beside (the name after it). */
 export const TAP_GAP = 0.02;
 /**
