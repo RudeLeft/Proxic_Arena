@@ -142,7 +142,7 @@ test("a room for 4: a friend and 2 computers sit down, and the game starts", asy
     while (watch.running() && !did.hits) {
       await watch.check();
       // The friend: 1 attacker of the 2 comes at them, and only that one glows.
-      if ((await guest.locator('button[data-kind="declareBlockers"]').count()) > 0) {
+      if ((await guest.locator('.gs-combat[data-kind="declareBlockers"]').count()) > 0) {
         if (did.blocks.length === 0) {
           await clickIf(choosableOn(guest, "viewer", /Turtle/).first(), "button.gs-act-combat");
           const glowing = guest.locator('.bf-card[data-attacking="true"][data-choosable="true"]');
@@ -170,7 +170,7 @@ test("a room for 4: a friend and 2 computers sit down, and the game starts", asy
         did.target = true;
         continue;
       }
-      if ((await host.locator('button[data-kind="declareAttackers"]').count()) > 0) {
+      if ((await host.locator('.gs-combat[data-kind="declareAttackers"]').count()) > 0) {
         if (did.sent) {
           await passCombat(host);
           continue;

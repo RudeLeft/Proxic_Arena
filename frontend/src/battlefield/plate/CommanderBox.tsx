@@ -79,7 +79,7 @@ export function CommanderBox({
         const cast = ready.includes(id);
         const away = c.place === "command" ? null : AWAY[c.place];
         return (
-          <div key={c.card.name} className="gs-command-one">
+          <div key={spot} className="gs-command-one">
             <button
               type="button"
               className={`gs-companion-card gs-command-card${cast ? " gs-castable" : ""}${away ? " gs-command-away" : ""}`}
@@ -94,7 +94,8 @@ export function CommanderBox({
                 <img src={artUrl(art)} alt="" draggable={false} />
               ) : (
                 <span className="gs-ztray-plain">
-                  <b>{name}</b>
+                  {/* Away with no picture (a player who is out): where it is says enough. */}
+                  {!away && <b>{name}</b>}
                 </span>
               )}
               {away && <span className="gs-command-where">{away}</span>}

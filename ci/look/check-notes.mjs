@@ -77,7 +77,7 @@ export const ALLOW = [
     ],
     [
         "frontend/src/ui/WindowClose.tsx",
-        /<button title=/,
+        /title=\{game \? undefined : "Close"\}/,
         "the one × on the pages; the game's are `game` (closing.test.tsx), which gives the note instead",
     ],
     [

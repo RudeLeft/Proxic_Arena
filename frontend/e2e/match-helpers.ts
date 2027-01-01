@@ -396,7 +396,15 @@ export async function endTogether(one: Page, other: Page) {
 
 /** End a game with only one of its players here: abandoned when that is enough, else conceded. */
 async function endAlone(page: Page, matchId: string) {
-  if ((await pressAbandon(page, matchId)).status() !== 202) return;
+  // Out of a game for 3 or 4 that the others play on: left (refused when the game is over).
+  const leaveOthers = async () =>
+    page.request.post(`/api/matches/${matchId}/leave`, {
+      headers: { "X-CSRF-Token": await csrfOf(page) },
+    });
+  if ((await pressAbandon(page, matchId)).status() !== 202) {
+    await leaveOthers();
+    return;
+  }
   await page.evaluate(async (id) => {
     const scheme = location.protocol === "https:" ? "wss" : "ws";
     const socket = new WebSocket(`${scheme}://${location.host}/ws/matches/${id}`);
@@ -411,6 +419,7 @@ async function endAlone(page: Page, matchId: string) {
     });
     socket.close();
   }, matchId);
+  await leaveOthers();
   await expect
     .poll(
       async () =>
