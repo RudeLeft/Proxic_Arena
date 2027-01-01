@@ -79,7 +79,7 @@ export const ALLOW_CODE = [
     ["plateEnd.tsx", "EndEnter", 1, "the end's start is -1 with reduced motion (GameScreen `setEndStart(-1)`)"],
     ["plateEnd.tsx", "usePlateEnd", 1, "the end's start is -1 with reduced motion (GameScreen `setEndStart(-1)`)"],
     ["OpeningHand.tsx", "OpeningGhost", 2, "ghosts are made only past useWindowMotion's reducedMotion() guard"],
-    ["breathMotion.ts", "followCards", 1, "copies movements already running on the card: none run with reduced motion"],
+    ["breathMotion.ts", "follow", 1, "copies movements already running on the card: none run with reduced motion"],
     ["flights.tsx", "PlayerFlights", 9, "play() is called only when reducedMotion() is false"],
     ["playerMarks.tsx", "DungeonMap", 2, "`step` is set only past its reducedMotion() guard"],
     ["turnStart.tsx", "Rolling", 2, "`old` is set only when reducedMotion() is false"],
