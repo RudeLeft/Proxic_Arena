@@ -30,6 +30,7 @@ import { CoinPicture, type ActPicture } from "../plate/actPictures";
 import { fitsAct } from "../plate/actFit";
 import { noteAttrs } from "../sigils/ControlNote";
 import type { SeatPaused } from "../../match/state";
+import { ESCAPE_ORDER } from "../look/layers";
 import { WindowActions, WindowButton, WindowHead, WindowShell } from "./GameWindow";
 import { T } from "../look/lookValues";
 
@@ -282,21 +283,25 @@ export function PauseAct({
 
 /**
  * The pause window beside the dropped player's plate (the
- * away window's look and place). OK closes it; the dim and the act button
+ * away window's look and place). Close puts it away; the dim and the act button
  * stay. Shown once per drop.
  */
 export function PauseWindow({
   name,
   face,
-  onOk,
+  onClose,
 }: {
   name: string;
   face: ReactNode;
-  onOk: () => void;
+  onClose: () => void;
 }) {
   const title = `${name}'s connection dropped`;
   return (
-    <WindowShell frame="pause" pointer="gs-away-pointer">
+    <WindowShell
+      frame="pause"
+      pointer="gs-away-pointer"
+      escape={{ rank: ESCAPE_ORDER.gameMenu, on: onClose }}
+    >
       <WindowHead
         picture={face}
         pictureClass="gs-away-face"
@@ -307,8 +312,8 @@ export function PauseWindow({
         The game is paused until {name} is back. You can look at cards, chat or concede.
       </p>
       <WindowActions>
-        <WindowButton look="main" onClick={onOk}>
-          OK
+        <WindowButton look="main" onClick={onClose}>
+          Close
         </WindowButton>
       </WindowActions>
     </WindowShell>

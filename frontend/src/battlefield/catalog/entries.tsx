@@ -2746,7 +2746,7 @@ const WINDOWS: EntryDef[] = [
           <PauseWindow
             name="Pat"
             face={<Avatar avatar={null} size={PICTURE_M} eager />}
-            onOk={() => {}}
+            onClose={() => {}}
           />
         )}
       />

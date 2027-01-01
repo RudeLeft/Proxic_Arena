@@ -1,7 +1,7 @@
 // The owner's choice: the Deck Builder's looks and windows,
 // by real clicks at 1920 x 1080: the List's columns whole, Put in Deck Depot's
 // and Deck Stats' ways to close, a filter's number the same as Search's, one
-// shape of text box on every page, and the + menu's small x.
+// shape of text box on every page, and the + menu's bin.
 //
 // CI's stack holds no card list, so the four printings it needs go in for the
 // run (psql in the stack's database) and come out afterwards.
@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { shot } from "./game-kit";
 import { deckRow, signIn } from "./helpers";
+import { crossesOff } from "./window-margins";
 import {
   addPrinting,
   closeCardList,
@@ -154,23 +155,24 @@ test("a filter's number is Search's, in Pictures and the List, and the List's co
   }
 });
 
-test("Put in Deck Depot's window, for a deck that has not changed, closes three ways", async ({
+test("Put in Deck Depot's window, for a deck that has not changed, has 2 ways out, and a click outside is not one", async ({
   page,
 }) => {
   const id = made("Looks Untouched", [[60, "Mountain"]], true);
   await page.goto(`/deck-builder?deck=${id}`);
   const put = page.getByRole("button", { name: "Put in Deck Depot" });
   const ways: [string, () => Promise<void>][] = [
-    ["the x", () => window(page).getByTitle("Close").click()],
+    ["Cancel", () => window(page).getByRole("button", { name: "Cancel" }).click()],
     ["Escape", () => page.keyboard.press("Escape")],
-    ["a click outside", () => page.mouse.click(40, 540)],
   ];
   for (const [way, close] of ways) {
     await put.click();
     await expect(window(page), way).toContainText(
       "The cards are the same, so updating Looks Untouched keeps its record (0-0).",
     );
-    if (way === "the x") await seen(page, "looks-put-in-deck-depot");
+    if (way === "Cancel") await seen(page, "looks-put-in-deck-depot");
+    await page.mouse.click(40, 540);
+    await expect(window(page), way).toBeVisible();
     await close();
     await expect(window(page), way).toHaveCount(0);
   }
@@ -189,6 +191,7 @@ test("Deck Stats shows By Turn 6 beside a long name, and Escape closes it after 
   const odds = window(page).locator(".pa-db-stats-odds");
   await expect(odds.locator("tr", { hasText: LONG })).toContainText("60.1%");
   await seen(page, "looks-deck-stats");
+  expect(await crossesOff(page)).toEqual([]);
   const past = await odds.evaluate((part) => {
     const scroller = part.querySelector(".pa-db-stats-odds-scroll")!;
     const edge = scroller.getBoundingClientRect().left + scroller.clientWidth;
@@ -241,15 +244,15 @@ test("the + menu's x asks, then deletes; a long name stays on its line", async (
     page
       .locator(".pa-db-menu .pa-builder-decks li")
       .filter({ has: page.getByText(name, { exact: true }) });
-  const x = row(long).getByTitle("Delete Deck");
-  await expect(x).toBeVisible();
-  await x.hover();
+  const bin = row(long).getByTitle("Delete Deck");
+  await expect(bin).toBeVisible();
+  await bin.hover();
   await seen(page, "looks-plus-menu");
   const heights = await page
     .locator(".pa-db-menu .pa-builder-decks li")
     .evaluateAll((rows) => rows.map((r) => (r as HTMLElement).offsetHeight));
   expect([...new Set(heights)]).toHaveLength(1);
-  await x.click();
+  await bin.click();
   await expect(page.locator(".pa-ask")).toContainText(`Delete ${long}?`);
   await page.locator(".pa-ask").getByRole("button", { name: "Delete Deck" }).click();
   await expect(row(long)).toHaveCount(0);

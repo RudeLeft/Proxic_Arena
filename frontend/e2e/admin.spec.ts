@@ -133,7 +133,7 @@ test("an administrator invites someone, who makes their own account; then sends 
     await form.getByRole("button", { name: /Make the link|Send invitation/i }).click();
     const link = await admin.locator(".pa-admin-invite-link input").inputValue();
     expect(link).toMatch(/\/join#.{40,}$/);
-    await admin.getByRole("button", { name: "Done" }).click();
+    await admin.getByRole("button", { name: "Close" }).click();
     await expect(section(admin, "Invitations", true).getByText(invited)).toBeVisible();
 
     // The person: the link, a display name and password, then the lobby.

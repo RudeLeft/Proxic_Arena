@@ -3083,7 +3083,7 @@ export function GameScreen({
                             noted
                           />
                         }
-                        onOk={() => setPauseOk(goneSince)}
+                        onClose={() => setPauseOk(goneSince)}
                       />
                     )}
                   </>

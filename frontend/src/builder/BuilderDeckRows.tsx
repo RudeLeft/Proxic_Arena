@@ -2,13 +2,13 @@
 
 import { useRef, useState } from "react";
 import { Ask } from "../ui/Ask";
-import { CloseMark } from "../battlefield/windows/CloseMark";
+import { Sign } from "../ui/Sign";
 import { LoadFailed } from "../ui/LoadState";
 import { Problem } from "./BuilderDeckLines";
 import type { WorkingSummary } from "./workingDecks";
 import { counted } from "../base/words";
 
-/** The player's decks as rows: a click opens one, its x asks, then deletes it. */
+/** The player's decks as rows: a click opens one, its bin asks, then deletes it. */
 export function DeckRows({
   decks,
   onOpen,
@@ -20,7 +20,7 @@ export function DeckRows({
 }) {
   const [asking, setAsking] = useState<string | null>(null);
   const [deleteFailed, setDeleteFailed] = useState(false);
-  // The x that asked last: it has the keyboard again after Keep Deck.
+  // The bin that asked last: it has the keyboard again after Keep Deck.
   const [asked, setAsked] = useState<string | null>(null);
   const back = useRef<HTMLButtonElement | null>(null);
   return (
@@ -59,7 +59,7 @@ export function DeckRows({
                 </button>
                 <button
                   type="button"
-                  className="pa-builder-deck-x"
+                  className="pa-builder-deck-bin"
                   title="Delete Deck"
                   ref={asked === deck.workingDeckId ? back : undefined}
                   onClick={() => {
@@ -67,7 +67,7 @@ export function DeckRows({
                     setAsked(deck.workingDeckId);
                   }}
                 >
-                  <CloseMark />
+                  <Sign of="bin" />
                 </button>
               </>
             )}

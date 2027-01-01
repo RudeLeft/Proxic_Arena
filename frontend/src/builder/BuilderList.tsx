@@ -33,7 +33,7 @@ import type {
   HeadingFilters,
   ValueCount,
 } from "../search/columns";
-import { usePutAway } from "./usePutAway";
+import { usePutAway } from "../ui/usePutAway";
 
 /** A row's and the headings' height, and the list's sides. */
 export const ROW = 34;

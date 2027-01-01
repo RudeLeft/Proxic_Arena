@@ -7,7 +7,7 @@ import { HEADINGS, moved, notShown, STARTING, ticked, type ListColumn } from "./
 import type { ColumnKey } from "../search/columns";
 import { TickMark } from "./TickMark";
 import { Under } from "./Under";
-import { usePutAway } from "./usePutAway";
+import { usePutAway } from "../ui/usePutAway";
 
 export function ColumnsMenu({
   columns,

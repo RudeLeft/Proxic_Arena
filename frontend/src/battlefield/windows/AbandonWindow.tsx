@@ -60,7 +60,7 @@ export function AbandonWindow({
   sent: boolean;
   /** End the game. */
   onEnd: () => void;
-  /** Keep playing, OK, or keep waiting. */
+  /** Keep playing, Close, or keep waiting. */
   onPlay: () => void;
 }) {
   const play = () => {
@@ -97,8 +97,8 @@ export function AbandonWindow({
         frame="away"
         holds="closeUp"
         pointer="gs-away-pointer"
-        // Nothing behind it is answered first, by Escape neither.
-        escape={shown === "asked" ? { rank: ESCAPE_ORDER.gameMenu, on: play } : undefined}
+        // Escape is the answer that ends nothing, before anything behind it.
+        escape={{ rank: ESCAPE_ORDER.gameMenu, on: play }}
       >
         <WindowHead
           picture={face}
@@ -111,7 +111,7 @@ export function AbandonWindow({
         <WindowActions>
           {shown === "asked" && end("second")}
           <WindowButton look={shown === "late" ? "second" : "main"} disabled={sent} onClick={play}>
-            {{ asked: "Keep playing", declined: "OK", late: "Keep waiting" }[shown]}
+            {{ asked: "Keep playing", declined: "Close", late: "Keep waiting" }[shown]}
           </WindowButton>
           {shown === "late" && end("main")}
         </WindowActions>

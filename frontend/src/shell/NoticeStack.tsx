@@ -9,7 +9,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { arrange, asTitle, type Notice } from "./notices";
-import { CloseMark } from "../battlefield/windows/CloseMark";
+import { WindowClose } from "../ui/WindowClose";
 
 /** Runs `done` after `ms` of not being paused. */
 function useFade(ms: number | undefined, paused: boolean, done: (() => void) | undefined) {
@@ -61,15 +61,12 @@ function NoticeCard({
         </span>
       )}
       {notice.close && (
-        <button
-          type="button"
+        <WindowClose
+          small
           className="pa-note-close"
-          onClick={notice.close}
-          // The game's note on the table (UI-017); the pages draw no notes.
-          data-hover-note={place === "table" ? "Close" : undefined}
-        >
-          <CloseMark />
-        </button>
+          onClose={notice.close}
+          game={place === "table"}
+        />
       )}
       {notice.fadeMs ? (
         <span

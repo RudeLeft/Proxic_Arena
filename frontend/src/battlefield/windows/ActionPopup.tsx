@@ -7,6 +7,7 @@ import type { SnapshotCard } from "../../match/board";
 import type { DecisionOption, NotNowRow } from "../../match/decision";
 import { notePlace } from "../casting/choosing";
 import type { Box, Geometry } from "../board/layoutTypes";
+import { WindowClose } from "../../ui/WindowClose";
 import { type Anchor, WindowButton, WindowShell } from "./GameWindow";
 import { ManaText } from "../card/ManaCost";
 import { abilityParts } from "../card/abilities";
@@ -190,10 +191,8 @@ export function ActionPopup({
         >
           Look Closer
         </WindowButton>
-        <WindowButton look="second" className="gs-btn-small" onClick={onClose}>
-          Close
-        </WindowButton>
       </div>
+      <WindowClose onClose={onClose} game />
     </WindowShell>
   );
 }

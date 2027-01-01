@@ -110,7 +110,7 @@ export function PlayersPanel({
           <Ask
             ask="You need a room before you can invite anyone."
             why={`Open a room and the invitation to ${row.user.displayName} will be for that one.`}
-            no="Cancel"
+            no="Keep Looking"
             yes="Open a Room"
             risky={false}
             onNo={onNoRoom}

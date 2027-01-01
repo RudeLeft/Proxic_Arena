@@ -235,8 +235,8 @@ test("a dropped connection pauses the game for everyone; the player comes back, 
         .poll(() => hostTap.first("DECISION_REFUSED", sentAt)?.m["reason"] ?? null)
         .toBe("PAUSED");
     }
-    // OK closes the window; the dim and the act button stay.
-    await window.getByRole("button", { name: "OK" }).click({ timeout: 10_000 });
+    // Close puts the window away; the dim and the act button stay.
+    await window.getByRole("button", { name: "Close" }).click({ timeout: 10_000 });
     await expect(window).toHaveCount(0);
     await expect(host.locator(".gs-pause-dim")).toBeVisible();
     await expect(paused).toBeVisible();

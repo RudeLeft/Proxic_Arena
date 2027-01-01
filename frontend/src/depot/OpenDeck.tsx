@@ -2,8 +2,9 @@
 // Icon and Delete Deck.
 
 import { gameDate } from "../base/dates";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { Ask } from "../ui/Ask";
+import { usePutAway } from "../ui/usePutAway";
 import { useNavigate } from "react-router";
 import { renameDeck, setDeckIcon, type CardBand, type DeckDetail, type DeckSummary } from "./decks";
 import { realName } from "../cards/cardNames";
@@ -22,6 +23,12 @@ import { andList } from "../base/words";
 function sentOn(importedAt: string): string | null {
   if (!importedAt) return null;
   return gameDate(importedAt) || null;
+}
+
+function focusBack(button: RefObject<HTMLButtonElement | null>) {
+  requestAnimationFrame(() => {
+    if (document.activeElement === document.body) button.current?.focus();
+  });
 }
 
 /**
@@ -115,9 +122,11 @@ export function OpenDeck({
   const stop = () => {
     setRenaming(false);
     setProblem(null);
-    // Focus goes back where it came from, not to the top of the page.
-    requestAnimationFrame(() => renameButton.current?.focus());
+    // The focus goes back where it came from, not to the top of the page, unless a click took it elsewhere.
+    focusBack(renameButton);
   };
+
+  usePutAway(renaming, ".pa-rename", stop);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -139,8 +148,9 @@ export function OpenDeck({
   const closeIcons = () => {
     setChoosingIcon(false);
     setIconProblem(null);
-    requestAnimationFrame(() => changeIconButton.current?.focus());
+    focusBack(changeIconButton);
   };
+  usePutAway(choosingIcon, ".pa-icon-picker", closeIcons);
   const saveIcon = async (name: string) => {
     setIconBusy(true);
     const saved = await setDeckIcon(detail.deckId, name);
@@ -176,9 +186,6 @@ export function OpenDeck({
                 onChange={(event) => {
                   setName(event.target.value);
                   setProblem(null);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") stop();
                 }}
               />
               {problem && <p className="pa-field-problem">{problem}</p>}

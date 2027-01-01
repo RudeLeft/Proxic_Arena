@@ -267,15 +267,6 @@ describe("common fixes", () => {
 
   it("close is drawn one way: the cancel coin's ×, no × or ✕ letters on a close button", () => {
     expect(CLOSE_PATH).toBe("M7 7l10 10M17 7L7 17");
-    for (const text of [
-      gameText("GameChat.tsx"),
-      gameText("ZoneViewer.tsx"),
-      page("shell/NoticeStack.tsx"),
-      page("report/ReportDialog.tsx"),
-    ]) {
-      expect(text).not.toMatch(/>\s*[×✕]\s*<\/button>/);
-      expect(text).toContain("<CloseMark />");
-    }
     for (const { name, text } of gameFiles())
       expect(text, name).not.toMatch(/>\s*[×✕]\s*<\/button>/);
   });

@@ -19,7 +19,7 @@ graveyard stands beside your plate with a name you can read, and its zoomed wind
 | 1 | Everything on a card moves with it in a fight | A tapped attacker is filmed: its sign and glow travel with it |
 | 2 | The game waits for the attacks | 5 attacks against the computer: no card is played before the last one has landed; a click ends the wait |
 | 3 | The ability's card flies to its own creature | A counter is filmed: the card ends on its creature, with no gold edge; a pile joined at that moment shows the right size |
-| 4 | Cards beside the plate: name and picture, 113 by 80 | Photographed with 1, 2 and 7 cards, for both players |
+| 4 | Cards beside the plate: name and picture, 113 by 74 (drawn as 80; 74 keeps them clear of the gold edge, Decision 201) | Photographed with 1, 2 and 7 cards, for both players |
 | 5 | Mana symbols in the zoomed window and in every message | A page test runs every kind of message with a cost in it; none shows a brace |
 
 ## Decisions for the owner

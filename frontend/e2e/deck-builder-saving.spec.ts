@@ -372,7 +372,7 @@ test("Edit, a swap kept apart from Deck Depot, Update restarts the record, Add a
   await expect(
     tab.getByText("Red Burn Mk II is updated in Deck Depot. Its record stays."),
   ).toBeVisible({ timeout: 120_000 });
-  await tab.getByRole("button", { name: "Keep Building" }).click();
+  await tab.getByRole("button", { name: "Cancel" }).click();
   const kept = (await (await tab.request.get("/api/decks")).json()) as typeof summary;
   expect(kept.mine.find((d) => d.deckId === redBurn)).toMatchObject({ wins: 2, losses: 1 });
 

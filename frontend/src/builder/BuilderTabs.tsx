@@ -8,12 +8,12 @@
 
 import { Sign } from "../ui/Sign";
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { CloseMark } from "../battlefield/windows/CloseMark";
+import { WindowClose } from "../ui/WindowClose";
 import { DeckRows } from "./BuilderDeckRows";
 import { DropArrow } from "../ui/DropArrow";
 import { LoadFailed } from "../ui/LoadState";
 import { Under } from "./Under";
-import { usePutAway } from "./usePutAway";
+import { usePutAway } from "../ui/usePutAway";
 import { counted } from "../base/words";
 import type { WorkingSummary } from "./workingDecks";
 
@@ -136,14 +136,7 @@ export function BuilderTabs({
                 <DropArrow />
               </button>
             )}
-            <button
-              type="button"
-              className="pa-db-tab-btn"
-              title="Close Deck"
-              onClick={() => onClose([id])}
-            >
-              <CloseMark />
-            </button>
+            <WindowClose small title="Close Deck" onClose={() => onClose([id])} />
             {tip && !menuOpen && <Under className="pa-db-tab-tip">{tip}</Under>}
             {menuOpen && (
               <Under className="pa-db-menu">

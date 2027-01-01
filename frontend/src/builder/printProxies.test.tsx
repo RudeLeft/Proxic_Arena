@@ -258,7 +258,7 @@ describe("the print window", () => {
     expect(screen.getByText("57%")).toBeTruthy();
     expect(screen.getByText("Get the 21 card pictures from Scryfall")).toBeTruthy();
     expect(screen.getByText("Lay out 8 pages, 72 cards")).toBeTruthy();
-    expect(screen.getByText("Closing the window stops it too.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Stop" })).toBeTruthy();
     await wait(400);
     expect(screen.getByText("Laying out the pages")).toBeTruthy();
     expect(screen.getByText("40 of 72 cards placed · page 5 of 8")).toBeTruthy();
@@ -281,7 +281,7 @@ describe("the print window", () => {
     expect(calls.length).toBe(asked);
   });
 
-  it("stops the job when the window is closed mid-way", async () => {
+  it("Escape is Stop while it runs: the job ends and the window stays", async () => {
     plan = rakdos([]);
     jobs = [job("PICTURES", 3, 21, "Goblin Guide")];
     const closed = vi.fn();
@@ -291,7 +291,8 @@ describe("the print window", () => {
     await settle();
     fireEvent.keyDown(document.querySelector(".pa-print-window")!, { key: "Escape" });
     await settle();
-    expect(closed).toHaveBeenCalled();
+    expect(closed).not.toHaveBeenCalled();
+    expect(make()).toBeTruthy();
     expect(calls.some((c) => c.method === "DELETE" && c.url === "/api/print/jobs/j1")).toBe(true);
   });
 

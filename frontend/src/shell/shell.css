@@ -188,23 +188,10 @@
   background: linear-gradient(180deg, var(--c-main-top), var(--c-main-bottom));
   filter: brightness(1.08);
 }
-.pa-note-close {
+.pa-note .pa-note-close {
   position: absolute;
   top: 6px;
   right: 6px;
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: var(--radius-8);
-  background: none;
-  color: var(--c-slate-72);
-  font-size: var(--pa-size-lg);
-  line-height: 1;
-  cursor: pointer;
-}
-.pa-note-close:hover {
-  background: rgb(var(--c-white-rgb) / 6%);
-  color: var(--pa-ink-bright);
 }
 .pa-note-button:focus-visible,
 .pa-note-close:focus-visible {

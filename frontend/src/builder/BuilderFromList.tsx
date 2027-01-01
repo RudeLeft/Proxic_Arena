@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { Mark, Problem } from "./BuilderDeckLines";
 import { BuilderWindow } from "./BuilderWindow";
+import { useKeepsTyping } from "../ui/useKeepsTyping";
 import { LoadFailed } from "../ui/LoadState";
 import { counted } from "../base/words";
 import {
@@ -87,6 +88,7 @@ export function BuilderFromList({
     return () => clearTimeout(timer);
   }, [text, attempt, now]);
 
+  const typing = useKeepsTyping(text.trim() !== "", "List", onClose);
   const list = reading.kind === "read" ? reading.list : null;
   /** The reading of the text on show; none while an earlier one still shows. */
   const current = reading.kind === "read" && reading.of === text ? reading.list : null;
@@ -158,7 +160,8 @@ export function BuilderFromList({
       title="New Deck from a List"
       look="pa-db-list-window"
       first={box}
-      onClose={making ? undefined : onClose}
+      asks
+      onClose={making ? undefined : typing.escape}
     >
       <div className="pa-db-list-body">
         <div className="pa-db-list-left">
@@ -364,6 +367,7 @@ export function BuilderFromList({
           {making ? "Making the Deck…" : "Make the Deck"}
         </button>
       </div>
+      {typing.question}
     </BuilderWindow>
   );
 }

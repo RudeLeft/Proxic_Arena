@@ -179,9 +179,10 @@ export function PrintProxies({
     <BuilderWindow
       title={`Print Proxies: ${plan?.deckName ?? deckName}`}
       look={`pa-print-window ${height}`}
-      onClose={close}
+      asks
+      onClose={busy ? stop : close}
     >
-      {job && busy && <Progress job={job} onCancel={stop} />}
+      {job && busy && <Progress job={job} onStop={stop} />}
       {job && ready && <Ready job={job} onClose={close} />}
       {!job && failed && (
         <LoadFailed
@@ -495,7 +496,7 @@ function NoPictureBlock({
   );
 }
 
-function Progress({ job, onCancel }: { job: PrintJob; onCancel: () => void }) {
+function Progress({ job, onStop }: { job: PrintJob; onStop: () => void }) {
   const pictures = job.stage === "PICTURES";
   const percent = job.total > 0 ? Math.round((job.done / job.total) * 100) : 0;
   const page = Math.min(job.pages, Math.max(1, Math.ceil(job.done / PER_PAGE)));
@@ -532,9 +533,9 @@ function Progress({ job, onCancel }: { job: PrintJob; onCancel: () => void }) {
         </div>
       </div>
       <div className="pa-db-list-foot pa-print-foot">
-        <span className="pa-db-list-hint">Closing the window stops it too.</span>
-        <button type="button" className="pa-btn" onClick={onCancel}>
-          Cancel
+        <span className="pa-db-list-hint" />
+        <button type="button" className="pa-btn" onClick={onStop}>
+          Stop
         </button>
       </div>
     </>

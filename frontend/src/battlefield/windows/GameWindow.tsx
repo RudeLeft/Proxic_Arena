@@ -52,7 +52,7 @@ import { ESCAPE_ORDER, SPACE_ORDER } from "../look/layers";
 import { ManaText } from "../card/ManaCost";
 import { screenZoom, unzoomRect } from "../board/uiScale";
 import { EYE_PATH } from "../look/iconPaths";
-import { CloseMark } from "./CloseMark";
+import { WindowClose } from "../../ui/WindowClose";
 import { noteAttrs } from "../sigils/ControlNote";
 import { Titled } from "./Titled";
 
@@ -838,11 +838,7 @@ export function Tray({
         {children}
         <WindowFactLines title={title} />
       </div>
-      {onClose && (
-        <button type="button" className="gs-ztray-close" onClick={onClose} {...noteAttrs("Close")}>
-          <CloseMark />
-        </button>
-      )}
+      {onClose && <WindowClose className="gs-ztray-close" onClose={onClose} game />}
       <WindowActions>{actions}</WindowActions>
     </WindowShell>
   );

@@ -304,7 +304,7 @@ export default function AdminPage() {
         {message && (
           <Notice {...message} className="pa-admin-message">
             <button type="button" className="pa-btn pa-btn-sm" onClick={() => setMessage(null)}>
-              Dismiss
+              Close
             </button>
           </Notice>
         )}

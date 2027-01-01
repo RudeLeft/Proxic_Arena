@@ -4,6 +4,7 @@
 // and End the game, and Peek.
 
 import type { ReactNode } from "react";
+import { ESCAPE_ORDER } from "../look/layers";
 import { WindowActions, WindowButton, WindowHead, WindowShell } from "./GameWindow";
 import { andList, countWords } from "../../base/words";
 
@@ -45,7 +46,12 @@ export function AwayWindow({
   const title = `${name} has been gone ${countWords(minutes, "minute")}`;
   return (
     // In front of every window, it holds the keyboard.
-    <WindowShell frame="away" holds="closeUp" pointer="gs-away-pointer">
+    <WindowShell
+      frame="away"
+      holds="closeUp"
+      pointer="gs-away-pointer"
+      escape={{ rank: ESCAPE_ORDER.gameMenu, on: onWait }}
+    >
       <WindowHead
         picture={face}
         pictureClass="gs-away-face"

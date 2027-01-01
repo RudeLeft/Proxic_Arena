@@ -6,5 +6,9 @@
   {
     "was": "expect.soft(looks[0]!.chat?.y ?? 0).toBeGreaterThanOrEqual(1080 - 62)",
     "now": "match-next-label: the same check with 66: the corner buttons stand 4 px higher, clear of the gold edge."
+  },
+  {
+    "was": "expect(x).toBeVisible()",
+    "now": "deck-builder-looks: the same check on the bin that took the x's place (`bin`)."
   }
 ]

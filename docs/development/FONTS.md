@@ -29,7 +29,7 @@ A player's, deck's or card's name inside a sentence, a chat line or a long list 
 | What | Its look |
 |---|---|
 | A text box or pick-list, on every page (Sign In too) | 40 high, 8 px corners |
-| A window | Its own name first ("Deck Stats: New Deck"), a line under the title, one boxed × (`WindowClose.tsx`); Cancel first, the gold button last |
+| A window | Its own name first ("Deck Stats: New Deck"), a line under the title, the one × (`WindowClose.tsx`) when it is only to look at, else Cancel first and the gold button last |
 
 Checked by `deck-builder-looks.spec.ts`.
 

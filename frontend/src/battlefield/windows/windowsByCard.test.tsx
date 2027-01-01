@@ -149,11 +149,13 @@ describe("every window's Peek says 'or hold Space'", () => {
         onClose={vi.fn()}
       />,
     ).container;
-    expect(hint(one).querySelector(".gs-peek-foot-buttons")!.textContent).toBe("Close");
+    expect(hint(one).querySelector(".gs-peek-foot-buttons")).toBeNull();
+    expect(one.querySelectorAll(".pa-window-close")).toHaveLength(1);
     const two = render(
       <StackInspect board={b} id="stack:1" mySeat={1} artUrl={(a) => a} onClose={vi.fn()} />,
     ).container;
-    expect(hint(two).querySelector(".gs-peek-foot-buttons")!.textContent).toBe("Close");
+    expect(hint(two).querySelector(".gs-peek-foot-buttons")).toBeNull();
+    expect(two.querySelectorAll(".pa-window-close")).toHaveLength(1);
   });
 
   it("a graveyard opened: the hint at the foot, clear of the close", () => {
@@ -177,7 +179,8 @@ describe("every window's Peek says 'or hold Space'", () => {
   it("a player's list", () => {
     const c = render(<TestPlate player={plainPlayer({ command: ["Chandra emblem"] })} />).container;
     fireEvent.click(c.querySelector(".gs-mark")!);
-    expect(hint(c).querySelector(".gs-peek-foot-buttons")!.textContent).toBe("Close");
+    expect(hint(c).querySelector(".gs-peek-foot-buttons")).toBeNull();
+    expect(document.querySelectorAll(".gs-status-list > .pa-window-close")).toHaveLength(1);
   });
 });
 

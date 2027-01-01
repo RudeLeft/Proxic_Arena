@@ -82,6 +82,9 @@ settings."
   who is doing what, and the play log reads the event. None of them ever names a card its reader may not see.
 - **Use the rules' own verbs exactly:** destroyed, sacrificed, died, exiled, countered. A card put onto the battlefield is
   never "cast". Name who did it when the game knows ("Bob sacrificed ..."), and use the passive only when nobody is known.
+- **4 words put something away:** "Close" puts away something you were looking at, "Cancel" leaves without doing it,
+  "Stop" ends something that is running, and "Keep ..." is the no to "Are you sure?", saying what you keep ("Keep Deck").
+  Never "Dismiss", "OK", "Back to ..." or "Done" for these.
 - **Each button word has one meaning:** "Cancel" backs out, "Don't ..." declines something optional, "Done" ends a choice
   of several, "Pass" gives priority away, and "No" stands only beside "Yes". A result is named where it says more ("Find
   Nothing", "Keep Them"). A sentence never names a button that is not on the screen.

@@ -4,7 +4,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { DropArrow } from "../ui/DropArrow";
 import { Under } from "./Under";
-import { usePutAway } from "./usePutAway";
+import { usePutAway } from "../ui/usePutAway";
 import type { DeckFormat } from "./workingDecks";
 
 export function FormatMenu({

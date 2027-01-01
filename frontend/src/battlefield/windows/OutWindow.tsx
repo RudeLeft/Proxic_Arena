@@ -2,6 +2,7 @@
 // column, with the two things you can do. The gear's menu keeps the second.
 
 import { useState } from "react";
+import { ESCAPE_ORDER } from "../look/layers";
 import { WindowActions, WindowButton, WindowHead, WindowShell } from "./GameWindow";
 
 export function OutWindow({
@@ -23,7 +24,7 @@ export function OutWindow({
     setSent(false);
   };
   return (
-    <WindowShell frame="away">
+    <WindowShell frame="away" escape={{ rank: ESCAPE_ORDER.gameMenu, on: onStay }}>
       <WindowHead from="You · Out" title="You're out of the game" />
       <p className="gs-win-prompt">
         {why} The others play on. You can watch, or leave and join another room.

@@ -11,8 +11,8 @@ import { useLocation } from "react-router";
 import { toJpeg } from "html-to-image";
 import { arrowKeys } from "../ui/arrowKeys";
 import { apiFetch } from "../account/auth";
+import { useKeepsTyping } from "../ui/useKeepsTyping";
 import { usePageWindow } from "../ui/pageWindow";
-import { WindowClose } from "../ui/WindowClose";
 import { cleanPicture } from "./cleanPicture";
 import { logLine, recentLog } from "./reportLog";
 import "./report.css";
@@ -318,7 +318,15 @@ export function ReportDialog({
 
   const box = useRef<HTMLDivElement | null>(null);
   // Tab stays in the window, Escape closes it, and Report has the focus again after.
-  usePageWindow(box, onClose, first);
+  const typed = [happened, expected, before, title, want, helps, matters, cardText].some((t) =>
+    t.trim(),
+  );
+  const typing = useKeepsTyping(
+    sent === null && (typed || cards.length > 0 || added !== null),
+    "Report",
+    onClose,
+  );
+  usePageWindow(box, typing.escape, first);
   useEffect(() => {
     void fetch("/api/version")
       .then((r) => (r.ok ? (r.json() as Promise<{ proxicVersion?: string }>) : null))
@@ -432,7 +440,7 @@ export function ReportDialog({
           {game && <span className="pa-report-note">Your game carried on the whole time.</span>}
           <div className="pa-report-actions">
             <button type="button" className="pa-btn pa-btn-quiet" onClick={onClose} autoFocus>
-              {game ? "Back to the Game" : "Close"}
+              Close
             </button>
           </div>
         </div>
@@ -454,7 +462,6 @@ export function ReportDialog({
           <h2 className="pa-panel-title">
             {kind === "PROBLEM" ? "Report a Problem" : "Suggest an Idea"}
           </h2>
-          <WindowClose onClose={onClose} game={Boolean(game)} />
         </div>
         <div className="pa-report-tabs" onKeyDown={arrowKeys("across")}>
           <button
@@ -696,6 +703,7 @@ export function ReportDialog({
           )}
           {failure && <p className="pa-report-failure">{failure}</p>}
         </div>
+        {typing.question}
         <div className="pa-report-actions">
           <button type="button" className="pa-btn pa-btn-quiet" onClick={onClose}>
             Cancel

@@ -132,7 +132,9 @@ describe("the report window on a page", () => {
       </MemoryRouter>,
     );
 
-  it("the x says Close, as every page window's does", () => {
-    expect(open().container.querySelector('button[title="Close"]')).not.toBeNull();
+  it("asks you to do something: Cancel, and no ×", () => {
+    const { container, getByRole } = open();
+    expect(getByRole("button", { name: "Cancel" })).toBeTruthy();
+    expect(container.querySelector(".pa-window-close")).toBeNull();
   });
 });

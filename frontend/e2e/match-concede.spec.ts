@@ -216,7 +216,7 @@ test("abandoning ends the match with no winner once both players agree", async (
     await expect(asked).toHaveCount(0);
     const no = told(guest, `${testUser} Wants to Keep Playing`);
     await expect(no).toContainText("You can ask again next turn, or concede.");
-    await no.getByRole("button", { name: "OK" }).click();
+    await no.getByRole("button", { name: "Close" }).click();
     await expect(no).toHaveCount(0);
 
     // Asked again on the same turn: not yet. The host asks, and the guest agrees.

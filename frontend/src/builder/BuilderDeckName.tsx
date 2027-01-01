@@ -1,6 +1,7 @@
 // The open working deck's name, and renaming it.
 
-import { useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
+import { usePutAway } from "../ui/usePutAway";
 import { Problem } from "./BuilderDeckLines";
 import { renameWorkingDeck, type WorkingDeck } from "./workingDecks";
 
@@ -16,6 +17,9 @@ export function DeckName({
   const [problem, setProblem] = useState<{ message: string; suggestion: string | null } | null>(
     null,
   );
+
+  const putAway = useCallback(() => setEditing(false), []);
+  usePutAway(editing, ".pa-builder-rename", putAway);
 
   const submit = async (wanted: string) => {
     const outcome = await renameWorkingDeck(deck.workingDeckId, wanted);

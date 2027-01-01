@@ -125,9 +125,13 @@
   text-transform: uppercase;
   color: var(--c-slate-86);
 }
-/* The owner's choice: the chat's head buttons: the second button, small, their signs in the text face. */
+/* The owner's choice: the chat's head buttons: the second button, the small × 's size, their signs in the text face. */
 .gs-win-btn.gs-cw-ib {
-  padding: var(--space-2) var(--space-8);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
   font-family: var(--pa-text);
   font-size: var(--pa-size-md);
   line-height: var(--lh-1-3);

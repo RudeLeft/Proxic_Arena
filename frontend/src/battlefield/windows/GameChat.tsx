@@ -42,7 +42,7 @@ import {
   CHAT_MIN,
   type Rect,
 } from "./chatPlace";
-import { CloseMark } from "./CloseMark";
+import { WindowClose } from "../../ui/WindowClose";
 import { ControlNotes, noteAttrs } from "../sigils/ControlNote";
 import { WindowButton } from "./GameWindow";
 import { screenZoom } from "../board/uiScale";
@@ -606,16 +606,15 @@ function ChatWindow({
           </WindowButton>
         )}
         {mode !== "popped" && (
-          <WindowButton
-            className="gs-cw-ib"
+          <WindowClose
+            small
+            game
             {...noteAttrs(
               logOnly ? "Close the play log" : "Close the chat",
               `Open it again with ${logOnly ? "Play Log" : "Chat & Log"}.`,
             )}
-            onClick={onClose}
-          >
-            <CloseMark />
-          </WindowButton>
+            onClose={onClose}
+          />
         )}
       </div>
       {blocked && <p className="gs-cw-blocked">{POPUP_BLOCKED}</p>}

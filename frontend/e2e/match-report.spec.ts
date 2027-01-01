@@ -76,7 +76,7 @@ test("a report from a real game reaches the administrator, with everything in it
       .filter({ hasText: "Thanks. Your report was sent." });
     await expect(sent).toContainText("this game's record");
     const number = Number((await sent.locator("b").innerText()).replace("#", ""));
-    await sent.getByRole("button", { name: "Back to the Game" }).click();
+    await sent.getByRole("button", { name: "Close" }).click();
     await expect(guest.locator(".bf-cards")).toBeVisible();
 
     // A player cannot read reports.

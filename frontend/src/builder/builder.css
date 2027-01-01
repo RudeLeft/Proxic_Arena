@@ -50,7 +50,7 @@
   font-size: var(--pa-size-md);
   color: var(--pa-muted);
 }
-.pa-builder-deck-x {
+.pa-builder-deck-bin {
   flex: none;
   display: grid;
   place-items: center;
@@ -64,11 +64,11 @@
   color: var(--pa-muted);
   cursor: pointer;
 }
-.pa-builder-deck-x svg {
+.pa-builder-deck-bin svg {
   width: 16px;
   height: 16px;
 }
-.pa-builder-decks .pa-builder-deck-x:hover {
+.pa-builder-decks .pa-builder-deck-bin:hover {
   background: rgb(var(--c-red-56-rgb) / 18%);
   color: var(--pa-bad);
 }
@@ -1975,6 +1975,10 @@ main.pa-main.pa-db {
   padding: 0 var(--space-12) 0 var(--space-28);
   border-bottom: 1px solid var(--pa-line);
 }
+/* Its × stands in the corner (shell/base.css): what is beside the title stops before it. */
+.pa-db-window-head:has(.pa-window-close) {
+  padding-right: var(--space-64);
+}
 .pa-db-window-title {
   margin: 0;
   font-family: var(--pa-card);
@@ -2987,9 +2991,6 @@ main.pa-main.pa-db {
   display: flex;
   gap: var(--space-8);
   margin-left: auto;
-}
-.pa-db-stats-hand-buttons + .pa-window-close {
-  margin-left: 0;
 }
 .pa-db-stats-body {
   flex: 1;

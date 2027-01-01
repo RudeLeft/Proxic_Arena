@@ -166,10 +166,11 @@ describe("the last old buttons", () => {
     expect(on[0]!.className).not.toContain("gs-win-btn-main");
   });
 
-  it("the card pop-up's Look closer and Close are buttons of the same set", () => {
+  it("the card pop-up: Look Closer at its foot, the one × in its corner", () => {
     const c = draw("win-action-popup");
     const foot = [...c.querySelectorAll(".gs-popup-foot button")];
-    expect(foot.map((b) => b.textContent)).toEqual(["Look Closer", "Close"]);
+    expect(foot.map((b) => b.textContent)).toEqual(["Look Closer"]);
+    expect(c.querySelectorAll(".gs-popup > .pa-window-close")).toHaveLength(1);
     for (const b of foot) expect(b.className).toContain("gs-win-btn");
   });
 });

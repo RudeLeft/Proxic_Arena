@@ -208,7 +208,7 @@ export function LineRow({
             </LineButton>
           )}
           <LineButton name="Remove" remove onClick={() => actions.remove(line)}>
-            <CloseMark />
+            <Sign of="bin" />
           </LineButton>
         </span>
       ) : (

@@ -3,14 +3,14 @@
 import { ESCAPE_ORDER } from "../look/layers";
 import { useEffect, useRef } from "react";
 import { TargetPointer } from "../casting/TargetPointer";
-import { cardNoteAttrs, noteAttrs } from "../sigils/ControlNote";
+import { cardNoteAttrs } from "../sigils/ControlNote";
 import { capital, countWords } from "../../base/words";
 import type { Snapshot } from "../../match/board";
 import { exilePile } from "../board/handCards";
 import { PeekFoot, WindowButton, WindowShell } from "./GameWindow";
 import { groupCopies, lookedOn, sinceThen, type ZoneName, zoneNotes } from "../board/zoneTray";
 import { arrowKeys } from "../../ui/arrowKeys";
-import { CloseMark } from "./CloseMark";
+import { WindowClose } from "../../ui/WindowClose";
 import { Titled } from "./Titled";
 
 /**
@@ -135,15 +135,7 @@ export function ZoneViewer({
               ? "Empty"
               : `${capital(countWords(count, "card"))}, ${sorted}`}
         </span>
-        <button
-          ref={close}
-          type="button"
-          className="gs-ztray-close"
-          onClick={onClose}
-          {...noteAttrs("Close")}
-        >
-          <CloseMark />
-        </button>
+        <WindowClose ref={close} className="gs-ztray-close" onClose={onClose} game />
       </div>
       <div className="gs-ztray-tabs" onKeyDown={arrowKeys("across")}>
         {tabs.map((t) => {

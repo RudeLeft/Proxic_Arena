@@ -13,7 +13,7 @@ import { Sign } from "../ui/Sign";
 import { thousands } from "../base/words";
 import { Block, Chip } from "./FilterControls";
 import { FILTER_NOTES } from "./filterNotes";
-import { usePutAway } from "./usePutAway";
+import { usePutAway } from "../ui/usePutAway";
 
 const FORMAT_STATUS: [FormatStatus, string][] = [
   ["playable", "Can Be Played"],

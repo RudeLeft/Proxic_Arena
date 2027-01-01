@@ -151,7 +151,7 @@ test("decks open in tabs, keep every change through switching and closing, and a
   await page.getByRole("button", { name: "Close Other Decks" }).click();
   await expect(tabs(page).locator(".pa-db-tab-name")).toHaveText([GOBLINS]);
   await expect(shownDeck(page).locator(".pa-builder-name")).toHaveText(GOBLINS);
-  await tab(page, GOBLINS).locator(".pa-db-tab-btn").last().click();
+  await tab(page, GOBLINS).getByTitle("Close Deck").click();
   await expect(tabs(page)).toHaveCount(0);
   for (const name of [GOBLINS, BURN, TEMPO, `${TEMPO} 2`, ELVES])
     await expect(

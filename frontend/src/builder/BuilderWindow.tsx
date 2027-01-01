@@ -1,7 +1,7 @@
 // The Deck Builder's one window: From a List, the
 // printings, Compare, Deck Stats, Print Proxies and Put in Deck Depot. A
-// veil over the page, the title with a line under it, and the x. Escape
-// (wherever the focus is) and a click outside close it too (pageWindow.ts).
+// veil over the page, and the title with a line under it. Escape closes it wherever the focus is
+// (pageWindow.ts); one you only look at has the ×, and a click outside closes it too.
 
 import { useRef, type ReactNode, type RefObject } from "react";
 import { usePageWindow } from "../ui/pageWindow";
@@ -12,6 +12,7 @@ export function BuilderWindow({
   beside,
   look = "",
   first,
+  asks = false,
   onClose,
   children,
 }: {
@@ -22,6 +23,8 @@ export function BuilderWindow({
   look?: string;
   /** What has the focus at first; the window itself without it. */
   first?: RefObject<HTMLElement | null>;
+  /** It asks you to do something: a word at its foot instead of the ×, and a click outside does nothing. */
+  asks?: boolean;
   /** None while the window is working: then nothing closes it. */
   onClose: (() => void) | undefined;
   children: ReactNode;
@@ -32,14 +35,14 @@ export function BuilderWindow({
     <div
       className="pa-db-veil"
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose?.();
+        if (!asks && event.target === event.currentTarget) onClose?.();
       }}
     >
       <div className={`pa-db-window ${look}`} tabIndex={-1} ref={box}>
         <div className="pa-db-window-head">
           <h2 className="pa-db-window-title">{title}</h2>
           {beside}
-          <WindowClose onClose={onClose} />
+          {!asks && <WindowClose onClose={onClose} />}
         </div>
         {children}
       </div>

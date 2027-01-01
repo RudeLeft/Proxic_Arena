@@ -177,7 +177,7 @@ test("the Ring-bearer, the Ring and the dungeon room show on the board", async (
       list.locator('[data-list-mark="ring"]'),
       `the Ring is not in the list${why}`,
     ).toContainText(/^The Ring \d/);
-    await list.getByRole("button", { name: "Close" }).click();
+    await list.locator(".pa-window-close").click();
     expect(await seen(DUNGEON), `no dungeon room was shown${why}`).toBe(true);
     // Public: both players see the same Ring-bearers.
     await expect.poll(() => bearers(host).count(), { timeout: 15_000 }).toBeGreaterThan(0);

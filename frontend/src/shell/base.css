@@ -456,6 +456,15 @@ html:has(main.pa-frame) {
   margin: 0;
   overflow-wrap: anywhere;
 }
+/* Under a window's foot (useKeepsTyping.tsx): as tall as its words. */
+.pa-db-window > .pa-ask,
+.pa-report > .pa-ask {
+  flex: none;
+  margin: 0 0 var(--space-16);
+}
+.pa-report > .pa-ask {
+  margin: var(--space-12) var(--space-20) 0;
+}
 .pa-ask .pa-btn-row {
   margin: 0;
 }
@@ -627,14 +636,17 @@ html:has(main.pa-frame) {
   gap: var(--space-8);
 }
 
-/* The boxed x of every window outside the game. */
+/* The one × (the owner's choice): 36, 12 px from its window's top right corner; 28 in small places, in its row. */
 .pa-window-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
   flex: none;
   display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
-  margin: 0 0 0 auto;
+  margin: 0;
   padding: 0;
   border: 1px solid var(--pa-line-strong);
   border-radius: var(--radius-8);
@@ -643,8 +655,18 @@ html:has(main.pa-frame) {
   cursor: pointer;
 }
 .pa-window-close svg {
-  width: 20px;
-  height: 20px;
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+.pa-window-close-small {
+  position: static;
+  width: 28px;
+  height: 28px;
+}
+.pa-window-close-small svg {
+  width: 24px;
+  height: 24px;
 }
 .pa-window-close:hover:not(:disabled) {
   border-color: var(--pa-button-line);

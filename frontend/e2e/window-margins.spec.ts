@@ -7,7 +7,7 @@
 
 import { expect, test } from "@playwright/test";
 import { signIn } from "./helpers";
-import { marginsOf } from "./window-margins";
+import { crossesOff, marginsOf } from "./window-margins";
 
 test("every window: the same space left and right", async ({ page }) => {
   test.setTimeout(180_000);
@@ -33,4 +33,7 @@ test("every window: the same space left and right", async ({ page }) => {
   }
   expect(uneven).toEqual([]);
   expect(rows).toBeGreaterThan(60);
+  // The one ×: its size, its cross in the middle, its place in the corner.
+  expect(await page.locator(".pa-window-close").count()).toBeGreaterThan(4);
+  expect(await crossesOff(page)).toEqual([]);
 });

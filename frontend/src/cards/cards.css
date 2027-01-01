@@ -158,8 +158,7 @@
 /* `styles.css` gives every button an 8 px left margin. These sit in grids and
    rows, so they have none (a card's picture overhung its name by 8 px). */
 .pa-card-art,
-.pa-zoom-step,
-.pa-zoom-close {
+.pa-zoom-step {
   margin: 0;
 }
 
@@ -185,6 +184,7 @@
   cursor: default;
 }
 .pa-zoom-stage {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-24);
@@ -219,8 +219,7 @@
   text-align: center;
   color: var(--pa-ink);
 }
-.pa-zoom-step,
-.pa-zoom-close {
+.pa-zoom-step {
   flex: none;
   display: grid;
   place-items: center;
@@ -235,17 +234,13 @@
   height: 52px;
   border-radius: var(--radius-round);
 }
-.pa-zoom-close {
-  position: fixed;
-  top: 14px;
-  right: 14px;
-  width: 44px;
-  height: 44px;
-  /* The close mark is 1em, 24 px. */
-  font-size: var(--pa-size-xl);
+/* Beside the card's top right corner, over the arrow's middle. */
+.pa-zoom .pa-zoom-close {
+  top: 0;
+  right: 8px;
+  background: var(--c-slate-10c);
 }
-.pa-zoom-step:hover,
-.pa-zoom-close:hover {
+.pa-zoom-step:hover {
   border-color: var(--pa-button-line);
   background: var(--c-slate-18);
 }

@@ -603,9 +603,7 @@ describe("the list: every mark explained, in the plate's order", () => {
     expect(said[1]!.textContent).toContain("From Leyline of Sanctity, while it stays.");
     expect(said[2]!.textContent).toContain("From Angel's Grace, until end of turn.");
     expect(said[3]!.textContent).toContain("From Teferi's Protection, until your next turn.");
-    fireEvent.click(
-      [...list()!.querySelectorAll("button")].find((b) => b.textContent === "Close")!,
-    );
+    fireEvent.click(list()!.querySelector(".pa-window-close")!);
     expect(list()).toBeNull();
   });
 
@@ -646,7 +644,7 @@ describe("the list: every mark explained, in the plate's order", () => {
     expect(read()).toBe("ForgePut two +1/+1 counters.");
     fireEvent.pointerEnter(map.querySelector(".gs-chart-next")!);
     expect(read()).toBe("Trap!Target player loses 5 life.");
-    fireEvent.click([...map.querySelectorAll("button")].find((b) => b.textContent === "Close")!);
+    fireEvent.click(map.querySelector(".pa-window-close")!);
     expect(document.querySelector(".gs-status-chart")).toBeNull();
   });
 
@@ -723,10 +721,7 @@ describe("the Stickers row opens the sheets, to look at", () => {
     expect(list()!.textContent).toContain("1 used so far. RudeLeft has 2 tickets.");
     expect(list()!.textContent).toContain("Tightrope");
     expect(list()!.textContent).toContain("used");
-    expect([...list()!.querySelectorAll("button")].map((b) => b.textContent)).toEqual([
-      "Peek",
-      "Close",
-    ]);
+    expect([...list()!.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Peek", ""]);
     act(() => void fireEvent.keyDown(document.body, { key: "Escape" }));
     const few = render(
       <TestPlate player={plainPlayer({ stickerSheets: EVERYTHING.stickerSheets })} />,

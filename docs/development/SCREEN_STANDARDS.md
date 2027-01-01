@@ -71,8 +71,21 @@ window title quoted below in small letters is drawn in main words: "Keep This Ha
 - The loading screen never holds the table up. It shows only when loading takes longer than 0.4 s, the table is drawn
   under its ending at once, and it ends on a timer, not on animation frames, because a tab in the background draws no
   frames.
-- A list opened to look at closes by its cross or by a click outside it, and that click does nothing else: it never also
-  plays or picks the card under it (owner's choice).
+- A click outside a list, which closes it, does nothing else: it never also plays or picks the card under it (owner's
+  choice). "Closing things" below has the rest.
+- **Closing things** (owner's choice, Decision 203), on the pages and in the game:
+  - **One ×** (`ui/WindowClose.tsx`): a square with 8 px corners, a 1 px edge and its cross in the middle. 36, 12 px in
+    from its window's top right corner; 28 (`small`) on notices, the chat and deck tabs. The card close-up on the pages
+    has it beside the card's top right corner.
+  - **An × to look, a word to answer.** A window you only look at has the × and no word. A window that asks you to do
+    something has Cancel at the left of its gold button, and no ×. The game's report column keeps its Close button.
+  - **Escape** closes what is on top. In a window with something typed it asks first (`useKeepsTyping.tsx`: "Throw Away
+    Your List?"). "You're Out", "Connection Dropped" and "Away" take it as their safe button. Notices, the chat and the
+    report column stay until they are closed.
+  - **A click outside** closes windows you only look at, menus, choosers and renaming, and the 2 lists you open yourself
+    (a card's own abilities, List Choices). It never closes a window that asks, in the game or on a page.
+  - **The words** are in `docs/game/PLAYER_WORDS.md`. **A bin** deletes or removes; an × never deletes.
+  - `frontend/src/testing/closing.test.tsx` refuses a second × style, and `window-margins.spec.ts` measures each one.
 - The rail (`.gs-rail`) is scaled with a transform, so it is its own stacking context: a layer number set inside it only
   orders things inside the rail and can never lift a piece over the cards. That is why everything that opens from a
   plate goes through the portal (`PopOut.tsx`).
@@ -86,7 +99,7 @@ window title quoted below in small letters is drawn in main words: "Keep This Ha
    `#121a17`, 1 px `#3a4a42` edge, 12 px corners, the thin gold inner line, the same shadow.
 2. **One WHO line,** the same size, weight and gold in questions and reports. Titles are in the card face and one size in
    every window, the close-up included.
-3. **One button set.** One main button (the window gold), one second button (outlined gold; Close is one of these), one
+3. **One button set.** One main button (the window gold), one second button (outlined gold), one
    "unavailable" look.
 4. **One colour, one meaning:**
 
@@ -131,8 +144,8 @@ window title quoted below in small letters is drawn in main words: "Keep This Ha
     - A control carries its title and line (`noteAttrs`); the screen's one `ControlNotes` (`ControlNote.tsx`) draws the
       sigils' note beside it on pointing and on the Tab key's focus, not a click's and not a touch. Its layer is
       `LEVEL.note`, over windows and the chat. `ci/look/check-notes.mjs` checks it.
-    - A control that is only a picture is named by its note; there is no screen-reader name (AGENTS TEST-014). The four ×
-      buttons say "Close". The companion card on the plate and the game's report coin have the note too.
+    - A control that is only a picture is named by its note; there is no screen-reader name (AGENTS TEST-014). Every ×
+      says "Close". The companion card on the plate and the game's report coin have the note too.
     - **A card drawn only as its picture names itself:** a card in a choice list, a whole card on the stack, an
       opening-hand card and the pile viewer's cards carry the note with the card's name. None where the name is written
       beside the picture. The note is on the button that holds the card, so Tab shows it too.
@@ -153,7 +166,7 @@ window title quoted below in small letters is drawn in main words: "Keep This Ha
       never reaches the game's window buttons and tiles.
     - One soft tint means "this one is on" (`gs-btn-on`), never solid gold: the open pile tab, the card and dice filter
       chips.
-    - The outlined button: List choices, Stop, Switch sides, the card pop-up's Look closer and Close, the gear, the
+    - The outlined button: List choices, Stop, Switch sides, the card pop-up's Look closer, the gear, the
       number dial's − and +, the chat's head buttons (round where they are round) and "Jump to latest" (small).
     - The opening-hand button follows the main button's rule.
 14. **The plate's lines:** a name, and under it the "This turn" button. One click opens the turn's list, which stays until
@@ -179,8 +192,8 @@ window title quoted below in small letters is drawn in main words: "Keep This Ha
     - **A waiting email change** has one line until it is confirmed or runs out. **The room's orange line** keeps the
       box's margin.
     - **In place, one close, one arrow:** Remove a player and "You need a room" are asked in place with `Ask.tsx`, and
-      Admin's Invite someone shows in place under its title; no page has a floating box for these. Every page closes with
-      the game's `CloseMark` and draws one drop-down arrow (`DropArrow`).
+      Admin's Invite someone shows in place under its title; no page has a floating box for these. Every page draws one
+      drop-down arrow (`DropArrow`), and closes as "Closing things" below says.
 18. **The damage that kills:** while Zilortha is out, a creature of yours whose power and toughness differ shows its true
     size and the damage it takes: "7/3 7 to kill", then "4 to kill" after 3 damage; gold, orange once damaged. The card's
     details say "Dies at 7 damage (its power)".

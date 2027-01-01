@@ -353,6 +353,8 @@
   margin: 0;
 }
 .gs-status-title {
+  /* Clear of the × in the window's corner. */
+  padding-right: var(--space-38);
   margin: 0;
   font-family: var(--pa-card);
   font-size: var(--pa-size-lg);

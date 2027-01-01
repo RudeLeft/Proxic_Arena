@@ -7,6 +7,7 @@ import { capitalNumber, ordinalWord } from "../../base/words";
 import { type Snapshot, type SnapshotCard, targetKey } from "../../match/board";
 import { cardOf } from "./windowParts";
 import { REBALANCED_LINE } from "../../cards/cardNames";
+import { WindowClose } from "../../ui/WindowClose";
 import { PeekFoot, WindowButton, WindowShell } from "./GameWindow";
 import { sameTrigger, stackWords } from "./triggers";
 import { closeUpOf, SharpCard } from "../../cards/closeUp";
@@ -140,7 +141,7 @@ export function Inspect({
             <InspectChips card={card} thisTurn={card.seat === board.activeSeat} />
           </>
         )}
-        {/* Peek and "or hold Space" left, Close right. */}
+        {/* Peek and "or hold Space". */}
         <PeekFoot className="gs-inspect-foot">
           {card?.backArt && !hidden && (
             <WindowButton
@@ -150,11 +151,9 @@ export function Inspect({
               Turn over
             </WindowButton>
           )}
-          <WindowButton ref={close} className="gs-inspect-close" onClick={onClose}>
-            Close
-          </WindowButton>
         </PeekFoot>
       </div>
+      <WindowClose ref={close} className="gs-inspect-close" onClose={onClose} game />
     </WindowShell>
   );
 }
@@ -333,13 +332,10 @@ export function StackInspect({
             </>
           )}
         </dl>
-        {/* Peek and "or hold Space" left, Close right. */}
-        <PeekFoot className="gs-inspect-foot">
-          <WindowButton ref={close} className="gs-inspect-close" onClick={onClose}>
-            Close
-          </WindowButton>
-        </PeekFoot>
+        {/* Peek and "or hold Space". */}
+        <PeekFoot className="gs-inspect-foot" />
       </div>
+      <WindowClose ref={close} className="gs-inspect-close" onClose={onClose} game />
     </WindowShell>
   );
 }

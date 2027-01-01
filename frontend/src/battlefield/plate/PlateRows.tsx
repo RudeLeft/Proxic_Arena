@@ -28,6 +28,7 @@ import type { SnapshotPlayer } from "../../match/board";
 import { WUBRG } from "../../base/words";
 import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "../card/CardBadges";
 import { focusByKey, plateNotePlace } from "../sigils/ControlNote";
+import { WindowClose } from "../../ui/WindowClose";
 import { PeekFoot, WindowButton, WindowShell } from "../windows/GameWindow";
 import { ESCAPE_ORDER } from "../look/layers";
 import { onLifeClocks, preventedBlowIn } from "../motion/lifeTicks";
@@ -584,7 +585,7 @@ export function PlateNote({
 
 // --- the two windows ------------------------------------------------------------------
 
-/** A window beside its plate; a click anywhere else, Escape or Close closes it. */
+/** A window beside its plate; a click anywhere else, Escape or its × closes it. */
 function PlateWindow({
   anchor,
   side,
@@ -635,11 +636,8 @@ function PlateWindow({
           </h2>
           {children}
         </div>
-        <PeekFoot className="gs-status-foot">
-          <WindowButton look="second" onClick={onClose}>
-            Close
-          </WindowButton>
-        </PeekFoot>
+        <PeekFoot className="gs-status-foot" />
+        <WindowClose onClose={onClose} game />
       </WindowShell>
     </PopOut>
   );

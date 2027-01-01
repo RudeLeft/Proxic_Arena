@@ -76,6 +76,11 @@ export const ALLOW = [
         "the avatar picker's pictures are the choice itself; no title was asked for",
     ],
     [
+        "frontend/src/ui/WindowClose.tsx",
+        /<button title=/,
+        "the one × on the pages; the game's are `game` (closing.test.tsx), which gives the note instead",
+    ],
+    [
         "frontend/src/ui/avatars.tsx",
         /title=\{statusLabel \?\? status\}/,
         "the presence dot, drawn only on the pages (the game never gives a face a status)",

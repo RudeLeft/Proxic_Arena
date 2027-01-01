@@ -10,7 +10,7 @@ import { COLOUR_NAMES, thousands, WUBRG } from "../base/words";
 import { FADED, FILTER_NOTES } from "./filterNotes";
 import { noted } from "./FilterNote";
 import { Tag } from "./FilterTag";
-import { usePutAway } from "./usePutAway";
+import { usePutAway } from "../ui/usePutAway";
 
 const COLOURS = [...WUBRG, "C"];
 

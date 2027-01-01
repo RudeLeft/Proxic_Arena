@@ -94,7 +94,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-12);
-  padding: var(--space-11) var(--space-13);
+  padding: var(--space-11) var(--space-64) var(--space-11) var(--space-13);
   border-bottom: var(--border-1) solid var(--c-window-edge);
 }
 .gs-popup-pic {

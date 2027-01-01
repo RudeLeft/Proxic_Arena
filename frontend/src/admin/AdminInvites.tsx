@@ -22,8 +22,8 @@ import {
 } from "react";
 import { arrowKeys } from "../ui/arrowKeys";
 import { NotLoaded } from "../ui/LoadState";
+import { useKeepsTyping } from "../ui/useKeepsTyping";
 import { usePageWindow } from "../ui/pageWindow";
-import { WindowClose } from "../ui/WindowClose";
 import {
   cancelInvite,
   fetchInvites,
@@ -241,7 +241,6 @@ function InPlace({
     <section ref={box} className="pa-admin-new">
       <div className="pa-admin-new-head">
         <h2 className="pa-admin-new-title">{label}</h2>
-        <WindowClose onClose={onClose} />
       </div>
       {children}
     </section>
@@ -264,6 +263,8 @@ function InviteDialog({
   const id = useId();
   const first = useRef<HTMLInputElement | null>(null);
 
+  const typing = useKeepsTyping(email.trim() !== "", "Invitation", onClose);
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setBusy(true);
@@ -273,7 +274,7 @@ function InviteDialog({
   };
 
   return (
-    <InPlace label="Invite Someone" onClose={onClose} first={first}>
+    <InPlace label="Invite Someone" onClose={typing.escape} first={first}>
       <form className="pa-form" onSubmit={(event) => void submit(event)}>
         <label className="pa-label" htmlFor={`${id}-email`}>
           Their Email Address
@@ -323,6 +324,7 @@ function InviteDialog({
           </button>
         </div>
       </form>
+      {typing.question}
     </InPlace>
   );
 }
@@ -363,7 +365,7 @@ function SentDialog({ sent, onClose }: { sent: InviteSent; onClose: () => void }
       </div>
       <div className="pa-btn-row">
         <button type="button" className="pa-btn pa-btn-main" onClick={onClose}>
-          Done
+          Close
         </button>
       </div>
     </InPlace>

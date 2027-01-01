@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Link } from "react-router";
+import { useKeepsTyping } from "../ui/useKeepsTyping";
 import { BuilderWindow } from "./BuilderWindow";
 import { Problem } from "./BuilderDeckLines";
 import type { PutOutcome, WorkingDeck } from "./workingDecks";
@@ -37,6 +38,7 @@ export function PutChoice({
   const [name, setName] = useState(`${depotName} 2`);
   const [problem, setProblem] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);
+  const typing = useKeepsTyping(!result && name !== `${depotName} 2`, "Name", onCancel);
   const record = `${origin.wins}-${origin.losses}`;
   const cardsChanged = deck.changed > 0;
 
@@ -65,14 +67,15 @@ export function PutChoice({
     <BuilderWindow
       title={`Put ${depotName} in Deck Depot`}
       look="pa-builder-choice"
-      onClose={checking ? undefined : onCancel}
+      asks
+      onClose={checking ? undefined : typing.escape}
     >
       {done && result ? (
         <>
           <p className="pa-builder-choice-sub">{result}</p>
           <div className="pa-btn-row">
             <button type="button" className="pa-btn" onClick={onCancel}>
-              Keep Building
+              Cancel
             </button>
             <Link className="pa-btn pa-btn-main" to={`/decks?deck=${done}`}>
               Open in Deck Depot
@@ -132,6 +135,7 @@ export function PutChoice({
           )}
         </>
       )}
+      {typing.question}
     </BuilderWindow>
   );
 }

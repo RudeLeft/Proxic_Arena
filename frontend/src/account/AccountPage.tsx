@@ -8,13 +8,14 @@
 // stranger at the sign-in screen is never sent its code or avatar pictures.
 
 import { Sign } from "../ui/Sign";
-import { useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { AccountDiscord } from "./AccountDiscord";
 import { AccountEmail } from "./AccountEmail";
 import { useAuth } from "./AuthContext";
 import { SignedInPanel } from "./SignedInPanel";
 import { useSignOutSoon } from "./signOutSoon";
+import { usePutAway } from "../ui/usePutAway";
 import { Notice } from "../ui/Notice";
 import { NETWORK_FAILURE, postJson } from "./auth";
 import {
@@ -105,6 +106,8 @@ function ProfilePanel() {
   // The 132 pictures are fetched once the set is first opened, not
   // with the page (WebKit fetched all of them, folded, on every visit).
   const [opened, setOpened] = useState(false);
+  const putAway = useCallback(() => setOpen(false), []);
+  usePutAway(open, "#avatar-choices, .pa-avatar-toggle", putAway);
   const current = chosen ?? saved;
 
   const [displayName, setDisplayName] = useState(user?.displayName ?? "");

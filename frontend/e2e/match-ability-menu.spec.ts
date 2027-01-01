@@ -136,10 +136,7 @@ test("a card's abilities: the unusable ones greyed, cost first, with why; and wh
             // still: it stays until closed
             await page.waitForTimeout(4_000);
             await expect(why).toBeVisible();
-            await page
-              .locator(".gs-popup")
-              .getByRole("button", { name: "Close", exact: true })
-              .click();
+            await page.locator(".gs-popup > .pa-window-close").click();
             await expect(why).toHaveCount(0);
             whyNot = true;
           }

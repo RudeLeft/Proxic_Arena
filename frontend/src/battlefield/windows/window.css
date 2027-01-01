@@ -163,13 +163,8 @@
   transform: none;
 }
 /* The choices list closes by its corner's cross (or a click outside). */
-.gs-tray > .gs-ztray-close {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-}
 .gs-tray:has(> .gs-ztray-close) :is(.gs-win-from, .gs-win-title, .gs-win-prompt) {
-  margin-inline: var(--space-28);
+  margin-inline: var(--space-38);
 }
 .gs-tray .gs-win-prompt {
   max-width: 52ch;
