@@ -203,6 +203,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0319 | The arrows, lines and number mark (Decision 206) | None changed: how attacking (508), blocking (509), targets (115) and the order you choose are drawn | Faithful |
 | 0320 | Countered spells burn away (Decision 207) | None changed: how a countered spell (701.6) and one with no legal target left (608.2b) leave the stack is drawn | Faithful |
 | 0321 | Cards that are not in your deck (Decision 208) | None changed. Choosing a name (201.4), casting a copy of a card (707.12). A required choice with 1 card left is made; a "may" is still asked | Faithful |
+| 0322 | A new reading font (Decision 209) | None: how words are drawn | Faithful |
 
 ## Summary
 

@@ -110,11 +110,11 @@ describe("the type scale", () => {
           value !== "inherit" &&
           !/^var\(--pa-(text|card)\b/.test(value) &&
           value !== '"Proxic Card Title"' &&
-          value !== '"Inter"',
+          value !== '"Proxic Reading"',
       );
       // Only styles.css itself names the faces, in their variables (and the
       // shipped faces' own @font-face rules: the card title and
-      // Inter).
+      // the reading font).
       expect(typed, `hand-typed typeface in ${sheet}`).toEqual([]);
     });
 

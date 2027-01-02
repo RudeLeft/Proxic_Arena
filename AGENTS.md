@@ -924,7 +924,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   real game: one act button in every frame, one box). _AUTO._
 - **UI-021 — MUST:** Use two fonts, on every page, in the game and in new
   emails (owner's choice): Beleren gives
-  something its name; Inter is for everything read, counted or typed. Eight
+  something its name; Source Serif 4 is for everything read, counted or typed. Eight
   sizes, Regular and Semibold (Bold for life totals alone), capitals only for
   12 px labels, a sign neither font has drawn (`Sign.tsx`). The table is
   `docs/development/FONTS.md`. **Gate:** `frontend/src/testing/typeScale.test.ts` and

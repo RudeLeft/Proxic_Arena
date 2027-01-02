@@ -655,7 +655,7 @@ describe("the list: every mark explained, in the plate's order", () => {
     ).container;
     fireEvent.pointerEnter(row(c, "ring"));
     const steps = [...note()!.querySelectorAll<HTMLElement>("li")];
-    expect(steps.map((li) => li.textContent.slice(2))).toEqual([...RING_WORDS]);
+    expect(steps.map((li) => li.textContent.replace(/^✓? /, ""))).toEqual([...RING_WORDS]);
     expect(steps.map((li) => li.className === "gs-status-lit")).toEqual([
       true,
       false,

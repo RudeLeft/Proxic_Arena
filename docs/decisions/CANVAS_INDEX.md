@@ -152,8 +152,9 @@ they are in `local/notes/canvases/`. Phase 15's questions (Canvases 104 and 105,
 | Canvas 123 | v2 | `canvas-123-arrows-and-number-mark/index.html` | The arrows, the lines and the number mark | Decision 206: 1 A, 2 B, 3 B, 4 A, 5 B |
 | Canvas 124 | v2 | `canvas-124-countered-and-star-card/index.html` | A countered spell, a spell whose target is gone, the small plaque and the number banner in a window | Decision 207: 1 A of round 2, 2 D, 3 A, 4 A |
 | Canvas 125 | v1 | `canvas-125-cards-not-in-your-deck/index.html` | Cards that are not in your deck: pictures, short lists, naming a card | Decision 208: A on 1 to 5, fix all 3 |
+| Canvas 126 | v1 | `canvas-126-reading-font/index.html` | 6 fonts to take the place of Inter, on real screens | Decision 209: D, Source Serif 4 |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
 
-Next free number: Canvas 126. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.
+Next free number: Canvas 127. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.

@@ -58,7 +58,7 @@ object EmailFrame {
             <div style="display:none;max-height:0;overflow:hidden">${escape(preview)}</div>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eceef1">
               <tr><td align="center" style="padding:28px 12px">
-                <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;font-family:'Source Serif 4',Georgia,'Times New Roman',serif">
                   <tr><td align="center" style="background:#121519;padding:26px 24px 22px;border-bottom:3px solid #c8892f;border-radius:6px 6px 0 0">
                     <img src="cid:$LOGO_ID" width="280" height="93" alt="Proxic Arena" style="display:block;width:280px;max-width:100%;height:auto;border:0;color:#e0a44a;font-size:22px;font-weight:bold">
                   </td></tr>

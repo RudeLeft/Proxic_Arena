@@ -288,7 +288,9 @@ describe("common fixes", () => {
 
   it("no file of the game screen names a face of its own", () => {
     for (const { name, text } of gameFiles(/\.(css|tsx?)$/)) {
-      expect(text, name).not.toMatch(/["'](Inter|Segoe UI|Arial|Barlow[^"']*)["']/);
+      expect(text, name).not.toMatch(
+        /["'](Inter|Proxic Reading|Georgia|Segoe UI|Arial|Barlow[^"']*)["']/,
+      );
     }
   });
 });

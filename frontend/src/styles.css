@@ -23,104 +23,133 @@
   descent-override: 14%;
 }
 
-/* The owner's choice: Inter, for everything that is read, counted or
-   typed: Regular, its italic, Semibold, and Bold for the life totals alone.
-   The project's own files (github.com/rsms/inter 4.1), SIL Open Font License,
-   assets/fonts/OFL-inter.txt. */
+/* The owner's choice: Source Serif 4, for everything that is read, counted or
+   typed. The project's own small-text files (github.com/adobe-fonts/source-serif
+   4.005), SIL Open Font License, assets/fonts/OFL-source-serif.txt. Drawn 2.2%
+   larger, the size the owner chose it at; the ascent and descent stand its
+   capitals in a line's middle and keep a line as tall as before. */
 @font-face {
-  font-family: "Inter";
-  src: url("./assets/fonts/inter-400.woff2") format("woff2");
+  font-family: "Proxic Reading";
+  src: url("./assets/fonts/source-serif-400.woff2") format("woff2");
   font-weight: 100 500;
   font-style: normal;
   font-display: swap;
-  unicode-range:
-    U+0-52F, U+1D00-1FFF, U+2000-25FF, U+2605-2606, U+2661, U+2665, U+266A-266B, U+26A0, U+2713,
-    U+2717, U+2C00-2E7F;
+  size-adjust: 102.2%;
+  ascent-override: 92.7%;
+  descent-override: 25.7%;
+  line-gap-override: 0%;
+  unicode-range: U+0-52F, U+1D00-1FFF, U+2000-25FF, U+2713, U+2C00-2E7F;
 }
 
 @font-face {
-  font-family: "Inter";
-  src: url("./assets/fonts/inter-400-italic.woff2") format("woff2");
+  font-family: "Proxic Reading";
+  src: url("./assets/fonts/source-serif-400-italic.woff2") format("woff2");
   font-weight: 100 900;
   font-style: italic;
   font-display: swap;
-  unicode-range:
-    U+0-52F, U+1D00-1FFF, U+2000-25FF, U+2605-2606, U+2661, U+2665, U+266A-266B, U+26A0, U+2713,
-    U+2717, U+2C00-2E7F;
+  size-adjust: 102.2%;
+  ascent-override: 92.7%;
+  descent-override: 25.7%;
+  line-gap-override: 0%;
+  unicode-range: U+0-52F, U+1D00-1FFF, U+2000-25FF, U+2713, U+2C00-2E7F;
 }
 
 @font-face {
-  font-family: "Inter";
-  src: url("./assets/fonts/inter-600.woff2") format("woff2");
+  font-family: "Proxic Reading";
+  src: url("./assets/fonts/source-serif-600.woff2") format("woff2");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
-  unicode-range:
-    U+0-52F, U+1D00-1FFF, U+2000-25FF, U+2605-2606, U+2661, U+2665, U+266A-266B, U+26A0, U+2713,
-    U+2717, U+2C00-2E7F;
+  size-adjust: 102.2%;
+  ascent-override: 92.7%;
+  descent-override: 25.7%;
+  line-gap-override: 0%;
+  unicode-range: U+0-52F, U+1D00-1FFF, U+2000-25FF, U+2713, U+2C00-2E7F;
 }
 
 @font-face {
-  font-family: "Inter";
-  src: url("./assets/fonts/inter-700.woff2") format("woff2");
+  font-family: "Proxic Reading";
+  src: url("./assets/fonts/source-serif-700.woff2") format("woff2");
   font-weight: 700 900;
   font-style: normal;
   font-display: swap;
-  unicode-range:
-    U+0-52F, U+1D00-1FFF, U+2000-25FF, U+2605-2606, U+2661, U+2665, U+266A-266B, U+26A0, U+2713,
-    U+2717, U+2C00-2E7F;
+  size-adjust: 102.2%;
+  ascent-override: 92.7%;
+  descent-override: 25.7%;
+  line-gap-override: 0%;
+  unicode-range: U+0-52F, U+1D00-1FFF, U+2000-25FF, U+2713, U+2C00-2E7F;
 }
 
-/* The everyday letters alone, from the same files (112 KB to 20 KB
-   each). Declared last, so they are used first; a whole file above loads only
+/* The everyday letters of the same four, cut small: declared last, so a browser
+   uses them first and fetches a whole file only
    when a letter outside this range is drawn (a Greek name). The whole files name
-   their letters too: with no list, an emoji would fetch 112 KB and still not be in it. */
+   their letters too: with no list, an emoji would fetch 78 KB and still not be in it. */
 @font-face {
-  font-family: "Inter";
-  src: url("./assets/fonts/inter-400-latin.woff2") format("woff2");
+  font-family: "Proxic Reading";
+  src: url("./assets/fonts/reading-400-latin.woff2") format("woff2");
   font-weight: 100 500;
   font-style: normal;
   font-display: swap;
+  size-adjust: 102.2%;
+  ascent-override: 92.7%;
+  descent-override: 25.7%;
+  line-gap-override: 0%;
   unicode-range:
-    U+20-7E, U+A0-17F, U+2C6, U+2DA, U+2DC, U+2000-200A, U+2010-2015, U+2018-2022, U+2026, U+202F,
-    U+2032-2033, U+2039-203A, U+20AC, U+2122, U+2190-2193, U+2197, U+2212, U+2215, U+221E, U+2260,
-    U+2264-2265, U+25B2, U+25BC, U+25BE, U+25C0, U+25C6-25C7, U+25CB, U+2713, U+2764;
+    U+20-7E, U+A0-12B, U+12E-131, U+134-165, U+168-17F, U+2C6, U+2DA, U+2DC, U+2002-2007,
+    U+2009-200A, U+2010-2015, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+202F, U+2032-2033,
+    U+2039-203A, U+20AC, U+2122, U+2190-2193, U+2197, U+2212, U+2215, U+221E, U+2260, U+2264-2265,
+    U+25B2, U+25BC, U+25C0, U+25C6, U+2713;
 }
 
 @font-face {
-  font-family: "Inter";
-  src: url("./assets/fonts/inter-400-italic-latin.woff2") format("woff2");
+  font-family: "Proxic Reading";
+  src: url("./assets/fonts/reading-400-italic-latin.woff2") format("woff2");
   font-weight: 100 900;
   font-style: italic;
   font-display: swap;
+  size-adjust: 102.2%;
+  ascent-override: 92.7%;
+  descent-override: 25.7%;
+  line-gap-override: 0%;
   unicode-range:
-    U+20-7E, U+A0-17F, U+2C6, U+2DA, U+2DC, U+2000-200A, U+2010-2015, U+2018-2022, U+2026, U+202F,
-    U+2032-2033, U+2039-203A, U+20AC, U+2122, U+2190-2193, U+2197, U+2212, U+2215, U+221E, U+2260,
-    U+2264-2265, U+25B2, U+25BC, U+25BE, U+25C0, U+25C6-25C7, U+25CB, U+2713, U+2764;
+    U+20-7E, U+A0-12B, U+12E-131, U+134-165, U+168-17F, U+2C6, U+2DA, U+2DC, U+2002-2007,
+    U+2009-200A, U+2010-2015, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+202F, U+2032-2033,
+    U+2039-203A, U+20AC, U+2122, U+2190-2193, U+2197, U+2212, U+2215, U+221E, U+2260, U+2264-2265,
+    U+25B2, U+25BC, U+25C0, U+25C6, U+2713;
 }
 
 @font-face {
-  font-family: "Inter";
-  src: url("./assets/fonts/inter-600-latin.woff2") format("woff2");
+  font-family: "Proxic Reading";
+  src: url("./assets/fonts/reading-600-latin.woff2") format("woff2");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
+  size-adjust: 102.2%;
+  ascent-override: 92.7%;
+  descent-override: 25.7%;
+  line-gap-override: 0%;
   unicode-range:
-    U+20-7E, U+A0-17F, U+2C6, U+2DA, U+2DC, U+2000-200A, U+2010-2015, U+2018-2022, U+2026, U+202F,
-    U+2032-2033, U+2039-203A, U+20AC, U+2122, U+2190-2193, U+2197, U+2212, U+2215, U+221E, U+2260,
-    U+2264-2265, U+25B2, U+25BC, U+25BE, U+25C0, U+25C6-25C7, U+25CB, U+2713, U+2764;
+    U+20-7E, U+A0-12B, U+12E-131, U+134-165, U+168-17F, U+2C6, U+2DA, U+2DC, U+2002-2007,
+    U+2009-200A, U+2010-2015, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+202F, U+2032-2033,
+    U+2039-203A, U+20AC, U+2122, U+2190-2193, U+2197, U+2212, U+2215, U+221E, U+2260, U+2264-2265,
+    U+25B2, U+25BC, U+25C0, U+25C6, U+2713;
 }
 
 @font-face {
-  font-family: "Inter";
-  src: url("./assets/fonts/inter-700-latin.woff2") format("woff2");
+  font-family: "Proxic Reading";
+  src: url("./assets/fonts/reading-700-latin.woff2") format("woff2");
   font-weight: 700 900;
   font-style: normal;
   font-display: swap;
+  size-adjust: 102.2%;
+  ascent-override: 92.7%;
+  descent-override: 25.7%;
+  line-gap-override: 0%;
   unicode-range:
-    U+20-7E, U+A0-17F, U+2C6, U+2DA, U+2DC, U+2000-200A, U+2010-2015, U+2018-2022, U+2026, U+202F,
-    U+2032-2033, U+2039-203A, U+20AC, U+2122, U+2190-2193, U+2197, U+2212, U+2215, U+221E, U+2260,
-    U+2264-2265, U+25B2, U+25BC, U+25BE, U+25C0, U+25C6-25C7, U+25CB, U+2713, U+2764;
+    U+20-7E, U+A0-12B, U+12E-131, U+134-165, U+168-17F, U+2C6, U+2DA, U+2DC, U+2002-2007,
+    U+2009-200A, U+2010-2015, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+202F, U+2032-2033,
+    U+2039-203A, U+20AC, U+2122, U+2190-2193, U+2197, U+2212, U+2215, U+221E, U+2260, U+2264-2265,
+    U+25B2, U+25BC, U+25C0, U+25C6, U+2713;
 }
 
 :root {
@@ -136,9 +165,9 @@
      (owner T2): 1rem is 16px by default. Nothing under 12px (T1). */
   /* The owner's choice: two faces. --pa-card (Beleren) gives
      something its name: titles, players, decks, the menu and the gold
-     buttons. --pa-text (Inter) is everything else. */
-  --pa-text: "Inter", "Segoe UI", system-ui, sans-serif;
-  --pa-card: "Proxic Card Title", "Inter", "Segoe UI", system-ui, sans-serif;
+     buttons. --pa-text (Source Serif 4) is everything else. */
+  --pa-text: "Proxic Reading", Georgia, "Times New Roman", serif;
+  --pa-card: "Proxic Card Title", "Proxic Reading", Georgia, serif;
   --pa-size-xs: 0.75rem; /* 12px: small labels in capitals, tags */
   --pa-size-md: 0.875rem; /* 14px: notes, chat, rows, small buttons */
   --pa-size-base: 1rem; /* 16px: reading text, inputs, buttons */

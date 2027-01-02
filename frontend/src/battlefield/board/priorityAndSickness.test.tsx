@@ -270,9 +270,9 @@ describe("the z's never meet", () => {
   it("a third of the path is wider than the widest z, the path is straight and even, the box clears the state word", () => {
     const z = zCss();
     expect(z.linear).toBe(true);
-    // A z is about half its size wide (Inter Semibold: 0.566): the one
+    // A z is about half its size wide (the reading font's Semibold: 0.496): the one
     // behind always ends before the one ahead begins.
-    expect(z.dx / 3).toBeGreaterThan(z.size * 0.57);
+    expect(z.dx / 3).toBeGreaterThan(z.size * 0.5);
     // The letters' rise stays inside the box.
     expect(z.size + -z.dy).toBeLessThanOrEqual(z.height + 1e-9);
     // The box, as heights off the card's bottom, is ZZZ_BAND, and clear of STATE_BAND.

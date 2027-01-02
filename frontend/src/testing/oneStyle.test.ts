@@ -181,7 +181,7 @@ describe("one button family outside the game screen", () => {
     // The owner's choice: the game's 8 px corners, by the look list's name.
     expect(base).toMatch(/\.pa-btn \{[^}]*border-radius: var\(--radius-8\);/);
     // The gold button and the menu name things (Beleren); the other
-    // buttons are Inter Semibold, in normal letters.
+    // buttons are the reading font's Semibold, in normal letters.
     expect(base).toMatch(/\.pa-btn \{[^}]*font-family: var\(--pa-text\);[^}]*font-weight: 600;/);
     expect(base).not.toMatch(/\.pa-btn \{[^}]*text-transform/);
     expect(base).toMatch(/\.pa-btn-main \{[^}]*font-family: var\(--pa-card\);/);

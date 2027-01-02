@@ -255,7 +255,7 @@ test("chat: the time by the name, your own lines, emoji, reactions and New, and 
     await expect(chat(two).locator(".pa-chat-new")).toBeVisible();
     await expect(chat(one).locator(".pa-chat-new")).toHaveCount(0);
 
-    // An emoji is not in Inter, so it fetches no whole Inter file (over 110 KB each).
+    // An emoji is not in the reading font, so it fetches no whole file of it (over 60 KB each).
     const fonts = await two.evaluate(() =>
       (performance.getEntriesByType("resource") as PerformanceResourceTiming[])
         .filter((entry) => entry.name.endsWith(".woff2"))
@@ -579,13 +579,13 @@ test("Open a room sits in the Open Rooms title row, on one line, and Enter opens
         order: title.right < input.left && input.right < btn.left,
         rightSide: input.left > panel.left + panel.width / 2,
         inside: btn.right <= panel.right && input.left >= panel.left,
-        // The input's placeholder fits, with 20% spare (the fallback fonts draw wider).
+        // The input's placeholder fits, with 15% spare (the fallback font draws wider).
         placeholderFits: (() => {
           const el = headEl.querySelector("input")!;
           const style = getComputedStyle(el);
           const ctx = document.createElement("canvas").getContext("2d")!;
           ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-          const text = ctx.measureText(el.placeholder).width * 1.2;
+          const text = ctx.measureText(el.placeholder).width * 1.15;
           const room =
             el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
           return text <= room;

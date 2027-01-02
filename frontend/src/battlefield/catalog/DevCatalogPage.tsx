@@ -81,7 +81,7 @@ function MeetsBox({ row, of }: { row: MatrixRow | undefined; of: string }) {
       data-meets={row.meets}
     >
       <b className="ct-meets-head">Meets its standard</b>
-      <span className="ct-meets-said">{row.meets === "yes" ? "✓ Yes" : "✗ Not yet"}</span>
+      <span className="ct-meets-said">{row.meets === "yes" ? "✓ Yes" : "× Not yet"}</span>
       <span className="ct-meets-date">checked {row.checked}</span>
       {row.tests.length > 0 && (
         <>

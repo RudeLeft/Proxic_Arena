@@ -3,7 +3,7 @@
 // RevealTray, read in match-reports-comfort.spec.ts):
 //
 // The column is 440 px wide; no report has a ×; a folded line has
-// no small picture; the sentences are 16 px in the text font (Inter),
+// no small picture; the sentences are 16 px in the reading font,
 // not bold, and the gold WHO · CARD line is the 12 px display font; no
 // sentence, name or place is cut off; the cards are centred in the window
 // (one card and six, which wrap to two lines, each line centred within 2 px).
@@ -117,11 +117,11 @@ test.describe("the report window in a real browser", () => {
       expect(m.rowButtons).toEqual([1, 1, 1, 1]);
       for (const f of [m.said, m.rowSaid]) {
         expect(f.size).toBe("16px");
-        expect(f.family).toMatch(/^"?Inter"?/);
+        expect(f.family).toMatch(/^"?Proxic Reading"?/);
         expect(f.weight).toBe("400");
       }
       expect(m.by.size).toBe("12px");
-      expect(m.by.family).toMatch(/^"?Inter"?/);
+      expect(m.by.family).toMatch(/^"?Proxic Reading"?/);
       expect(m.cut).toEqual([]);
       expect(Math.abs(m.listCentreOff)).toBeLessThanOrEqual(2);
       expect(m.lines).toBe(cards === 1 ? 1 : 2);

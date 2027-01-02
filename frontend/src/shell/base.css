@@ -309,7 +309,7 @@ html:has(main.pa-frame) {
  * Every button outside the game screen is one of these: main (filled gold,
  * one per panel), second (gold outline), plain (grey outline, the default),
  * quiet (no outline) and danger (red outline, never beside a main one); in
- * two sizes, 40 px and 32 px (pa-btn-sm), all Inter but the gold one.
+ * two sizes, 40 px and 32 px (pa-btn-sm), all the reading font but the gold one.
  * The owner's choice: the game's button look -- the game's gold, 8 px corners,
  * the white focus ring with its dark halo, the outlined second button and the
  * game's letter spacing -- by the same names game.css's .gs-win-btn reads
@@ -564,7 +564,7 @@ html:has(main.pa-frame) {
 /* --- headings, panels, names, status words and tags ----------
  * The type roles: page title and panel title in the
  * card-title face, players' and decks' names in it too; labels, numbers and
- * reading text in Inter. Headings keep a fixed line height,
+ * reading text in the reading font. Headings keep a fixed line height,
  * so the swap from the fallback face (font-display: swap) moves nothing. */
 
 /* The page title row: title, sub-line, the page's actions, a short gold rule. */

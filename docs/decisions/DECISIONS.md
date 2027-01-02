@@ -9,7 +9,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 209; Canvas 126 (`docs/decisions/CANVAS_INDEX.md`); spec 0322.
+**Next free numbers:** Decision 210; Canvas 127 (`docs/decisions/CANVAS_INDEX.md`); spec 0323.
 
 **Replaced since.** A decision is never rewritten, so an older one can still say what no longer holds:
 
@@ -1270,3 +1270,11 @@ spell getting distroyed/magic vibe to the graphic". By prompt (Canvas 124). Spec
 5. **A mark for a card the game made (A):** none.
 6. **3 small faults, all fixed:** "Back to your none" says "Don't cast it", the rows of the naming list fit in the window, and a short list
    says what your choice does.
+
+## Decision 209 — Source Serif 4 takes the place of Inter
+
+**Owner, 2027-01-01:** "there is another one. I dont remember its name but i dont really like how it looks. it feels to much like a modern
+ui font, like a system font." By prompt (Canvas 126, 6 fonts on real screens): **D, Source Serif 4**. Spec 0322.
+
+Everything read, counted or typed is Source Serif 4; Beleren stays for names. Sizes, weights and capitals of Decision 165 stay. The owner
+also approved the font files by name: the 4 small-text files and the license from the maker's page.

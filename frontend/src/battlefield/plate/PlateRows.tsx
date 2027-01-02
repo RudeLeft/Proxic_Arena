@@ -68,6 +68,7 @@ import { SigilTile } from "../sigils/SigilTile";
 import { StickerSheets } from "../windows/StickerWindows";
 import { screenZoom, unzoomRect } from "../board/uiScale";
 import { Titled } from "../windows/Titled";
+import { Sign } from "../../ui/Sign";
 
 export type PlateSide = "viewer" | "opponent";
 /** What a plate has open beside it: the player's list, their sticker sheets, or their dungeon's map. */
@@ -492,7 +493,7 @@ function RingSteps({ tempted }: { tempted: number }) {
     <ul className="gs-status-steps">
       {RING_WORDS.map((words, i) => (
         <li key={words} className={i < tempted ? "gs-status-lit" : "gs-status-off"}>
-          <span>{i < tempted ? "✓ " : "○ "}</span>
+          <span>{i < tempted ? "✓" : <Sign of="ring" />} </span>
           {words}
         </li>
       ))}

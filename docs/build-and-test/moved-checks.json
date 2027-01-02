@@ -1,10 +1,10 @@
 [
   {
-    "was": "expect(countered.weakest, `${who}: countered -- seen all the way in (ash)`).toBeGreaterThan(0.7)",
-    "now": "match-stack-leave: the same check as \"seen while it burns\": a countered card now burns beside the stack."
+    "was": "expect(f.family).toMatch(/^\"?Inter\"?/)",
+    "now": "report-window.spec.ts: the same check, for the new reading font (Source Serif 4, called Proxic Reading in the styles)."
   },
   {
-    "was": "expect(countered.arrival!, `${who}: countered -- ends on the host's graveyard (px)`).toBeLessThan(40)",
-    "now": "A countered card no longer travels to the graveyard: it burns beside the stack and only its sparks fly there. outcomes.test.tsx holds both endings."
+    "was": "expect(m.by.family).toMatch(/^\"?Inter\"?/)",
+    "now": "report-window.spec.ts: the same check, for the new reading font (Source Serif 4, called Proxic Reading in the styles)."
   }
 ]

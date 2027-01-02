@@ -7,8 +7,9 @@ A trimmed copy was measured (35,724 -> 25,248 bytes); the owner kept
 the full file so the battlefield stays pixel-identical (the
 trim let the font's own "n before g" join take effect).
 
-**inter-\*.woff2** are the reading face (github.com/rsms/inter 4.1,
-SIL Open Font License, `OFL-inter.txt`): the `-latin` files hold the everyday letters
-(cut with fontTools from the whole files), Regular and Semibold of them preloaded;
+**source-serif-\*.woff2** are the reading face, Source Serif 4's small-text files
+(github.com/adobe-fonts/source-serif 4.005, SIL Open Font License, `OFL-source-serif.txt`),
+unchanged. The **reading-\*-latin.woff2** files hold their everyday letters, cut with
+fontTools and named "Proxic Reading", as the license asks of a changed file: Regular and Semibold of them preloaded;
 the italic, and the Bold of the life totals, load when drawn. A whole file loads only when a
 letter outside the `unicode-range` in `styles.css` is drawn.

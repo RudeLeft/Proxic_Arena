@@ -1,6 +1,6 @@
 // The small signs neither of the app's two faces has a letter
 // for, drawn as lines in the words' own colour and size (1em), so they are the
-// same on every computer. A sign Inter has (a tick, an arrow, a diamond, a
+// same on every computer. A sign the reading font has (a tick, an arrow, a diamond, a
 // times) stays a letter.
 
 const SIGNS = {
@@ -15,6 +15,7 @@ const SIGNS = {
   speaker: "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11",
   toCorner: "M5 5h14v14H5zM15 15L9 9m0 5V9h5",
   fromCorner: "M5 5h14v14H5zM9 9l6 6m0-5v5h-5",
+  ring: "M12 5a7 7 0 100 14 7 7 0 000-14z",
   windows: "M9 9h11v11H9zM15 9V4H4v11h5",
 } as const;
 
