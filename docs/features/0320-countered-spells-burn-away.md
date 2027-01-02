@@ -1,6 +1,6 @@
 # 0320 — Countered spells burn away
 
-**Status:** **Approved by the owner 2027-01-01 (by prompt)**: Canvas 124. Built; not released.
+**Status:** **Approved by the owner 2027-01-01 (by prompt)**: Canvas 124. Built; released in 1.163.0.
 **Owner decision:** Decision 207.
 
 ## What the player sees

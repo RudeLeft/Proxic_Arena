@@ -1,6 +1,6 @@
 # 0321 — Cards that are not in your deck
 
-**Status:** **Approved by the owner 2027-01-01 (by prompt)**: Canvas 125. Built; not released.
+**Status:** **Approved by the owner 2027-01-01 (by prompt)**: Canvas 125. Built; released in 1.163.0.
 **Owner decision:** Decision 208.
 
 ## What the player sees
