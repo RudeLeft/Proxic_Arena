@@ -4,6 +4,12 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.164.0 — 2027-01-01
+
+- **A new reading font.** Everything you read, count or type is now in Source Serif 4, a book font like the rules text on a card. Names and titles keep the Magic font, and nothing on the screen moves.
+- **Emails ask for the same font.** A mail program that doesn't have it shows Georgia.
+- **Sorted headings show their arrow.** In the Deck Builder's List, Year, Mana Value and Colors were too narrow for it.
+
 ## 1.163.0 — 2027-01-01
 
 - **Countered spells burn away.** The card slides out beside the stack, a spell circle in the countering card's color lands on it, and fire eats it from the middle out. Its sparks fly to the graveyard.
