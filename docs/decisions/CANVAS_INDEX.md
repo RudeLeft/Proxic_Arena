@@ -150,8 +150,10 @@ they are in `local/notes/canvases/`. Phase 15's questions (Canvases 104 and 105,
 | Canvas 121 | v1 | `canvas-121-five-hundred-games/index.html` | What 500 games against the computer showed: 17 choices on faults, clicks, look and words | Decision 204: A, but B on 5 and 6 |
 | Canvas 122 | v2 | `canvas-122-attack-and-block-emblems/index.html` (round 1: `index-v1.html`) | The attack and block emblems: look and size | Decision 205: the shield of A, 1 broad sword, 48 px |
 | Canvas 123 | v2 | `canvas-123-arrows-and-number-mark/index.html` | The arrows, the lines and the number mark | Decision 206: 1 A, 2 B, 3 B, 4 A, 5 B |
+| Canvas 124 | v2 | `canvas-124-countered-and-star-card/index.html` | A countered spell, a spell whose target is gone, the small plaque and the number banner in a window | Decision 207: 1 A of round 2, 2 D, 3 A, 4 A |
+| Canvas 125 | v1 | `canvas-125-cards-not-in-your-deck/index.html` | Cards that are not in your deck: pictures, short lists, naming a card | Decision 208: A on 1 to 5, fix all 3 |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
 
-Next free number: Canvas 123. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.
+Next free number: Canvas 126. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.

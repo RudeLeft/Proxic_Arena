@@ -89,8 +89,18 @@ The picture follows the face **shown**:
 - a card on its front face (Delver of Secrets; a split, adventure, aftermath or Room card, stored as "A // B" and named "A" by Forge) gets
   its picture;
 - a transformed card (Insectile Aberration; a daybound card at night showing its back face) gets its back face's own picture when the deck
-  brought one (`deck_face_art`, looked up by that face's name), and otherwise **no `art`**. Showing the front's picture for the back face
-  would be wrong.
+  brought one (`deck_face_art`, looked up by that face's name), else Arena's own copy of that face, and otherwise **no `art`**. Showing the
+  front's picture for the back face would be wrong.
+
+## Cards in no deck
+
+A card the game made (Tome of Gadwick's Brainstorm), and a card whose deck brought no picture of it, wears Arena's own copy of that card's
+picture (owner's choice), found by the name the viewer already sees (`cards/NamedPicture.kt`, `match/board/MatchArt.kt`). A card shown as
+"Face-down" has no name to look up, so it stays without. A game looks each name up once. When the card list can't be read, the card is drawn
+without a picture and the game asks again a minute later: a game never waits on it or fails with it.
+
+A window that names cards (a short list, the naming list, what a card was told to name) loads `/api/card-pictures/named?name=...`: any
+signed-in player, any card's public picture, so asking says nothing about a game.
 
 ## Tokens
 
@@ -103,7 +113,7 @@ spell's token copy wears its creature's; each falls back to a token picture of i
 
 When no deck brought one, a token wears Arena's own copy of that token's picture (owner's choice): of the tokens with its name, the one with
 its color, then its size (`match/board/CommonPictures.kt`). So do the things that are not cards of anyone's deck: The Monarch, The Initiative
-and the dungeons, on the stack and in the play log. The list is read once, as the match starts; a running game looks nothing up.
+and the dungeons, on the stack and in the play log. That list is read once, as the match starts.
 
 A token or a marker is on the table for everyone, so its picture reveals nothing hidden, and sending it is the grant as for any other. Where
 Arena has no picture either there is no `art`, and the board shows its name.

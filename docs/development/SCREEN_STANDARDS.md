@@ -483,7 +483,7 @@ UI-013).
    - **No words over a stack card's picture:** a trigger or ability is its card's whole picture, on the stack and as it
      leaves it; a modal spell is its picture alone. Pointing at any stack card, or Tab, opens its popup (Standard 2 item
      12): TRIGGER, ABILITY or the keyword, the Next label's name in its owner's colour, the game's words (a spell: no
-     heading, its chosen modes). A card with no picture keeps its plain face. Nothing marks a trigger tucked behind its
+     heading, its chosen modes). A card with no picture is the plaque: gold frame, name, words, type. Nothing marks a trigger tucked behind its
      own spell.
    - **No whose-only line:** an item that aims at nothing says so nowhere; its edge and the Next label say whose it is.
    - **The target corners, no lines:** nothing is drawn from a stack item to what it targets, and no numbered pointers.
@@ -507,8 +507,12 @@ UI-013).
      card itself. No verb line ("deals 3 damage to …"): the arrow stays for every spell.
    - **Resolve with the label:** while the front item is still arriving the act button offers no Resolve for it; both
      appear on the same board. The label names only a card that has landed.
-7. **Leaving the stack:** the resolving card's own card goes to where it goes (graveyard, battlefield with its face, ash
-   when countered), then the rest moves down.
+7. **Leaving the stack:** the resolving card's own card goes to where it goes (graveyard, battlefield with its face), then
+   the rest moves down.
+   - **Countered:** the card slides out beside the stack, a spell circle in the countering card's colour lands on it, fire
+     eats it from the middle out, and its sparks stream to the pile it went to.
+   - **Its target is gone:** grey corners open and fall where the target was; the card's glow dies and it burns from its
+     edges in its own colour, with no circle.
 8. **The other player's cast:** their back rises beside the stack (never over your spell), turns over in place, and that
    same card settles in. Hidden cards stay hidden. **Their red from the first frame:** the rising, turning and settling
    card wears their dark red edge (and glow) throughout, the edge it keeps on the stack; gold only for yours.

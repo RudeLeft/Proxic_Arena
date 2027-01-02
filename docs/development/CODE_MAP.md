@@ -60,6 +60,7 @@ scripts/records/           checks that the documents match the code
 scripts/engine/            tools for a new Forge version
 scripts/upkeep/            releases, version and Scryfall watches, Unraid setup
 scripts/decks/             test deck makers
+scripts/art/               makes the game's drawn picture sheets
 Test Deck/                 Mechanics Lab corpus (read-only input)
 spikes/                    Forge's list of questions, read by a script; home of the local Forge copy
 ci/tests/                  which test runs where, skip lists, decks, flake report

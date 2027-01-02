@@ -9,7 +9,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 204; Canvas 121 (`docs/decisions/CANVAS_INDEX.md`); spec 0317.
+**Next free numbers:** Decision 209; Canvas 126 (`docs/decisions/CANVAS_INDEX.md`); spec 0322.
 
 **Replaced since.** A decision is never rewritten, so an older one can still say what no longer holds:
 
@@ -1244,3 +1244,29 @@ arrow. Also i want to change how the diamond emblem looks when selecting multipl
    are the same gold ribbon.
 5. **Number mark (B):** a small dark blue banner with gold trim hanging from a gold bar, in place of the yellow diamond. A tick means
    chosen with no order; orange counts damage.
+
+## Decision 207 — A spell that is countered, and the plaque in a question
+
+**Owner, 2027-01-01:** "yes, make the canvas for the beam and star card", and on the first drawings: "i think it should have more of a
+spell getting distroyed/magic vibe to the graphic". By prompt (Canvas 124). Spec 0320.
+
+1. **Countered (A, Burned away):** the countered card slides out beside the stack. A spell circle in the color of the card that countered
+   it lands on it, fire eats it from the middle out, and its sparks stream to the graveyard.
+2. **Its target is gone (D, The magic goes out):** corners on the empty place open, turn grey and fall. The spell's glow dies and it burns
+   from its edges in its own color's embers, with no circle.
+3. **A question about a card with no picture (A):** a small copy of the finished plaque, not the star card.
+4. **The number banner in a window (A):** on the picture, just under the name bar at the right.
+
+## Decision 208 — Cards that are not in your deck
+
+**Owner, 2027-01-01:** "you said there is a canvas that you need to make for cards not in my deck". By prompt (Canvas 125). Spec 0321.
+
+1. **A card in no deck (A):** its real picture from Arena's own copy, in the hand, on the stack, on the battlefield and close up. So does a
+   card of your own deck that came without a picture. Where Arena has none, the finished plaque. Hidden cards stay hidden.
+2. **A short list of cards (A):** their pictures side by side. Pointing at one shows it large, and 1 click casts it.
+3. **Naming any card (A):** the list stays; pointing at a name shows the whole card beside the window.
+4. **What was named (A):** pointing at the card shows the named card beside it, under "Named". A chosen type or color is a line:
+   "Chosen: Angel".
+5. **A mark for a card the game made (A):** none.
+6. **3 small faults, all fixed:** "Back to your none" says "Don't cast it", the rows of the naming list fit in the window, and a short list
+   says what your choice does.
