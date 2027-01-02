@@ -11,19 +11,22 @@ export interface ListColumn {
   width: number;
 }
 
-/** Every column's heading and its width to start with, in the Windows app's order. */
+/**
+ * Every column's heading and its width to start with, in the Windows app's order.
+ * Each leaves its sorted arrow 6 px to spare: some computers draw letters a little wider.
+ */
 export const HEADINGS: Record<ColumnKey, { label: string; width: number }> = {
   cost: { label: "Cost", width: 96 },
   name: { label: "Name", width: 182 },
-  type: { label: "Type", width: 168 },
-  set: { label: "Set", width: 80 },
-  year: { label: "Year", width: 86 },
+  type: { label: "Type", width: 158 },
+  set: { label: "Set", width: 86 },
+  year: { label: "Year", width: 96 },
   ability: { label: "Ability", width: 150 },
-  rarity: { label: "Rarity", width: 106 },
-  cmc: { label: "Mana Value", width: 132 },
-  power: { label: "Power", width: 106 },
+  rarity: { label: "Rarity", width: 112 },
+  cmc: { label: "Mana Value", width: 150 },
+  power: { label: "Power", width: 110 },
   toughness: { label: "Toughness", width: 140 },
-  colors: { label: "Colors", width: 104 },
+  colors: { label: "Colors", width: 114 },
   rules: { label: "Rules Text", width: 360 },
 };
 const ALL = Object.keys(HEADINGS) as ColumnKey[];
