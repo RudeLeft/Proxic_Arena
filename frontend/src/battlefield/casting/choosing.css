@@ -496,9 +496,6 @@
   left: 50%;
   margin-left: calc(var(--card-h) * -0.095);
 }
-.gs-win-tile-picked .bf-gem {
-  --card-h: 120px;
-}
 /* The stack's cards are drawn larger: the banner keeps the battlefield's size,
    clear of the card's name. */
 .bf-stack-slot > .bf-gem {
@@ -529,9 +526,17 @@
   left: -20px;
   top: -12px;
 }
-/* The owner's choice: an order's banner on a window's picture. */
+/* The owner's choice: on a window's picture it hangs under the printed name bar, at the
+   picture's right, so the name and the cost stay clear (the tile is 220 or 150 wide). */
 .gs-win-tile > .bf-gem {
-  --card-h: 120px;
+  --card-h: 190px;
+  left: 160px;
+  top: 33px;
+}
+.gs-win-tile-small > .bf-gem {
+  --card-h: 130px;
+  left: 109px;
+  top: 23px;
 }
 /* The owner's choice: the orange damage banner; pointing at it shows a − that takes one point back. */
 .bf-gem-damage {

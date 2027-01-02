@@ -14,8 +14,6 @@ import { anchors, AT_ZONE_SCALE, paced, type AnchorId } from "../motion/motion";
 import { geometry } from "./geometry";
 import type { TileMove } from "./boardData";
 import {
-  COUNTER_GO_MS,
-  COUNTER_MS,
   DISCARD_BEAT_MS,
   DISCARD_LIFT_MS,
   DISCARD_MS,
@@ -25,12 +23,9 @@ import {
   SHOW_MS,
   SHOW_RISE_MS,
   SHOW_SCALE,
-  STRIKE_FX_MS,
-  STRIKE_MS,
   SWEPT_MS,
-  strikeBeamFrames,
-  strikeFlare,
 } from "../motion/graves";
+import { BURN_MS, COUNTER_MS, LAND_MS, OUT_MS } from "../motion/spellFire";
 
 const size = { width: 1920, height: 1080 };
 const g = geometry(size);
@@ -530,7 +525,7 @@ describe("milled: a stream off the library, face up, into the graveyard", () => 
   });
 });
 
-describe("countered: struck by the beam, grey ash, to the graveyard", () => {
+describe("countered: a spell circle lands on it, and it burns away", () => {
   const bears = card("card:2", 1, "Grizzly Bears");
   const growth: StackView = {
     id: "stack:5",
@@ -551,7 +546,7 @@ describe("countered: struck by the beam, grey ash, to the graveyard", () => {
     card: "card:91",
   };
 
-  it("Counterspell on Giant Growth: the beam strikes, it crumbles to ash, no spark to the Bears", () => {
+  it("Counterspell on Giant Growth: it slides clear, burns away, and sends no spark to the Bears", () => {
     const view = render(draw([bears], { stack: [counterspell, growth] }));
     calls.length = 0;
     view.rerender(
@@ -559,88 +554,40 @@ describe("countered: struck by the beam, grey ash, to the graveyard", () => {
         countered: new Set([growth.card!]),
       }),
     );
-    // The countering spell's beam strikes: it flares, a pulse runs down it, the ripple bursts.
-    const strike = view.container.querySelector<HTMLElement>(`[data-strike="${growth.card}"]`)!;
-    expect(strike).toBeTruthy();
-    const beam = runOf(strike.querySelector("path")!)!;
-    expect(Math.max(...beam.frames.map((f) => parseFloat(String(f.strokeWidth))))).toBeGreaterThan(
-      parseFloat(String(beam.frames[0]!.strokeWidth)) * 2,
-    );
-    expect(runOf(strike.querySelector(".bf-strike-pulse")!)).toBeTruthy();
-    expect(runOf(strike.querySelector(".bf-strike-ring")!)).toBeTruthy();
-    // The owner's choice: Bob's strike flares in his colour, dark red, not gold.
-    expect(strike.dataset["tone"]).toBe("theirs");
-    expect(strike.querySelector("path")!.getAttribute("stroke")).toBe("#a81c1c");
+    // The circle lands on it in the color of the card that countered it.
+    const fire = view.container.querySelector<HTMLElement>(`[data-fire-of="${growth.card}"]`)!;
+    expect(fire.dataset["fire"]).toBe("countered");
+    const clock = runOf(fire.querySelector("canvas")!)!;
+    expect(Number(clock.options.duration)).toBe(COUNTER_MS);
     // Giant Growth: no resolve glow, no spark to the Bears.
     expect(view.container.querySelector(`[data-spark="${bears.id}"]`)).toBeNull();
     const ghost = ghostsOf(view.container, growth.id)[0]!;
     expect(ghost.dataset.countered).toBe("true");
-    expect(ghost.querySelectorAll(".bf-mote-ash").length).toBeGreaterThan(0);
     const run = runOf(ghost)!;
     expect(Number(run.options.duration)).toBe(COUNTER_MS);
-    // Where it is until the strike, grey ash after it, then into Alice's graveyard.
-    expect(asTransform(frameAt(run, STRIKE_MS - 30).transform)).toBe(
-      asTransform(String(run.frames[0]!.transform)),
-    );
-    expect(String(frameAt(run, STRIKE_MS + 400).filter)).toMatch(/grayscale\(1\)/);
-    const last = centre(String(run.frames.at(-1)!.transform), ghost.style.transformOrigin);
-    expect(near(last, where["viewer:graveyard"])).toBe(true);
-    // It sets off only once the countering spell has resolved.
-    expect(asTransform(frameAt(run, COUNTER_GO_MS - 1).transform)).toBe(
-      asTransform(String(frameAt(run, COUNTER_GO_MS - 100).transform)),
-    );
+    // Out to the left of the Counterspell over it, where all of it is seen; then it stays there.
+    const at = (ms: number) =>
+      centre(String(frameAt(run, ms).transform), ghost.style.transformOrigin);
+    expect(at(OUT_MS).x).toBeLessThan(at(0).x);
+    expect(at(OUT_MS).y).toBeCloseTo(at(0).y, 0);
+    expect(near(at(COUNTER_MS), at(OUT_MS), 1)).toBe(true);
+    // It is whole until the circle lands, and all burnt away when the sparks fly off.
+    const burn = runOf(ghost.querySelector(".bf-card")!)!;
+    const frame = (ms: number) =>
+      burn.frames.filter((f) => Number(f.offset) * COUNTER_MS <= ms).at(-1)!["maskPosition"];
+    expect(frame(LAND_MS)).toBe("0% 0%");
+    expect(frame(LAND_MS + BURN_MS / 2)).not.toBe("0% 0%");
+    expect(frame(LAND_MS + BURN_MS + 1)).toBe("100% 100%");
     // The Counterspell itself resolved as always: it glows, then goes.
     const cs = ghostsOf(view.container, counterspell.id)[0]!;
     expect(cs.dataset.countered).toBeUndefined();
   });
 
-  it("the beam keeps its owner's colour through every frame", () => {
-    expect(strikeBeamFrames(10, "theirs").map((f) => f["stroke"])).toEqual(
-      strikeBeamFrames(10, "theirs").map(() => "#a81c1c"),
-    );
-  });
-
-  it("the beam's frames follow its flare and fade over the whole paced run", () => {
-    // The beam runs STRIKE_FX_MS (paced); its keyframes must trace the flare
-    // (strikeFlare) and the fade from STRIKE_MS + paced(80) to the end at
-    // every moment of it, not only over the canvas's first 470 ms.
-    const w = 10;
-    const frames = strikeBeamFrames(w);
-    expect(frames[0]!.offset).toBe(0);
-    expect(frames.at(-1)!.offset).toBe(1);
-    const between = (ms: number, key: "strokeWidth" | "opacity") => {
-      const t = ms / STRIKE_FX_MS;
-      const i = Math.max(
-        1,
-        frames.findIndex((f) => Number(f.offset) >= t - 1e-9),
-      );
-      const [a, b] = [frames[i - 1]!, frames[i]!];
-      const p = (t - Number(a.offset)) / (Number(b.offset) - Number(a.offset));
-      const va = parseFloat(String(a[key]));
-      return va + (parseFloat(String(b[key])) - va) * p;
-    };
-    let worst = 0;
-    for (let ms = 0; ms <= STRIKE_FX_MS; ms += 5) {
-      const fade = Math.min(
-        1,
-        Math.max(0, (ms - (STRIKE_MS + paced(80))) / (STRIKE_FX_MS - (STRIKE_MS + paced(80)))),
-      );
-      worst = Math.max(worst, Math.abs(between(ms, "strokeWidth") / w - strikeFlare(ms)));
-      expect(between(ms, "opacity"), `${ms} ms`).toBeCloseTo(1 - fade, 1);
-    }
-    expect(worst).toBeLessThan(0.15);
-    // Back to its own width when the flare ends, and fading from then on.
-    const flareEnd = frames.find(
-      (f) => Number(f.offset) === (STRIKE_MS + paced(120)) / STRIKE_FX_MS,
-    );
-    expect(parseFloat(String(flareEnd?.strokeWidth))).toBeCloseTo(w, 6);
-  });
-
-  it("countered with no beam (no visible source): it crumbles the same way", () => {
+  it("countered by nothing in sight: it burns the same way", () => {
     const view = render(draw([bears], { stack: [growth] }));
     calls.length = 0;
     view.rerender(draw([bears], { countered: new Set([growth.card!]) }));
-    expect(view.container.querySelector("[data-strike]")).toBeNull();
+    expect(view.container.querySelector(`[data-fire-of="${growth.card}"]`)).toBeTruthy();
     const ghost = ghostsOf(view.container, growth.id)[0]!;
     expect(ghost.dataset.countered).toBe("true");
     expect(Number(runOf(ghost)!.options.duration)).toBe(COUNTER_MS);

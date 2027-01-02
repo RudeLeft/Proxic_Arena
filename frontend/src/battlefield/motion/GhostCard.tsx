@@ -24,7 +24,6 @@ import {
 } from "./motion";
 import { LEAVING_LIFT } from "../look/layers";
 import { PEEL_MS, peelFrames, TOKEN_MS, tokenFrames, turnUp } from "../board/piles";
-import { STRIKE_MS } from "./graves";
 import { StackPlaque } from "../card/StackPlaque";
 import { CardFace } from "../card/CardFace";
 import { SLOT_CARD } from "./drawn";
@@ -274,21 +273,17 @@ export function GhostCard({
         ...(ghost.fate
           ? { ["--fx-delay" as string]: `${ghost.delay + (ghost.peel ? PEEL_MS : 0)}ms` }
           : {}),
-        // A countered spell's ash rises as the beam strikes it;
-        // an exiled card's light as it rises.
-        ...(ghost.ash ? { ["--fx-delay" as string]: `${ghost.delay + STRIKE_MS}ms` } : {}),
+        // An exiled card's light as it rises.
         ...(ghost.motes ? { ["--fx-delay" as string]: `${ghost.delay}ms` } : {}),
-        // A copy's gold motes as it ends; a fizzled spell's smoke.
-        ...(ghost.gold || ghost.smoke
-          ? { ["--fx-delay" as string]: `${ghost.delay + (ghost.fxAt ?? 0)}ms` }
-          : {}),
+        // A copy's gold motes as it ends.
+        ...(ghost.gold ? { ["--fx-delay" as string]: `${ghost.delay + (ghost.fxAt ?? 0)}ms` } : {}),
       }}
       data-peel={ghost.peel ? "true" : undefined}
       data-token={ghost.token ? "true" : undefined}
       data-turn={ghost.turn}
-      data-countered={ghost.ash ? "true" : undefined}
+      data-countered={ghost.burns === "countered" ? "true" : undefined}
       data-copy-end={ghost.gold ? "true" : undefined}
-      data-fizzled={ghost.smoke ? "true" : undefined}
+      data-fizzled={ghost.burns === "fizzled" ? "true" : undefined}
       data-bundle={ghost.badge}
       data-bundled={ghost.bundled ? "true" : undefined}
     >
@@ -318,9 +313,7 @@ export function GhostCard({
         </div>
       )}
       {(ghost.fate === "exiled" || ghost.motes) && <Motes />}
-      {ghost.ash && <Motes ash />}
       {ghost.gold && <Motes kind="gold" />}
-      {ghost.smoke && <Motes kind="smoke" />}
     </div>
   );
 }

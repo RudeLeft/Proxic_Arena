@@ -29,7 +29,7 @@ import { glideAt, poseOf, track, type Pose } from "../motion/graves";
 import type { Box } from "./layoutTypes";
 import { curveOf, paced, FLIP_MS, MOVE_MS } from "../motion/motion";
 import { COLOUR, tint } from "../look/colours";
-import { EASE, O, T } from "../look/lookValues";
+import { EASE, T } from "../look/lookValues";
 
 // --- the ghost of the original -----------------------------------------------
 
@@ -214,69 +214,6 @@ export function copyEndFrames(
     [after],
   );
   return { frames, ms };
-}
-
-// --- reaches, finds nothing --------------------------------------------------
-
-/** Its beam reaches the held spot (300 ms) and finds nothing: the ring breaks up (500 ms). */
-export const FIZZLE_REACH_MS = paced(T[300]);
-export const FIZZLE_RING_MS = paced(T[500]);
-/** The beam fades from here, over 300 ms. */
-export const FIZZLE_BEAM_OUT_AT = paced(T[550]);
-/** The spell goes grey and see-through, smoke rising, from here over 700 ms. */
-export const FIZZLE_GREY_AT = paced(T[500]);
-export const FIZZLE_GREY_MS = paced(T[700]);
-/** Then it drifts to its graveyard, fading (450 ms); a copy just fades away. */
-export const FIZZLE_GO_AT = paced(T[1200]);
-export const FIZZLE_MS = FIZZLE_GO_AT + MOVE_MS;
-/** The held spot stays until the spell is done with it: then the gap closes. */
-export const FIZZLE_HOLD_MS = FIZZLE_GO_AT;
-
-const GREY = (p: number) =>
-  `grayscale(${(0.85 * p).toFixed(3)}) brightness(${(1 - 0.35 * p).toFixed(3)})`;
-
-/**
- * The fizzled spell, from its place on the stack (`from`): it waits while
- * its beam reaches, goes grey and see-through (to 40%), then drifts to its
- * graveyard tile (`to`) fading -- or, a copy (`to` null), fades where it is.
- * Run linear over FIZZLE_MS.
- */
-export function fizzleFrames(
-  from: Pose,
-  to: Pose | null,
-  cardW: number,
-  cardH: number,
-  origin: { x: number; y: number },
-): Keyframe[] {
-  return track(
-    FIZZLE_MS,
-    (ms) => {
-      const grey = clamp((ms - FIZZLE_GREY_AT) / FIZZLE_GREY_MS);
-      const o = 1 - 0.6 * grey;
-      if (ms <= FIZZLE_GO_AT) return { ...from, o, filter: GREY(grey) };
-      const p = clamp((ms - FIZZLE_GO_AT) / MOVE_MS);
-      if (!to) return { ...from, o: 0.4 * (1 - p), filter: GREY(1) };
-      return { ...glideAt(from, to, p, cardH), o: 0.4 * (1 - p), filter: GREY(1) };
-    },
-    cardW,
-    cardH,
-    origin,
-    [FIZZLE_GREY_AT, FIZZLE_GO_AT],
-    undefined,
-    30,
-  );
-}
-
-/** The held spot's outline: it flares as the beam finds nothing, then breaks up and goes. */
-export function heldBreakFrames(): Keyframe[] {
-  const at = (ms: number) => ms / FIZZLE_HOLD_MS;
-  return [
-    { offset: 0, opacity: 1, transform: "scale(1)" },
-    { offset: at(FIZZLE_REACH_MS), opacity: 1, transform: "scale(1)" },
-    { offset: at(FIZZLE_REACH_MS + paced(T[120])), opacity: 1, transform: "scale(1.04)" },
-    { offset: at(FIZZLE_REACH_MS + FIZZLE_RING_MS), opacity: O[25], transform: "scale(1.08)" },
-    { offset: 1, opacity: 0, transform: "scale(1.1)" },
-  ];
 }
 
 // --- storm: one card xN ------------------------------------------------------

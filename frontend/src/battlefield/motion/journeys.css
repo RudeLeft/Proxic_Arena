@@ -59,73 +59,37 @@
 
 /* Discards, mills,
  * countered spells, out of a graveyard. A countered spell shows no resolve
- * glow; grey ash rises off it as the countering spell's beam strikes (the
- * beam flaring, a pulse running down it, the ripple bursting). Each runs on
- * the board's animation clock (a click hurries it); "reduce motion" never
- * creates them. */
+ * glow: it burns away from its middle, and one with nothing left to hit from
+ * its edges (a sheet of 6 x 6 frames, spellFire.ts). Each runs on the board's
+ * animation clock (a click hurries it); "reduce motion" never creates them. */
 .bf-ghost[data-countered] .bf-card,
 .bf-ghost[data-bundled] .bf-card {
   box-shadow: none;
 }
-.bf-mote-ash {
-  width: calc(var(--card-h) * 0.04);
-  height: calc(var(--card-h) * 0.04);
-  background: var(--c-grey-71);
-  box-shadow: var(--shadow-mote-ash);
+.bf-ghost[data-countered] .bf-card {
+  mask-image: url("../../assets/burn/middle.webp");
+  mask-size: 600% 600%;
+  mask-position: 0 0;
 }
-.bf-strike {
+.bf-ghost[data-fizzled] .bf-card {
+  box-shadow: none;
+  mask-image: url("../../assets/burn/edges.webp");
+  mask-size: 600% 600%;
+  mask-position: 0 0;
+}
+.bf-fire,
+.bf-fire canvas,
+.bf-fire svg {
   position: absolute;
   left: 0;
   top: 0;
   pointer-events: none;
   overflow: visible;
 }
-.bf-strike svg {
-  position: absolute;
-  left: 0;
-  top: 0;
-  overflow: visible;
-}
-.bf-strike path {
-  filter: var(--drop-strike-path);
-}
-.bf-strike-pulse {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: calc(var(--card-h) * 0.33);
-  height: calc(var(--card-h) * 0.33);
-  border-radius: var(--radius-round);
-  background: radial-gradient(
-    circle,
-    var(--c-white) 0,
-    var(--c-gold-92c) 30%,
-    rgb(var(--c-gold-rgb) / 33.3%) 55%,
-    transparent 72%
-  );
-}
-.bf-strike-ring {
-  position: absolute;
-  border: var(--border-2) solid var(--c-gold);
-  border-radius: var(--radius-round);
-  box-sizing: border-box;
-}
-/* The owner's choice: the other player's strike flares in
- * their beam's red (Arrows.tsx THEIRS; the owner's choice), not gold. */
-.bf-strike[data-tone="theirs"] path {
-  filter: var(--drop-strike-theirs-path);
-}
-.bf-strike[data-tone="theirs"] .bf-strike-pulse {
-  background: radial-gradient(
-    circle,
-    var(--c-white) 0,
-    var(--c-theirs-core) 30%,
-    rgb(var(--c-theirs-rgb) / 33.3%) 55%,
-    transparent 72%
-  );
-}
-.bf-strike[data-tone="theirs"] .bf-strike-ring {
-  border-color: var(--c-theirs-ring);
+@media (prefers-reduced-motion: reduce) {
+  .bf-fire {
+    display: none;
+  }
 }
 
 /* The owner's choice: copies, copied
@@ -191,49 +155,4 @@
 .bf-mote-gold {
   background: radial-gradient(circle, var(--c-white) 0 25%, var(--c-gold) 50%, transparent 72%);
   box-shadow: var(--shadow-mote-gold);
-}
-/* A spell that fizzled: smoke rises off it (not a countered spell's grey ash). */
-.bf-mote-smoke {
-  width: calc(var(--card-h) * 0.16);
-  height: calc(var(--card-h) * 0.16);
-  margin: calc(var(--card-h) * -0.08) 0 0 calc(var(--card-h) * -0.08);
-  background: radial-gradient(circle, rgb(var(--c-slate-74-rgb) / 55%), transparent 70%);
-  box-shadow: none;
-  animation-duration: calc(var(--t-1100) * var(--pa-pace, 1));
-}
-/* No resolve glow on a spell that did nothing. */
-.bf-ghost[data-fizzled] .bf-card {
-  box-shadow: none;
-}
-/* Its beam reaching the place of what it aimed at, and the ring finding nothing. */
-.bf-fizzle {
-  position: absolute;
-  left: 0;
-  top: 0;
-  pointer-events: none;
-  overflow: visible;
-}
-.bf-fizzle path {
-  fill: none;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-.bf-fizzle-beam {
-  stroke: var(--c-gold-92c);
-}
-.bf-fizzle-glow {
-  stroke: var(--c-gold);
-  filter: blur(3px);
-}
-.bf-fizzle-ring {
-  fill: none;
-  stroke: var(--c-grey-82);
-  stroke-width: 2;
-  stroke-dasharray: 4 5;
-}
-@media (prefers-reduced-motion: reduce) {
-  .bf-fizzle {
-    display: none;
-  }
 }

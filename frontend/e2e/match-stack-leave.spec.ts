@@ -117,7 +117,7 @@ const record = (page: Page) =>
         ghosts: [...document.querySelectorAll<HTMLElement>(".bf-ghost[data-ghost-of]")].map(
           (g) => ({
             ...drawn(g.querySelector(".bf-card") ?? g, g.dataset["ghostOf"] ?? ""),
-            ash: g.dataset["countered"] === "true" || !!g.querySelector(".bf-mote-ash"),
+            ash: g.dataset["countered"] === "true",
           }),
         ),
         paying: pay ? drawn(pay, "paying") : null,
@@ -366,7 +366,7 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
     /** The journey of a phase is over on both pages: read it from both seats' frames. */
     let stripping: Promise<void> = Promise.resolve();
     const finish = async (name: string, read: (seen: Frame[], who: string) => Journey | null) => {
-      // A countered card glides on well after the stack is empty (the strike, its ash).
+      // A countered card glides on well after the stack is empty (it burns, its sparks fly).
       await host.waitForTimeout(4_000);
       await stripping;
       for (const page of [host, guest]) {
@@ -797,21 +797,15 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
         resolved.arrival!,
         `${who}: resolved -- ends on the host's graveyard (px)`,
       ).toBeLessThan(40);
-      // 3. Countered: grey, seen into the graveyard.
+      // 3. Countered: it slides clear of the Counterspell and burns there.
       const countered = j[`${who}:countered`]!;
       expect(countered, `${who}: the countered Goblin's journey`).toBeTruthy();
       expect(countered.gaps, `${who}: countered -- never missing a frame`).toBe(0);
       expect(countered.doubles, `${who}: countered -- never two of it`).toBe(0);
       expect(countered.handOver, `${who}: countered -- no swap (px)`).toBeLessThan(12);
-      expect(countered.weakest, `${who}: countered -- seen all the way in (ash)`).toBeGreaterThan(
-        0.7,
-      );
+      expect(countered.weakest, `${who}: countered -- seen while it burns`).toBeGreaterThan(0.7);
       if (motion)
         expect(countered.moving, `${who}: countered -- seen travelling`).toBeGreaterThan(8);
-      expect(
-        countered.arrival!,
-        `${who}: countered -- ends on the host's graveyard (px)`,
-      ).toBeLessThan(40);
     }
     // 4. The ability paid like a spell, on the host's page.
     const paid = j["host:ability"]!;

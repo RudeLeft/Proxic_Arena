@@ -103,7 +103,6 @@ describe("one colour, one meaning", () => {
     // The owner's choice: theirs dark red, lose dark violet.
     expect(COLOUR.theirs).toBe("#a81c1c");
     expect(COLOUR.theirsText).toBe("#f47870");
-    expect(COLOUR.theirsCore).toBe("#ffd9d4");
     expect(COLOUR.lose).toBe("#6a2aa8");
     expect(COLOUR.loseText).toBe("#b48ae6");
     expect(COLOUR.focus).toBe("#ffffff");

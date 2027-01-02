@@ -309,8 +309,8 @@ describe("the seven survive rows: shield up 0.15 s before the hit, a grey number
     expect(flares(view.container)).toHaveLength(1);
     expect(marks(view.container, "wardring", terror.id)).toHaveLength(2);
     expect(greys(view.container, terror.id).map((m) => m.textContent)).toEqual(["0"]);
-    // The Bolt crumbles where it is, struck by the ward trigger's beam.
-    expect(view.container.querySelector(`[data-strike="${spell.card}"]`)).toBeTruthy();
+    // The Bolt burns away: ward countered it.
+    expect(view.container.querySelector(`[data-fire-of="${spell.card}"]`)).toBeTruthy();
 
     // Paid (Decided 2): the trigger leaves, nothing countered -- the flare only.
     const v2 = render(draw([terror], { stack: [trigger, spell] }));
@@ -376,7 +376,7 @@ describe("a countered ability crumbles: no glow, no spark; a resolved one still 
     card: "card:77",
   };
 
-  it("Stifle on the ping (`left`, by stack id): Stifle's beam strikes it, grey ash, no spark at the Elves", () => {
+  it("Stifle on the ping (`left`, by stack id): it burns away, no spark at the Elves", () => {
     const view = render(draw([pyro, elves], { stack: [stifle, ping] }));
     calls.length = 0;
     view.rerender(
@@ -389,7 +389,7 @@ describe("a countered ability crumbles: no glow, no spark; a resolved one still 
       ...view.container.querySelectorAll<HTMLElement>(`[data-ghost-of="${ping.id}"]`),
     ][0]!;
     expect(ghost.dataset["countered"]).toBe("true");
-    expect(view.container.querySelector(`[data-strike="${ping.id}"]`)).toBeTruthy();
+    expect(view.container.querySelector(`[data-fire-of="${ping.id}"]`)).toBeTruthy();
     expect(view.container.querySelector(`[data-spark="${elves.id}"]`)).toBeNull();
   });
 

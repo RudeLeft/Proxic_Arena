@@ -1,23 +1,11 @@
 // The marks of a fight and of a card's fate, drawn.
 
-import { reducedMotion } from "./reducedMotion";
 import { memo, useLayoutEffect, useRef } from "react";
-import { COLOUR } from "../look/colours";
-import { T } from "../look/lookValues";
 import cardBack from "../../assets/card-back.webp";
-import { type Fate, paced } from "./motion";
+import { type Fate } from "./motion";
 import { LEVEL } from "../look/layers";
-import { STRIKE_FX_MS, strikeBeamFrames, strikePulseFrames, strikeRingFrames } from "./graves";
 import { REGEN_SHIELD, SEAL, STOPWATCH, TWIN } from "../card/CardBadges";
-import { FIZZLE_BEAM_OUT_AT, FIZZLE_REACH_MS, FIZZLE_RING_MS } from "../board/copies";
-import {
-  CRACK,
-  CRACK_CARD,
-  type FightMark,
-  type Fizzle,
-  type ReturnMark,
-  type Strike,
-} from "./ghosts";
+import { CRACK, CRACK_CARD, type FightMark, type ReturnMark } from "./ghosts";
 import { POISON_DROP } from "./poison";
 import { HexDome, UmbraShield } from "../card/Shields";
 
@@ -95,187 +83,6 @@ function FightMarkDrawn({ mark, done }: { mark: FightMark; done: () => void }) {
 }
 
 export const FightMarkView = memo(FightMarkDrawn, (a, b) => a.mark === b.mark);
-
-/**
- * The owner's choice: the countering spell's gold beam
- * (from its stud to the countered spell's ripple) flares, a
- * pulse runs down it, and the ripple bursts. Each part is an animation on
- * the board's clock (a click hurries it); gone when the beam has faded.
- */
-export function StrikeView({
-  strike,
-  width,
-  height,
-  k,
-  done,
-}: {
-  strike: Strike;
-  width: number;
-  height: number;
-  k: number;
-  done: () => void;
-}) {
-  const beam = useRef<SVGPathElement>(null);
-  const pulse = useRef<HTMLDivElement>(null);
-  const ring = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const b = beam.current;
-    if (!b || typeof b.animate !== "function" || reducedMotion()) {
-      done();
-      return;
-    }
-    const timing = {
-      duration: STRIKE_FX_MS,
-      delay: strike.delay,
-      easing: "linear",
-      fill: "both" as const,
-    };
-    const runs = [
-      b.animate(strikeBeamFrames(strike.w, strike.tone), timing),
-      pulse.current?.animate(strikePulseFrames(strike.points), timing),
-      ring.current?.animate(strikeRingFrames(strike.ring.r, k), timing),
-    ];
-    runs[0]!.onfinish = done;
-    return () => {
-      runs[0]!.onfinish = null;
-      for (const run of runs) run?.cancel();
-    };
-    // Runs once: a strike plays what it was given when it appeared.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  return (
-    <div
-      className="bf-strike"
-      data-strike={strike.of}
-      data-tone={strike.tone}
-      style={{ zIndex: LEVEL.strike }}
-    >
-      <svg width={width} height={height}>
-        <path
-          ref={beam}
-          d={strike.d}
-          fill="none"
-          stroke={strike.tone === "theirs" ? COLOUR.theirs : COLOUR.gold}
-          strokeWidth={strike.w}
-          strokeLinecap="round"
-          style={{ opacity: 0 }}
-        />
-      </svg>
-      <div ref={pulse} className="bf-strike-pulse" style={{ opacity: 0 }} />
-      <div
-        ref={ring}
-        className="bf-strike-ring"
-        style={{
-          left: strike.ring.at.x,
-          top: strike.ring.at.y,
-          width: strike.ring.r * 2,
-          height: strike.ring.r * 2,
-          opacity: 0,
-        }}
-      />
-    </div>
-  );
-}
-
-/**
- * The beam draws to the held spot (FIZZLE_REACH_MS) and
- * fades; a dashed ring there grows, turns and breaks up. On the board's
- * clock (a click hurries it); gone when it ends.
- */
-export function FizzleView({
-  fizzle,
-  width,
-  height,
-  done,
-}: {
-  fizzle: Fizzle;
-  width: number;
-  height: number;
-  done: () => void;
-}) {
-  const beam = useRef<SVGPathElement>(null);
-  const glow = useRef<SVGPathElement>(null);
-  const ring = useRef<SVGCircleElement>(null);
-  useLayoutEffect(() => {
-    const b = beam.current;
-    const r = ring.current;
-    if (!b || !r || typeof b.animate !== "function" || reducedMotion()) {
-      done();
-      return;
-    }
-    const total = FIZZLE_BEAM_OUT_AT + paced(T[300]);
-    const at = (ms: number) => ms / total;
-    const draw: Keyframe[] = [
-      { offset: 0, strokeDashoffset: 1, opacity: 1 },
-      { offset: at(FIZZLE_REACH_MS), strokeDashoffset: 0, opacity: 1 },
-      { offset: at(FIZZLE_BEAM_OUT_AT), strokeDashoffset: 0, opacity: 1 },
-      { offset: 1, strokeDashoffset: 0, opacity: 0 },
-    ];
-    const opts = { duration: total, delay: fizzle.delay, easing: "linear", fill: "both" as const };
-    const runs = [b.animate(draw, opts)];
-    if (glow.current) runs.push(glow.current.animate(draw, opts));
-    runs.push(
-      r.animate(
-        [
-          { offset: 0, opacity: 1, transform: "scale(0.35)", strokeDashoffset: 0 },
-          { offset: 1, opacity: 0, transform: "scale(1)", strokeDashoffset: -20 },
-        ],
-        {
-          duration: FIZZLE_RING_MS,
-          delay: fizzle.delay + FIZZLE_REACH_MS,
-          easing: "linear",
-          fill: "forwards",
-        },
-      ),
-    );
-    const finish = () => {
-      if (runs.every((run) => run.playState === "finished")) done();
-    };
-    for (const run of runs) run.onfinish = finish;
-    return () => {
-      for (const run of runs) {
-        run.onfinish = null;
-        run.cancel();
-      }
-    };
-    // Runs once: it plays what it was given when it appeared.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  return (
-    <svg
-      className="bf-fizzle"
-      data-fizzle-of={fizzle.of}
-      width={width}
-      height={height}
-      style={{ zIndex: LEVEL.fizzle }}
-    >
-      <path
-        ref={glow}
-        d={fizzle.d}
-        pathLength={1}
-        className="bf-fizzle-glow"
-        strokeWidth={fizzle.w * 2.6}
-        style={{ opacity: 0 }}
-      />
-      <path
-        ref={beam}
-        d={fizzle.d}
-        pathLength={1}
-        className="bf-fizzle-beam"
-        strokeWidth={fizzle.w}
-        style={{ opacity: 0 }}
-      />
-      <circle
-        ref={ring}
-        className="bf-fizzle-ring"
-        cx={fizzle.ring.x}
-        cy={fizzle.ring.y}
-        r={fizzle.ring.r}
-        style={{ opacity: 0, transformOrigin: `${fizzle.ring.x}px ${fizzle.ring.y}px` }}
-      />
-    </svg>
-  );
-}
 
 /** The card back that turns down over a returning card's face. */
 export function ReturnBack() {
@@ -401,15 +208,14 @@ const MOTES = Array.from({ length: 14 }, (_, i) => ({
   rise: 40 + ((i * 29) % 45),
   late: (i * 47) % 160,
 }));
-export function Motes({ ash = false, kind }: { ash?: boolean; kind?: "gold" | "smoke" }) {
+export function Motes({ kind }: { kind?: "gold" }) {
   return (
     <span className="bf-motes">
       {MOTES.map((m, i) => (
         <span
           key={i}
-          // A countered spell crumbles to grey ash.
-          // A copy ends in gold motes; a fizzled spell goes up in smoke.
-          className={ash ? "bf-mote bf-mote-ash" : kind ? `bf-mote bf-mote-${kind}` : "bf-mote"}
+          // A copy ends in gold motes.
+          className={kind ? `bf-mote bf-mote-${kind}` : "bf-mote"}
           style={{
             left: `${m.x}%`,
             top: `${m.y}%`,

@@ -95,8 +95,8 @@ export interface Ghost extends Drawn {
   badge?: number;
   /** Under the top of a milled bundle (one shadow for the bundle). */
   bundled?: boolean;
-  /** A countered spell: no resolve glow; grey ash rises off it. */
-  ash?: boolean;
+  /** Destroyed by magic: no resolve glow, and it burns away where it is (`inner` its mask). */
+  burns?: "countered" | "fizzled";
   /**
    * The owner's choice: a resolved spell's own card: it lifts a
    * little for this long before it sets off (its card inside, while it waits
@@ -113,9 +113,7 @@ export interface Ghost extends Drawn {
   inner?: { frames: Keyframe[]; duration: number; delay: number };
   /** A copy of a spell, done: gold motes rise off it (from `fxAt`) where it is. */
   gold?: boolean;
-  /** A spell that fizzled: smoke rises off it (from `fxAt`). */
-  smoke?: boolean;
-  /** When its gold motes or smoke start, from when it appeared. */
+  /** When its gold motes start, from when it appeared. */
   fxAt?: number;
   /** It is a copy: the gold copy mark is on it. */
   mark?: boolean;
@@ -136,37 +134,6 @@ export function ghostKey(ghost: Ghost): string {
   const key = ghostKeys.get(ghost) ?? `ghost:${ghost.id}:${++ghostCount}`;
   ghostKeys.set(ghost, key);
   return key;
-}
-
-/**
- * (F · Struck by the beam) the countering spell's beam flaring,
- * the pulse running down it, and the ripple on the countered spell bursting.
- */
-export interface Strike {
-  key: string;
-  /** The countered spell's card, for tests and the jump check. */
-  of: string;
-  d: string;
-  points: Point[];
-  ring: { at: Point; r: number };
-  w: number;
-  delay: number;
-  /** The owner's choice: the flare takes the striking beam's colour. */
-  tone: "mine" | "theirs";
-}
-
-/**
- * A fizzled spell's beam reaching the place of what it
- * aimed at, and the dashed ring there that finds nothing and breaks up.
- */
-export interface Fizzle {
-  key: string;
-  /** The fizzled spell's card, for tests and the jump check. */
-  of: string;
-  d: string;
-  ring: { x: number; y: number; r: number };
-  w: number;
-  delay: number;
 }
 
 /**

@@ -402,7 +402,7 @@ function selfTest() {
     );
     expect(
         sheet(
-            ".gs-cast-embers {\n  animation: in 1s;\n}\n.bf-mote-ash {\n  opacity: 0.4;\n}\n",
+            ".gs-cast-embers {\n  animation: in 1s;\n}\n.bf-mote-gold {\n  opacity: 0.4;\n}\n",
         ),
         0,
         "parts round the card",

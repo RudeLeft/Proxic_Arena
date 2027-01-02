@@ -117,11 +117,11 @@ export const LEVEL = Object.freeze({
   leaveCountered: LAYER.effects + 49,
   leaveResolving: LAYER.effects + 50,
   leaveCopy: LAYER.effects + 51,
-  strike: LAYER.effects + 60,
   attackedLife: LAYER.effects + 99,
   /** The effects box: damage numbers, sparks, fight marks. */
   effectsBox: LAYER.effects + 100,
-  fizzle: LAYER.effects + 105,
+  /** A spell burning away: its fire, circle and sparks. */
+  spellFire: LAYER.effects + 105,
   discard: LAYER.effects + 180,
   /** A card shown from a pile, flickered, or swept to exile: `+ i`. */
   pileFlight: LAYER.effects + 190,

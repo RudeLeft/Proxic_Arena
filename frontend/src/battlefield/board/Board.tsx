@@ -115,7 +115,6 @@ import { type FightPlan, type Stand } from "../motion/fights";
 import { endLifeSteps } from "../motion/lifeTicks";
 import { type BadgeChange, PEEL_MS, TOKEN_MS, WAVE_NUMBER_AT, waves } from "./piles";
 import {
-  CANVAS_H,
   MILL_BEAT_MS,
   type Pose,
   poseOf,
@@ -146,7 +145,6 @@ import {
 import { useGoneAfter } from "../motion/goneAfter";
 import { ALIVE_BACK_MS, aliveTimes } from "../motion/alive";
 import {
-  FIZZLE_HOLD_MS,
   glowFrames,
   heldCard,
   type HeldMemory,
@@ -187,14 +185,12 @@ import {
   BLOCK_MS,
   type Effect,
   type FightMark,
-  type Fizzle,
   type Fusion,
   type Ghost,
   ghostKey,
   type Line,
   type ReturnMark,
   SPLIT_ICON,
-  type Strike,
   type Tab,
 } from "../motion/ghosts";
 import {
@@ -218,7 +214,9 @@ import { stackRestRecord } from "../motion/stackRest";
 import { PayPips } from "../casting/PayPips";
 import { restartSweep } from "../motion/restartSweep";
 import { GhostCard } from "../motion/GhostCard";
-import { FightMarkView, FizzleView, ReturnMarkView, StrikeView } from "../motion/marksDrawn";
+import { FightMarkView, ReturnMarkView } from "../motion/marksDrawn";
+import { SpellFireView } from "../motion/SpellFireView";
+import { FIZZLE_HOLD_MS, type SpellFire, warmSpellFire } from "../motion/spellFire";
 import "./battlefield.css";
 import { playDamage } from "../motion/playDamage";
 import { playStack } from "../motion/playStack";
@@ -408,11 +406,10 @@ export function Board({
   const [fusions, setFusions] = useState<Fusion[]>([]);
   /** The riffling libraries; tokens' sparks. */
   const [returnMarks, setReturnMarks] = useState<ReturnMark[]>([]);
-  /** The countering spells' beams striking. */
-  const [strikes, setStrikes] = useState<Strike[]>([]);
-  /** The fizzled spells' beams finding nothing. */
-  const [fizzles, setFizzles] = useState<Fizzle[]>([]);
+  /** The spells burning away: countered, or with nothing left to hit. */
+  const [fires, setFires] = useState<SpellFire[]>([]);
   const [effects, setEffects] = useState<Effect[]>([]);
+  useEffect(warmSpellFire, []);
   const wave = useRef<{ key: string } | null>(null);
   /** The last update whose flickers, and whose survivors, were played. */
   const playedFlickers = useRef<string | null>(null);
@@ -2473,9 +2470,8 @@ export function Board({
       const stillThere = new Set((stack ?? []).map((s) => s.id));
       const sparks: Effect[] = [];
       const gone: Ghost[] = [];
-      const struck: Strike[] = [];
-      /** The fizzled spells' beams finding nothing. */
-      const fizzles: Fizzle[] = [];
+      /** The spells destroyed by magic: countered, or with nothing left to hit. */
+      const burning: SpellFire[] = [];
       /** The pale shield in front of a target that could no longer be chosen. */
       const fizzleWards: FightMark[] = [];
       // A fight or bite spell resolves and goes to its graveyard
@@ -2494,18 +2490,16 @@ export function Board({
         gone,
         handOver,
         hold,
-        struck,
+        fires: burning,
         ghostAt,
         tileAt,
         tick,
         fizzleWards,
-        fizzles,
         sparks,
       });
       playHeldFlights(update, { leaving, tm });
       if (graveGhosts.length > 0) setGhosts((list) => [...list, ...graveGhosts]);
-      if (struck.length > 0) setStrikes((list) => [...list, ...struck]);
-      if (fizzles.length > 0) setFizzles((list) => [...list, ...fizzles]);
+      if (burning.length > 0) setFires((list) => [...list, ...burning]);
       if (fizzleWards.length > 0) setMarks((list) => [...list, ...fizzleWards]);
       // A spot kept for a fizzle that is not playing here (no outline to
       // break): let go now.
@@ -3611,23 +3605,13 @@ export function Board({
             done={() => setReturnMarks((list) => list.filter((x) => x.key !== m.key))}
           />
         ))}
-        {fizzles.map((f) => (
-          <FizzleView
+        {fires.map((f) => (
+          <SpellFireView
             key={f.key}
-            fizzle={f}
+            fire={f}
             width={g.width}
             height={g.height}
-            done={() => setFizzles((list) => list.filter((x) => x.key !== f.key))}
-          />
-        ))}
-        {strikes.map((s) => (
-          <StrikeView
-            key={s.key}
-            strike={s}
-            width={g.width}
-            height={g.height}
-            k={g.height / CANVAS_H}
-            done={() => setStrikes((list) => list.filter((x) => x.key !== s.key))}
+            done={() => setFires((list) => list.filter((x) => x.key !== f.key))}
           />
         ))}
       </div>

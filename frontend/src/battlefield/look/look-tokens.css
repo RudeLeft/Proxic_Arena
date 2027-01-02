@@ -13,7 +13,6 @@
   --t-1: 1ms;
   --t-8: 8ms;
   --t-10: 10ms;
-  --t-20: 20ms;
   --t-40: 40ms;
   --t-50: 50ms;
   --t-60: 60ms;
@@ -30,7 +29,6 @@
   --t-176: 176ms;
   --t-180: 180ms;
   --t-200: 200ms;
-  --t-210: 210ms;
   --t-220: 220ms;
   --t-230: 230ms;
   --t-240: 240ms;
@@ -206,7 +204,6 @@
     0 3px 8px rgb(var(--c-black-rgb) / 55%), 0 0 12px 2px rgb(var(--c-gold-84-rgb) / 45%);
   --shadow-medal-face: 0 0 0 2px var(--c-moss-8b), 0 0 0 3px var(--c-gold-69);
   --shadow-mote: 0 0 6px var(--c-ice);
-  --shadow-mote-ash: 0 0 4px rgb(var(--c-black-rgb) / 53.3%);
   --shadow-mote-gold: 0 0 8px var(--c-gold);
   --shadow-name-sticker: 0 0 0 1px rgb(var(--c-black-rgb) / 45%);
   --shadow-opening-card: 0 8px 22px rgb(var(--c-black-rgb) / 65%);
@@ -349,8 +346,6 @@
   --drop-reveal-mark-img: drop-shadow(0 6px 10px rgb(var(--c-black-rgb) / 55%));
   --drop-roll: drop-shadow(0 6px 6px rgb(var(--c-black-rgb) / 50%));
   --drop-shield-glow: drop-shadow(0 0 12px var(--c-gold-81b));
-  --drop-strike-path: drop-shadow(0 0 4px var(--c-gold));
-  --drop-strike-theirs-path: drop-shadow(0 0 4px var(--c-theirs));
   --drop-vortex-pip-img: drop-shadow(0 0 10px rgb(var(--c-gold-89-rgb) / 55%));
 
   /* Spacing (px): every padding, margin and gap; --space-n<N> is -N px. */

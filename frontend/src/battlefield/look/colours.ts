@@ -58,11 +58,10 @@ export const COLOUR = Object.freeze({
    *  on what they aim at, their stack card's edge, the ring while they choose, their source lit on
    *  the table. Edges and marks only: every WORD in their colour is `theirsText`, a lighter red:
    *  6.5:1 on `window`, and 4.6:1 on the stack strip's see-through aim band even over a white card
-   *  (at least 4.5:1, look.test.ts; #e8605a falls to 3.7:1 there). `theirsCore` is the beam's
-   *  light core, `theirsRing` the ring at its end. */
+   *  (at least 4.5:1, look.test.ts; #e8605a falls to 3.7:1 there). `theirsRing` is
+   *  the metal of their target corners. */
   theirs: "#a81c1c",
   theirsText: "#f47870",
-  theirsCore: "#ffd9d4",
   theirsRing: "#e8605a",
   /** Dark violet: something you lose (the owner's choice) -- picked to discard or sacrifice, the
    *  Discard act button, an empty library, the lose-group sigil rims. As words on a dark window,

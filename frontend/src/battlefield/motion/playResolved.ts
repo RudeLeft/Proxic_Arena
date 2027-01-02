@@ -1,35 +1,31 @@
 // What left the stack: resolved, countered or fizzled.
 
-import {
-  asMarks,
-  type Effect,
-  type FightMark,
-  type Fizzle,
-  type Ghost,
-  type Strike,
-} from "./ghosts";
+import { asMarks, type Effect, type FightMark, type Ghost } from "./ghosts";
 import type { Item } from "../board/tableCard";
 import type { Drawn } from "./drawn";
 import type { Box } from "../board/layoutTypes";
 import { type AnchorId, boxAt, inCommandBox, type Point, TETHER_MS } from "./motion";
 import type { Place, Side } from "../board/sizes";
-import { COUNTER_MS, counterFrames, type Pose, poseOf, type TileChange } from "./graves";
-import { LEVEL } from "../look/layers";
-import { stackBeam, studAtOf } from "../casting/stackBeam";
-import { centreOf, pathOf, routeAt, TIP_GAP } from "./arcs";
-import { effectSizes, playerPoint } from "./effects";
-import { drawnWhole, seenBox } from "./stackPlaces";
-import { stackFace } from "./stackFace";
-import { closeUpOf } from "../../cards/closeUp";
+import { type Pose, poseOf, type TileChange } from "./graves";
 import {
-  copyEndFrames,
-  FIZZLE_GREY_AT,
+  COUNTER_MS,
+  counterFrames,
+  counterMask,
   FIZZLE_HOLD_MS,
   FIZZLE_MS,
   fizzleFrames,
+  fizzleMask,
   heldBreakFrames,
-  heldId,
-} from "../board/copies";
+  type SpellFire,
+} from "./spellFire";
+import { LEVEL } from "../look/layers";
+import { emberColour } from "../casting/costPips";
+import { centreOf } from "./arcs";
+import { playerPoint } from "./effects";
+import { drawnWhole, seenBox } from "./stackPlaces";
+import { stackFace } from "./stackFace";
+import { closeUpOf } from "../../cards/closeUp";
+import { copyEndFrames, heldId } from "../board/copies";
 import { WHY_PULSE_MS, whyPulseFrames } from "./markMotion";
 import { FIZZLE_WARD_MS, RESOLVE_MS } from "./boardTimes";
 import { wardMarks } from "./survive";
@@ -44,12 +40,11 @@ export function playResolved(
     gone,
     handOver,
     hold,
-    struck,
+    fires,
     ghostAt,
     tileAt,
     tick,
     fizzleWards,
-    fizzles,
     sparks,
   }: {
     stillThere: Set<string>;
@@ -57,7 +52,7 @@ export function playResolved(
     gone: Ghost[];
     handOver: Map<string, Item>;
     hold: number;
-    struck: Strike[];
+    fires: SpellFire[];
     ghostAt: (
       look: Drawn,
       id: string,
@@ -70,7 +65,6 @@ export function playResolved(
     tileAt: (side: Place, zone: string) => Pose;
     tick: (tile: string, at: number, by: number) => Map<string, TileChange[]>;
     fizzleWards: FightMark[];
-    fizzles: Fizzle[];
     sparks: Effect[];
   },
 ) {
@@ -147,15 +141,15 @@ export function playResolved(
         ? sentTo
         : `${side}:graveyard`;
     const [pileSide, pileZone] = pile.split(":") as [Side, string];
-    // (F · Struck by the beam) a countered spell never shows a
-    // resolve glow or spark; the countering spell's beam strikes it, and
-    // it crumbles to grey ash where it is, then goes to its graveyard.
+    // The owner's choice: a countered spell never shows a resolve glow or
+    // spark; a spell circle in the color of what countered it lands on it, and
+    // it burns away, its sparks going to its graveyard.
     // And so does any entry the game says left
     // without resolving (`left`, by its stack id): a countered ability
     // (Stifle), a spell Time Stop exiled, one ward countered.
     const struckDown = !ret && ((!!s.card && !!countered?.has(s.card)) || !!countered?.has(s.id));
     if (struckDown) {
-      const spots = before.stack.map((e) => e.box);
+      const spots = before.stack.map((e) => seenBox(e.box));
       // What struck it: the entry that left aiming at it, or the ward
       // trigger of the creature that countered it (ward aims at nothing).
       const wardBy = leftBy?.get(s.id);
@@ -165,25 +159,28 @@ export function playResolved(
           (e.s.targets.some((t) => "object" in t && t.object === s.id) ||
             (!!wardBy && e.s.ward === wardBy)),
       );
-      const from = by >= 0 ? studAtOf(spots, by, g.cardH) : null;
       const to = before.stack.findIndex((e) => e.s.id === s.id);
-      if (from && to >= 0) {
-        const beam = stackBeam(spots, from, to, g.cardH, TIP_GAP * g.cardH);
-        struck.push({
-          key: `strike:${s.id}:${performance.now()}`,
-          of: s.card ?? s.id,
-          d: pathOf(beam.route),
-          points: Array.from({ length: 13 }, (_, i) => routeAt(beam.route, i / 12)),
-          ring: beam.aim,
-          w: effectSizes(g).line,
-          delay: hold,
-          tone:
-            before.stack[by]!.s.seat !== undefined && before.stack[by]!.s.seat !== viewerSeat
-              ? "theirs"
-              : "mine",
-        });
-      }
       const at = { box, origin: { x: 0, y: 0 } };
+      const from = poseOf(box, at.origin);
+      // Out to the left of the cards over it, so all of it is seen burning.
+      const half = ((box.rotation === 90 ? g.cardH : g.cardW) * from.s) / 2;
+      const clear = Math.min(...spots.slice(0, Math.max(0, to)).map((b) => b.x), Infinity);
+      const out = {
+        x: Math.max(half, Math.min(from.x, clear - half - g.cardW * 0.12)),
+        y: from.y,
+      };
+      fires.push({
+        key: `fire:${s.id}:${performance.now()}`,
+        of: s.card ?? s.id,
+        kind: "countered",
+        card: { ...out, w: g.cardW * from.s, h: g.cardH * from.s, r: from.r },
+        from: by >= 0 ? centreOf(spots[by]!, { x: 0.5, y: 0.5 }) : null,
+        to: s.card ? tileAt(pileSide, pileZone) : null,
+        colour: emberColour(before.stack[by]?.s.manaCost ?? null),
+        aims: [],
+        theirs: false,
+        delay: hold,
+      });
       const whole = drawnWhole(s, box.scale);
       gone.push(
         ghostAt(
@@ -192,18 +189,13 @@ export function playResolved(
           },
           s.id,
           at,
-          counterFrames(
-            poseOf(box, at.origin),
-            tileAt(pileSide, pileZone),
-            g.cardW,
-            g.cardH,
-            at.origin,
-          ),
+          counterFrames(from, out, g.cardW, g.cardH, at.origin),
           COUNTER_MS,
           hold,
           {
             waits: false,
-            ash: true,
+            burns: "countered",
+            inner: { frames: counterMask(), duration: COUNTER_MS, delay: hold },
             // Under the stack cards above it, as on the stack (the countering
             // spell, resolving, in front of it).
             zIndex: LEVEL.leaveCountered - Math.max(0, to),
@@ -231,10 +223,9 @@ export function playResolved(
         : undefined;
     const lookOfSpell: Drawn = stackFace(s, side, artUrl);
     const spotOf = before.stack.findIndex((e) => e.s.id === s.id);
-    // A spell that did nothing: its beam reaches the
-    // place of what it aimed at (held, an outline) and finds nothing; the
-    // ring and the outline break up; it goes grey and see-through as
-    // smoke rises, then drifts to its graveyard (a copy just fades away).
+    // The owner's choice, a spell that did nothing: the corners round what
+    // it aimed at (held, an outline) let go; its glow dies, and it burns up
+    // from its edges in its own color, leaving smoke.
     if (!ret && !!s.card && !!fizzled?.has(s.card)) {
       const entries = [s.id, ...(s.members ?? [])];
       const spots = [...heldMemory.current.held]
@@ -245,14 +236,9 @@ export function playResolved(
           ? spots.map((card) => now.get(heldId(card)))
           : s.targets.map((t) => ("object" in t ? now.get(t.object) : undefined))
       ).filter((at): at is { box: Box; origin: Point } => at !== undefined);
-      const from = studAtOf(
-        before.stack.map((e) => e.box),
-        Math.max(0, spotOf),
-        g.cardH,
-      );
       // Its target is still on the table, no longer
       // allowed (protection from red): the pale shield flares in front of
-      // it as the beam reaches it (no number: nothing was dealt).
+      // it as the corners open (no number: nothing was dealt).
       // And its protection marks pulse once: that is why.
       if (spots.length === 0)
         for (const t of s.targets) {
@@ -283,24 +269,25 @@ export function playResolved(
               ),
             ),
           );
-      for (const at of aims) {
-        if (!from) break;
-        const c = centreOf(at.box, at.origin);
-        const end = { x: c.x, y: c.y - (g.cardH * at.box.scale) / 2 - 3 };
-        const lift = Math.min(from.y, end.y) - g.cardH * 0.4;
-        fizzles.push({
-          key: `fizzle:${s.id}:${fizzles.length}:${performance.now()}`,
-          of: s.card,
-          d: `M${from.x} ${from.y} Q ${(from.x + end.x) / 2} ${lift} ${end.x} ${end.y}`,
-          ring: {
-            x: c.x,
-            y: c.y - g.cardH * at.box.scale * 0.08,
-            r: g.cardH * at.box.scale * 0.22,
-          },
-          w: effectSizes(g).line,
-          delay: hold,
-        });
-      }
+      const spotAt = (pose: Pose) => ({
+        x: pose.x,
+        y: pose.y,
+        w: g.cardW * pose.s,
+        h: g.cardH * pose.s,
+        r: pose.r,
+      });
+      fires.push({
+        key: `fire:${s.id}:${performance.now()}`,
+        of: s.card,
+        kind: "fizzled",
+        card: spotAt(poseOf(box, { x: 0, y: 0 })),
+        from: null,
+        to: null,
+        colour: emberColour(s.manaCost ?? null),
+        aims: aims.map((at) => spotAt(poseOf(at.box, at.origin))),
+        theirs: side === "opponent",
+        delay: hold,
+      });
       for (const card of spots) {
         const outline = elements.current.get(heldId(card))?.querySelector<HTMLElement>(".bf-held");
         if (outline && typeof outline.animate === "function") {
@@ -326,19 +313,13 @@ export function playResolved(
           lookOfSpell,
           s.id,
           at,
-          fizzleFrames(
-            poseOf(box, at.origin),
-            copy ? null : tileAt(pileSide, pileZone),
-            g.cardW,
-            g.cardH,
-            at.origin,
-          ),
+          fizzleFrames(poseOf(box, at.origin), g.cardW, g.cardH, at.origin),
           FIZZLE_MS,
           hold,
           {
             waits: false,
-            smoke: true,
-            fxAt: FIZZLE_GREY_AT,
+            burns: "fizzled",
+            inner: { frames: fizzleMask(), duration: FIZZLE_MS, delay: hold },
             mark: copy,
             zIndex: LEVEL.leaveCountered - Math.max(0, spotOf),
             stack: stackLook(),

@@ -1,98 +1,10 @@
 [
   {
-    "was": "expect(split.locator(\".gs-deal-why\")).toHaveText(\"Each target gets at least 1.\")",
-    "now": "match-ordering: each target starts with its 1, so the split can't lack one; the line \"Each target has 1.\" is read there, and orderingClicks.test.tsx holds that the minus never takes that 1."
+    "was": "expect(countered.weakest, `${who}: countered -- seen all the way in (ash)`).toBeGreaterThan(0.7)",
+    "now": "match-stack-leave: the same check as \"seen while it burns\": a countered card now burns beside the stack."
   },
   {
-    "was": "expect(windowSaying(host, /Revealed by Appetite for Brains/)).toHaveCount(0)",
-    "now": "match-always-choose: the same window, by its sentence now (\"Revealed ... from their hand.\")."
-  },
-  {
-    "was": "expect(gPanel.locator(\".gs-targets-done\")).toHaveText(\"Done with One Target\")",
-    "now": "match-choosing: the same button says \"Done with 1 Target\": numbers are digits."
-  },
-  {
-    "was": "expect(guest.locator(\".gs-targets-done\")).toHaveText(\"Done with One Card\")",
-    "now": "match-clicks: the same button says \"Done with 1 Card\"."
-  },
-  {
-    "was": "expect(title).toBe(\"Pay How Much Energy?\")",
-    "now": "match-numbers: the same window asks \"Spend How Much Energy?\"."
-  },
-  {
-    "was": "expect(says).toMatch(/You have \\w+ energy\\./)",
-    "now": "match-numbers: the same line, in digits."
-  },
-  {
-    "was": "expect(title).toMatch(/^Put one card back/i)",
-    "now": "match-opening-hand: \"Put 1 card back\"."
-  },
-  {
-    "was": "expect(buttons.first()).toHaveText(/Begin with one on the battlefield/i)",
-    "now": "match-opening-hand and match-leyline: one card that may begin is asked about alone, \"Begin with It\" or \"Keep It in Hand\"."
-  },
-  {
-    "was": "expect(splitLeft).toHaveAttribute(\"data-left\", want, QUICK)",
-    "now": "match-ordering: each target starts with its 1, so 1 is left to give; read there."
-  },
-  {
-    "was": "expect(await realClick(guest, t)).toBe(true)",
-    "now": "match-ordering: one click gives out the last, where three did."
-  },
-  {
-    "was": "expect(options.first()).toBeVisible()",
-    "now": "match-leyline: the window of one Leyline shows that card and its 2 buttons."
-  },
-  {
-    "was": "expect(labels.length).toBeGreaterThan(0)",
-    "now": "match-leyline: one card stands in the window."
-  },
-  {
-    "was": "expect(labels.every((label) => /^Leyline of /.test(label))).toBe(true)",
-    "now": "match-leyline: the window names that Leyline (\"Leyline of the Void may start the game on your side.\")."
-  },
-  {
-    "was": "expect(labels.every((label) => /begin the game with it on the battlefield/i.test(label))).toBe(true)",
-    "now": "match-leyline: the title asks \"Begin with It on the Battlefield?\"."
-  },
-  {
-    "was": "expect(panel.getByText(/They aren't cast and cost nothing/i)).toBeVisible()",
-    "now": "questionWording.test.tsx and noWordsOnMarks.test.tsx hold the words of the window of several; match-leyline reads the window of one."
-  },
-  {
-    "was": "expect(offered, \"no player was offered a Leyline from the opening hand\").toBeGreaterThan(0)",
-    "now": "match-leyline: each player was asked about their own Leyline."
-  },
-  {
-    "was": "expect(battlefield.filter({ hasText: name }).first()).toBeVisible({ timeout: 30000 })",
-    "now": "match-leyline: the host's Leyline is on the battlefield, and the guest's, kept, is not."
-  },
-  {
-    "was": "expect(panel.getByRole(\"button\", { name: /^Pass(?! Until)/ })).toBeVisible()",
-    "now": "match-leyline: saying no is its own button, \"Keep It in Hand\"."
-  },
-  {
-    "was": "expect(offer?.left, \"all of it left to deal\").toBe(offer?.total)",
-    "now": "match-numbers: each target has its 1 from the start, and the rest is left to deal."
-  },
-  {
-    "was": "expect(await page.locator(\"button.bf-card\").evaluateAll((cards) => cards.flatMap((c) => { const strip = c.querySelector<HTMLElement>(\".bf-strip\"); if (!strip) return []; const box = (el: HTMLElement) => { let l = 0; let t = 0; for (let e: HTMLElement | null = el; e && e !== c;) { l += e.offsetLeft; t += e.offsetTop; e = e.offsetParent as HTMLElement | null; } return { l, t, r: l + el.offsetWidth, b: t + el.offsetHeight }; }; const s = box(strip); s.t -= strip.offsetHeight / 2; s.b -= strip.offsetHeight / 2; return [...c.querySelectorAll<HTMLElement>(\".bf-badge-at\")].flatMap((at) => { const b = box(at); const apart = b.r <= s.l + 0.5 || b.l >= s.r - 0.5 || b.b <= s.t + 0.5 || b.t >= s.b - 0.5; return apart ? [] : [c.getAttribute(\"data-object-id\")]; }); }))).toEqual([])",
-    "now": "match-sigils: the same look, with the strip measured where it is drawn now."
-  },
-  {
-    "was": "expect(p.pointers[0]!.above, `${at}: the arrow above the stack card`).toBe(true)",
-    "now": "match-stack-read: the 4 corners stand round the stack card."
-  },
-  {
-    "was": "expect(p.pointers[0]!.arrowColour, `${at}: its colour, the stack edge's`).toBe(seat === \"guest\" ? \"rgb(224, 164, 74)\" : \"rgb(168, 28, 28)\")",
-    "now": "match-stack-read: the corners are gold on the caster's page, red on the other."
-  },
-  {
-    "was": "expect(panel.locator(\".gs-reveal\")).toContainText(\"Delver of Secrets\")",
-    "now": "match-multiface: the question's own window shows the card, and no report repeats it."
-  },
-  {
-    "was": "expect(new Set(st.hover!.z).size, \"the stack's order unchanged while pointed at\").toBe(1)",
-    "now": "match-stack-hand-off: a card you can't choose stays in its place; the one you can choose comes forward while pointed at."
+    "was": "expect(countered.arrival!, `${who}: countered -- ends on the host's graveyard (px)`).toBeLessThan(40)",
+    "now": "A countered card no longer travels to the graveyard: it burns beside the stack and only its sparks fly there. outcomes.test.tsx holds both endings."
   }
 ]

@@ -12,7 +12,6 @@ import { type BoardCard, type BoardHandCard, type StackView } from "./boardTypes
 import { anchors, paced, type AnchorId } from "../motion/motion";
 import { geometry } from "./geometry";
 import type { TileMove } from "./boardData";
-import { COUNTER_MS, counterPose } from "../motion/graves";
 import { AbilityPaying } from "../casting/AbilityPaying";
 import {
   ABILITY_PAY_SCALE,
@@ -248,17 +247,6 @@ describe("resolved: the same card lifts, then glides solid into the graveyard", 
     // The next board, nothing leaving: no wait.
     view.rerender(draw([], { stack: [bolt] }));
     expect(slotOf(view.container, bolt.id).style.transitionDelay).toBe("");
-  });
-});
-
-describe("countered: the ash card is seen all the way into its owner's graveyard", () => {
-  it("its last pose is still drawn (no fade-out just before the tile)", () => {
-    const from = { x: 0, y: 0, s: 3, r: 0, o: 1 };
-    const to = { x: 100, y: 400, s: 0.5, r: 0, o: 1 };
-    const end = counterPose(COUNTER_MS, from, to, g.cardH);
-    expect(end.o).toBeCloseTo(0.75);
-    const late = counterPose(COUNTER_MS * 0.97, from, to, g.cardH);
-    expect(late.o).toBeCloseTo(0.75);
   });
 });
 

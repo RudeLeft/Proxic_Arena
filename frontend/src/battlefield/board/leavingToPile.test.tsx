@@ -529,13 +529,9 @@ describe("countered and did-nothing spells: counted once, as they land, where th
       for (const t of [lands + 1, 5000]) expect(tileAt(c, "viewer:graveyard", t)).toEqual(["1"]);
     });
 
-  it("a countered spell sent to exile flies there, and that number waits", () => {
+  it("a countered spell sent to exile: that number waits until its last sparks are there", () => {
     const c = resolves("viewer:exile", { countered: true });
-    const ghost = ghostOf(c, "stack:22");
-    const end = endCentre(ghost);
-    const exile = where["viewer:exile"];
-    expect(Math.hypot(end.x - exile.x, end.y - exile.y)).toBeLessThan(2);
-    const lands = landsOf(ghost);
+    const lands = landsOf(ghostOf(c, "stack:22"));
     expect(tileAt(c, "viewer:exile", lands - 50)).toEqual(["0"]);
     expect(tileAt(c, "viewer:exile", lands + 1)).toEqual(["1"]);
     expect(tileAt(c, "viewer:graveyard", lands + 1)).toEqual(["0"]);

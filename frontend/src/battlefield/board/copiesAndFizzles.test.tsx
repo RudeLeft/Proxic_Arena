@@ -19,13 +19,12 @@ import {
   COPY_GHOST_MS,
   COPY_GHOST_OPACITY,
   COPY_MARK_AT,
-  FIZZLE_GREY_AT,
-  FIZZLE_MS,
   NO_HELD,
   PEEL_IN_MS,
   PEEL_IN_OPACITY,
   nextHeld,
 } from "./copies";
+import { FIZZLE_BURN_AT, FIZZLE_MS, GO_OUT_MS } from "../motion/spellFire";
 import type { Snapshot, SnapshotReveal } from "../../match/board";
 import { EMPTY_MATCH, reduceMatch } from "../../match/state";
 import { boardFromSnapshot } from "./fromSnapshot";
@@ -492,30 +491,34 @@ describe("Bolt at the Bears, Unsummoned: the held spot, nothing found, smoke", (
     expect(held.closest(".bf-slot")!.querySelector("button")).toBeNull();
   });
 
-  it("the Bolt fizzles: its beam reaches the held spot, finds nothing, smoke -- then the gap closes", () => {
+  it("the Bolt fizzles: the corners let go of the held spot, it burns up -- then the gap closes", () => {
     const view = render(draw([merfolk, bears, wizard], { stack: [aimed] }));
     view.rerender(draw([merfolk, wizard], { stack: [blind], returns: back }));
     const wasWizard = slotOf(view.container, wizard.id).style.transform;
     calls.length = 0;
     view.rerender(draw([merfolk, wizard], { stack: [], fizzled: new Set(["card:29"]) }));
-    // The beam and the ring that finds nothing, at the held spot.
-    const fizzle = view.container.querySelector<SVGElement>('[data-fizzle-of="card:29"]')!;
-    expect(fizzle).toBeTruthy();
-    const ring = fizzle.querySelector("circle")!;
+    // 4 corners round the held spot let go of it.
+    const fire = view.container.querySelector<HTMLElement>('[data-fire-of="card:29"]')!;
+    expect(fire.dataset["fire"]).toBe("fizzled");
     const heldSlot = view.container
       .querySelector<HTMLElement>(`[data-held="${bears.id}"]`)!
       .closest(".bf-slot") as HTMLElement;
     const spot = restCentre(heldSlot);
-    expect(Math.abs(Number(ring.getAttribute("cx")) - spot.x)).toBeLessThan(2);
-    // The Bolt: grey, see-through, smoke, then to Alice's graveyard.
+    const corners = [...fire.querySelectorAll("svg")];
+    expect(corners.length).toBe(4);
+    const middles = corners.map((c) => parseFloat(c.style.left) + parseFloat(c.style.width) / 2);
+    expect(Math.abs((Math.min(...middles) + Math.max(...middles)) / 2 - spot.x)).toBeLessThan(2);
+    expect(corners.every((c) => runOf(c)!.frames.at(-1)!.opacity === 0)).toBe(true);
+    // The Bolt goes grey where it is, then burns away there.
     const ghost = ghostsOf(view.container, aimed.id)[0]!;
     expect(ghost.dataset.fizzled).toBe("true");
-    expect(ghost.querySelectorAll(".bf-mote-smoke").length).toBeGreaterThan(0);
     const run = runOf(ghost)!;
     expect(Number(run.options.duration)).toBe(FIZZLE_MS);
-    expect(String(frameAt(run, FIZZLE_GREY_AT + 700).filter)).toMatch(/grayscale/);
-    const last = centre(String(run.frames.at(-1)!.transform), ghost.style.transformOrigin);
-    expect(near(last, where["viewer:graveyard"], 3)).toBe(true);
+    expect(String(frameAt(run, GO_OUT_MS).filter)).toMatch(/grayscale\(0\.85/);
+    expect(run.frames.at(-1)!.transform).toBe(run.frames[0]!.transform);
+    const burn = runOf(ghost.querySelector(".bf-card")!)!;
+    expect(burn.frames[1]!.offset! * FIZZLE_MS).toBeGreaterThan(FIZZLE_BURN_AT);
+    expect(burn.frames.at(-1)!["maskPosition"]).toBe("100% 100%");
     // Still held while the fizzle plays: the Wizard waits.
     expect(slotOf(view.container, wizard.id).style.transform).toBe(wasWizard);
     // The outline breaks up; when it has, the spot goes and the Wizard glides over.
