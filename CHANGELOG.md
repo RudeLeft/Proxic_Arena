@@ -4,6 +4,16 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.163.0 — 2027-01-01
+
+- **Countered spells burn away.** The card slides out beside the stack, a spell circle in the countering card's color lands on it, and fire eats it from the middle out. Its sparks fly to the graveyard.
+- **A spell with nothing left to hit** loses its magic: grey corners fall where the target was, and the card burns from its edges.
+- **Cards that are not in your deck show their real picture.** A card made during the game, or one whose picture your deck didn't bring, wears Arena's own picture of it. If Arena has none, it gets a finished plaque with its name and words.
+- **Short lists show the cards.** The Duke of Midrange and Garth One-Eye lay their cards side by side. Point at one to read it, and 1 click casts it.
+- **See a card before you name it.** With Pithing Needle, point at a name in the list and the whole card appears beside the window.
+- **See what was named.** Point at Pithing Needle on the battlefield and the named card stands beside it. A chosen type or color is written under the card, such as "Chosen: Angel".
+- **Smaller fixes.** A question about a card with no picture shows its plaque, the number banner in a window hangs on the picture, and cancelling a free copy says "Don't cast it".
+
 ## 1.162.0 — 2027-01-01
 
 - **New attack arrow.** A curved steel blade with an orange middle. Several attackers join into 1 blade, and it is blue while you choose blockers.
