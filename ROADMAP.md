@@ -34,7 +34,7 @@ history under the Git tags `with-old-papers` and `phase-15-papers`.
 | New arrows, lines and number mark: a steel blade, gold corners, chains, a gold ribbon and a banner | Out in 1.162.0: `docs/features/0319-arrows-lines-and-number-mark.md` (Decision 206, Canvas 123) |
 | A countered spell burns away, and a spell whose target is gone loses its magic | Out in 1.163.0: `docs/features/0320-countered-spells-burn-away.md` (Decision 207, Canvas 124) |
 | Cards that are not in your deck: their real pictures, short lists, naming a card | Out in 1.163.0: `docs/features/0321-cards-not-in-your-deck.md` (Decision 208, Canvas 125) |
-| A new reading font, Source Serif 4, in place of Inter | Built, waits for a release: `docs/features/0322-a-new-reading-font.md` (Decision 209, Canvas 126) |
+| A new reading font, Source Serif 4, in place of Inter | Out in 1.164.0: `docs/features/0322-a-new-reading-font.md` (Decision 209, Canvas 126) |
 | Two-Headed Giant | Planned (owner, 2026-10-17; not scoped) |
 | Planechase: a planar deck (173 planes and phenomena) beside the library, and the planar die | Planned (owner, 2026-12-16, Decision 88; a possible later mode, not scoped) |
 | Ante: an optional "play for ante" table setting so the about 9 ante cards (Jeweled Bird, Contract from Below) do something. What happens to a lost card of an uploaded deck is decided when it is scoped | Planned (owner, 2026-12-17, Decision 93; a possible later option, not scoped) |

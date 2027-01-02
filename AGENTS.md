@@ -39,7 +39,7 @@ git-ignored `local/notes/`.
 
 **No phase is active.** Phase 15 (the full audit, refactor and security review) is COMPLETE: accepted by the owner
 2026-12-29 (Decision 190), version 1.154.1. Commander for 2 players (spec 0310) came in
-1.155.0. A computer opponent (spec 0311, Decision 195) is offered from 1.156.0; 12 improvements to how a game plays and looks came in 1.158.0 (spec 0313, Decision 198), and what 100 games showed in 1.159.0 and 1.160.0 (spec 0314). Commander for 3 and 4 (spec 0312), 4 things the owner saw while playing (spec 0315) and one way to close things (spec 0316) came in 1.161.0. What 500 games showed (spec 0317), new attack and block emblems (spec 0318) and new arrows and lines (spec 0319) came in 1.162.0. Countered spells that burn away (spec 0320) and real pictures for cards in no deck (spec 0321) came in 1.163.0. **Phase 14 (sound effects)** starts when the owner says so.
+1.155.0. A computer opponent (spec 0311, Decision 195) is offered from 1.156.0; 12 improvements to how a game plays and looks came in 1.158.0 (spec 0313, Decision 198), and what 100 games showed in 1.159.0 and 1.160.0 (spec 0314). Commander for 3 and 4 (spec 0312), 4 things the owner saw while playing (spec 0315) and one way to close things (spec 0316) came in 1.161.0. What 500 games showed (spec 0317), new attack and block emblems (spec 0318) and new arrows and lines (spec 0319) came in 1.162.0. Countered spells that burn away (spec 0320) and real pictures for cards in no deck (spec 0321) came in 1.163.0. The reading font is Source Serif 4 from 1.164.0 (spec 0322). **Phase 14 (sound effects)** starts when the owner says so.
 Phases 0 to 13 and 15 are finished (`ROADMAP.md` "Finished phases"). The automatic jump tests keep running on every
 change.
 

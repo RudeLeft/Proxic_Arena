@@ -1,6 +1,6 @@
 # 0322 — A new reading font
 
-**Status:** **Approved by the owner 2027-01-01 (by prompt)**: Canvas 126. Built; not released.
+**Status:** **Approved by the owner 2027-01-01 (by prompt)**: Canvas 126. Built; released in 1.164.0.
 **Owner decision:** Decision 209.
 
 ## What the player sees
