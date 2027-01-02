@@ -392,6 +392,7 @@ Per entry:
   `artOwner?` as on a card.
 - `group?` — on a copy put onto the stack, the batch it was made in (`copies:N`: storm's four, Fork's one). Stable while it
   lasts. `copyingId?` — the id it had in `copying` on its way.
+- `counters?` — true on a spell that counters a spell or an ability, as Forge says
 - `splitSecond?`, `cantBeCountered?` — true on a spell with split second, or one Forge says no counterspell can counter
   (Abrupt Decay). Only on a spell this viewer may identify.
 - `ward?` — true on a ward trigger, from Forge's keyword origin, never its words.

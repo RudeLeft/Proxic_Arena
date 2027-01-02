@@ -9,6 +9,8 @@ import crown from "../../assets/deck-icons/crown.webp";
 import type { CommanderPlace, SnapshotCommander } from "../../match/board";
 import { counted } from "../../base/words";
 import { FitName } from "../../ui/FitName";
+import { PICTURE_XS, inRail } from "../../ui/pictureSizes";
+import { Face, usePeople } from "../board/people";
 import { ManaCost } from "../card/ManaCost";
 import { useDealt } from "../motion/lifeTicks";
 import type { Side } from "../board/sizes";
@@ -33,7 +35,38 @@ export const AWAY: Record<Exclude<CommanderPlace, "command">, string> = {
 /** The combat damage it dealt each player, each blow counted as it lands. */
 function Damage({ of, who }: { of: SnapshotCommander; who: Pick<Who, "names" | "viewer"> }) {
   const landed = useDealt(of.card.id, of.damage).filter((d) => d.dealt > 0);
+  const people = usePeople();
   if (landed.length === 0) return <span className="gs-command-none">No damage</span>;
+  if (people)
+    return (
+      <span className={`gs-command-hits${landed.length > 2 ? " gs-command-hits-many" : ""}`}>
+        {landed.map(({ seat, dealt }) => {
+          const hit = people[seat];
+          const of = `${dealt} of ${LETHAL}`;
+          return (
+            <span
+              key={seat}
+              className={`gs-command-hit ${hit?.look ?? ""}${dealt >= DANGER ? " gs-command-danger" : ""}`}
+              {...noteAttrs(seat === who.viewer ? "You" : (hit?.name ?? ""), of)}
+            >
+              {seat === who.viewer ? (
+                <b className="gs-command-you">You</b>
+              ) : (
+                <Face
+                  avatar={hit?.avatar ?? null}
+                  art={hit?.art ?? null}
+                  size={inRail(PICTURE_XS)}
+                />
+              )}
+              <span>{landed.length > 2 ? dealt : of}</span>
+              <span className="gs-command-bar">
+                <i style={{ width: `${Math.min(100, (100 * dealt) / LETHAL)}%` }} />
+              </span>
+            </span>
+          );
+        })}
+      </span>
+    );
   return landed.map(({ seat, dealt }) => (
     <span key={seat} className={`gs-command-hit${dealt >= DANGER ? " gs-command-danger" : ""}`}>
       <FitName

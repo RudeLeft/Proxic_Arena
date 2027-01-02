@@ -9,7 +9,7 @@ its number and title, who decided, when and how (by prompt, in chat), the owner'
 canvas it answered (`CANVAS_INDEX.md`, beside this file). A decision approves only what it says; building it still
 needs an approved spec (AGENTS "Current work").
 
-**Next free numbers:** Decision 210; Canvas 127 (`docs/decisions/CANVAS_INDEX.md`); spec 0323.
+**Next free numbers:** Decision 212; Canvas 128 (`docs/decisions/CANVAS_INDEX.md`); spec 0325.
 
 **Replaced since.** A decision is never rewritten, so an older one can still say what no longer holds:
 
@@ -1278,3 +1278,31 @@ ui font, like a system font." By prompt (Canvas 126, 6 fonts on real screens): *
 
 Everything read, counted or typed is Source Serif 4; Beleren stays for names. Sizes, weights and capitals of Decision 165 stay. The owner
 also approved the font files by name: the 4 small-text files and the license from the maker's page.
+
+## Decision 210 — Who is playing, in a game for 3 or 4
+
+**Owner, 2027-01-01:** "I noticed while player its kind of hard to track who's playing what card and who is playing". After 400 Commander
+games, by prompts on Canvas 127. Spec 0323. All of it is for games with 3 or 4 players; a game for 2 does not change, but for the small
+faults.
+
+1. "Option A, but lets give them random names as well": each opponent keeps 1 color all game and shows a face (a computer its commander's,
+   a person their portrait; you stay gold). The computers' names are short and drawn at random for each game, never 2 alike and never a
+   name of somebody at the table.
+2. "A and C. make sure it doesn't conflict/collide with other elements": a banner with face, name and what they do above the big card,
+   and the player's plate lights up in its own column.
+3. Their side of the table lights up in their color, with a banner as a turn begins.
+4. A fight between 2 others meets in the middle: each blocked attacker its own fight, everything not blocked hits together with 1 total,
+   equal tokens as 1 card with a count, 8 seconds at most, a click skips.
+5. A report that is not about you folds away after 6 seconds, in place of staying (Decisions 63 and 204 hold for the rest).
+6. Commander damage: faces and bars in the players' colors.
+7. All 10 small faults of the canvas.
+
+## Decision 211 — The Deck Builder's card list is there before you are
+
+Owner, 2027-01-01, by prompt, to their question "is there a way to speed up or cache the filters or something in the deck builder so users
+dont have to wait": "Yes, all 4 (Recommended)", built after spec 0323:
+
+1. The server prepares the search file right after a card update or a restart, and keeps it on disk.
+2. The browser fetches it in the background once a player has signed in.
+3. A daily update that changed no card changes nobody's file.
+4. The filters stay ready when the page is left and opened again.

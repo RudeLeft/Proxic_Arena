@@ -208,6 +208,8 @@ export interface StackView {
   aiming?: boolean;
   /** Split second: the gold stopwatch square; the stack locks while it is there. */
   splitSecond?: boolean;
+  /** It counters a spell or an ability. */
+  counters?: boolean;
   /** Can't be countered: the gold seal square. */
   cantBeCountered?: boolean;
   /** A ward trigger: the warded creature (it flares and rings as this rises). */
@@ -411,7 +413,7 @@ export interface BoardProps {
    * landed): the response countdown starts only once it is not.
    */
   onFrontArriving?: ((arriving: boolean) => void) | undefined;
-  /** The attacks of this damage wave have been shown to their end (the game waits for it). */
+  /** The attacks of this damage wave have been shown to their end (the game waits for it); none: it does not wait for this viewer. */
   onFightsSeen?: ((wave: string) => void) | undefined;
   /**
    * The game is paused ([held]: a resting ring stops,
@@ -559,6 +561,8 @@ export interface BoardProps {
    * under the gear, the chat and the close-ups.
    */
   state?: ReactNode;
+  /** Whose turn begins, in a game of 3 or 4: among the cards, so under the stack and the windows. */
+  turnBanner?: ReactNode;
   /** Things drawn beside an object (the action pop-up), given where each
    * object is now. */
   overlay?: (at: (objectId: string) => Box | null, geometry: Geometry) => ReactNode;

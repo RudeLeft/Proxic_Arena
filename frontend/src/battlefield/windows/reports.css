@@ -44,6 +44,8 @@
   color: var(--c-grey-82);
 }
 .gs-reveal-said {
+  /* A vote: a line for each voter. */
+  white-space: pre-line;
   font-size: var(--pa-size-lg);
   color: var(--c-sand-91);
   max-width: 60ch;
@@ -118,11 +120,13 @@
   box-shadow: var(--shadow-reveal-mark-won);
 }
 .gs-reveal-name {
+  display: -webkit-box;
   max-width: 100%;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-size: var(--pa-size-md);
+  text-align: center;
   color: var(--c-slate-81);
 }
 /* A sacrifice window's first line: what the players before you
@@ -271,12 +275,13 @@
 }
 .gs-win-tile-name {
   overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-size: var(--pa-size-md);
   font-weight: var(--weight-600);
   color: var(--c-grey-92);
   text-align: center;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 .gs-win-tile-caption {
   font-size: var(--pa-size-md);

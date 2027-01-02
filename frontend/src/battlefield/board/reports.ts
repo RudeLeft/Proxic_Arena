@@ -103,7 +103,8 @@ export function saidWithoutWho(
   card: string | null | undefined,
 ): string {
   const text = said ?? "";
-  if (!text || !who) return text;
+  // A vote: a line for each voter, every one with its name.
+  if (!text || !who || text.includes("\n")) return text;
   const whose = who === "You" ? "Your " : `${who}'s `;
   if (card) {
     if (text.startsWith(`${whose}copy of ${card} `)) return `The ${text.slice(whose.length)}`;

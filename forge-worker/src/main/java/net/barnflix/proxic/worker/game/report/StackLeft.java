@@ -43,14 +43,21 @@ public final class StackLeft {
      * it ends the turn, else null (it left some other way: told by nothing).
      */
     public static String why(SpellAbility resolving) {
-        boolean counters = false;
         boolean ends = false;
         for (SpellAbility part = resolving; part != null; part = part.getSubAbility()) {
-            ApiType api = part.getApi();
-            counters |= api == ApiType.Counter;
-            ends |= api == ApiType.EndTurn;
+            ends |= part.getApi() == ApiType.EndTurn;
         }
-        return ends ? "ended" : counters ? "countered" : null;
+        return ends ? "ended" : counters(resolving) ? "countered" : null;
+    }
+
+    /** A part of [ability] counters a spell or an ability. */
+    public static boolean counters(SpellAbility ability) {
+        for (SpellAbility part = ability; part != null; part = part.getSubAbility()) {
+            if (part.getApi() == ApiType.Counter) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The round's entries as the snapshot says them, those in [told] only (a board showed them). */

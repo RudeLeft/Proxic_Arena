@@ -3,7 +3,7 @@
 import { useKeyOwner } from "./keys";
 import { ENTER_ORDER, ESCAPE_ORDER } from "../look/layers";
 import { ReportButton, type ReportGame } from "../../report/ReportDialog";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { OwnVoiceMode } from "../../lobby/voice";
 import { noteAttrs } from "../sigils/ControlNote";
 import { andList } from "../../base/words";
@@ -94,6 +94,7 @@ export function EndAsk({
 
 export function GameMenu({
   chatSlot,
+  after = null,
   match,
   report,
   live,
@@ -120,6 +121,8 @@ export function GameMenu({
   onBigger: (on: boolean) => void;
   /** Where GameChat draws its button. */
   chatSlot: (at: HTMLElement | null) => void;
+  /** After Chat & Log: the reports folded away, in a game of 3 or 4. */
+  after?: ReactNode;
   match: MatchView;
   /** What a report from here knows about the game. */
   report: ReportGame | undefined;
@@ -304,6 +307,7 @@ export function GameMenu({
           )}
         </span>
         <span ref={chatSlot} />
+        {after}
       </div>
     </div>
   );

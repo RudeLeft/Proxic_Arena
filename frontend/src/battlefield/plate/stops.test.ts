@@ -301,6 +301,16 @@ describe("waitingLine", () => {
     });
   });
 
+  it("never names a player who is out: the move is whoever's has it now", () => {
+    const players = [
+      { seat: 1, name: "Dana", out: "conceded" },
+      { seat: 2, name: "Cinder" },
+    ];
+    const left = { ...table(2), players } as unknown as Snapshot;
+    expect(waitingLine(left, 1, { seat: null }, 1, false).word).toBe("Cinder's move");
+    expect(waitingLine(left, -1, { seat: 1 }, 1, false).word).toBe("Cinder's move");
+  });
+
   it("names the seat the server says is asked, not the one with priority", () => {
     // Priority says seat 2; the server says seat 1 is deciding.
     expect(waitingLine(table(2), 2, { seat: 1 }, 1, false)).toEqual({

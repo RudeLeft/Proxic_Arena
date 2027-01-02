@@ -36,6 +36,12 @@
   --c-theirs-text-rgb: 244 120 112;
   --c-theirs-ring: #e8605a;
   --c-theirs-ring-rgb: 232 96 90;
+  --c-player-1: #35cdb9;
+  --c-player-1-rgb: 53 205 185;
+  --c-player-2: #b287ff;
+  --c-player-2-rgb: 178 135 255;
+  --c-player-3: #ff73a6;
+  --c-player-3-rgb: 255 115 166;
   --c-lose: #6a2aa8;
   --c-lose-rgb: 106 42 168;
   --c-lose-text: #b48ae6;

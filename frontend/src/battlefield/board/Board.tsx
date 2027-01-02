@@ -42,7 +42,7 @@ import { type CompanionSides, withCompanions } from "./companion";
 import { NextLabel } from "./NextLabel";
 import type { PayPip } from "../casting/manaBalls";
 import { abilityPayBox, chooseUnderStack, circlesCover } from "../casting/stepAside";
-import { type Named, nextSaid, type Speaker } from "./stackRead";
+import { type Named, nextSaid, outOfSight, type Speaker } from "./stackRead";
 import { AbilityPaying } from "../casting/AbilityPaying";
 import { PAY_LINGER_MS, PAY_RISE_FRESH_MS } from "../casting/leaving";
 import { inCombat } from "./membership";
@@ -245,6 +245,8 @@ import { playSizes } from "../motion/playSizes";
 import { playGoneMarks } from "../motion/playGoneMarks";
 import { tethersOf, lineViews, tetherViews } from "../casting/lineViews";
 import { fanViews } from "./fanViews";
+import { usePeople } from "./people";
+import { othersFight, stageMarks } from "../motion/fightStage";
 import { stackViews } from "./stackViews";
 import { effectViews, fusionViews } from "../motion/effectViews";
 
@@ -337,6 +339,7 @@ export function Board({
   rail,
   top,
   state,
+  turnBanner,
   overlay,
   castCover = null,
   landingOnStack = null,
@@ -417,6 +420,7 @@ export function Board({
   /** Survivors already shown in a fight (their dome played with the blow). */
   const fightSurvivors = useRef(new Set<string>());
   /** The fights' marks, the clock they all run on, and the dead's part in them. */
+  const people = usePeople();
   const [marks, setMarks] = useState<FightMark[]>([]);
   /** Each card's marks just ended, shrinking away. */
   const [goneMarks, setGoneMarks] = useState<ReadonlyMap<string, readonly GoneMark[]>>(
@@ -1437,6 +1441,17 @@ export function Board({
       setEffects,
       timers,
       spellHits,
+      others: (wave, item) =>
+        othersFight({
+          wave,
+          g: result.geometry,
+          me: viewerName ? null : viewerSeat,
+          // The game goes on meanwhile for somebody it does not wait for.
+          beside: (stack?.length ?? 0) > 0 || !onFightsSeen,
+          cardOf: (id) => previous.current?.cards.get(id) ?? byId.get(id),
+          alive: (id) => byId.has(id),
+          item,
+        }),
     });
     // The game waits until an attack has been shown: told as its clock ends (`onShown`), or at once
     // when there is nothing to play.
@@ -1778,6 +1793,16 @@ export function Board({
       viewerSeat,
       lifeOf,
       setMarks,
+      stage: plan.stage
+        ? stageMarks(plan, hold, people, (id) => {
+            const before = previous.current;
+            const card = before?.cards.get(id) ?? byId.get(id);
+            const drawn =
+              before?.drawn.get(before.itemOf.get(id) ?? id) ??
+              items.find((i) => i.ids.includes(id))?.drawn;
+            return card && drawn ? { drawn, seat: card.seat } : null;
+          })
+        : null,
     });
   }
 
@@ -3054,15 +3079,17 @@ export function Board({
     const beside = (stack ?? []).findIndex(
       (_, i) => places.place[i] === place && !places.covered[i],
     );
-    const acts = (stack ?? [])
-      .filter((_, i) => places.covered[i] && places.place[i]! > 0 === (side === "above"))
-      .map((s) => act([s.id]));
+    const out = (stack ?? []).filter(
+      (_, i) => places.covered[i] && places.place[i]! > 0 === (side === "above"),
+    );
+    const acts = out.map((s) => act([s.id]));
     const box = spot[beside];
     return box
       ? [
           {
             side,
             count,
+            words: outOfSight(side, out, castingId !== null),
             at: stackMarkAt(
               box,
               g,
@@ -3223,6 +3250,14 @@ export function Board({
         {/* What resolves next, under the act button. */}
         {landed[0] && <NextLabel {...nextSaid(landed[0], nameOfTarget, speaker)} />}
       </aside>
+      {turnBanner && (
+        <div
+          className="bf-turn-banner"
+          style={{ width: g.play.w, ["--rail-scale" as string]: String(g.height / 900) }}
+        >
+          {turnBanner}
+        </div>
+      )}
       {top && (
         <div
           className="bf-top"
@@ -3402,6 +3437,7 @@ export function Board({
             );
           })()}
         {stackViews({
+          people,
           stack,
           spot,
           copying,
@@ -3455,7 +3491,7 @@ export function Board({
             <svg viewBox="0 0 10 8">
               <path d={m.side === "above" ? "M5 0.5 L9.6 7.5 H0.4 Z" : "M5 7.5 L9.6 0.5 H0.4 Z"} />
             </svg>
-            {m.count} more
+            {m.words}
           </button>
         ))}
         {/* An attacked player's life circle glows, with

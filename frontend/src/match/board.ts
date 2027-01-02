@@ -604,6 +604,8 @@ export interface StackEntry {
   aiming?: boolean | undefined;
   /** A split-second spell (nobody may answer while it is on the stack). */
   splitSecond?: boolean | undefined;
+  /** It counters a spell or an ability. */
+  counters?: boolean | undefined;
   /**
    * The top of the stack resting before it resolves, nobody
    * having been asked about it: the game waits `ms` from this board

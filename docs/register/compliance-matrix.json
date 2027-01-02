@@ -297,6 +297,20 @@
       "spec": "spec 0171"
     },
     {
+      "id": "colour-player",
+      "family": "colours",
+      "meets": "yes",
+      "checked": "2027-01-01",
+      "tests": [
+        "frontend/src/battlefield/look/look.test.ts",
+        "ci/look/check-colours.mjs",
+        "frontend/src/battlefield/board/people.test.tsx"
+      ],
+      "standard": "Standard 2 items 4-6",
+      "decisions": "Decision 210",
+      "spec": "spec 0323"
+    },
+    {
       "id": "colour-lose",
       "family": "colours",
       "meets": "yes",

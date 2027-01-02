@@ -166,7 +166,7 @@ class ReportWordsTest {
                 "Alice chooses Pile 2:\nFact or Fiction\nFact or Fiction"));
         assertEquals("Bob raised the bid to 3 life.",
                 ToldValues.valueWords("Bob", "Mages' Contest", "topped bid with 3 life"));
-        assertEquals("Bob voted for Grizzly Bears. Votes so far: Grizzly Bears, 2 (Alice and Bob).",
+        assertEquals("Bob voted for Grizzly Bears.",
                 ToldValues.valueWords("Bob", "Tivadar's Crusade",
                         "Grizzly Bears (68)\r\nCurrent Votes:{Grizzly Bears (68)=[Alice, Bob]}"));
         assertNull(ToldValues.valueWords("Bob", "Something", "Combat phase"));
@@ -183,6 +183,11 @@ class ReportWordsTest {
         assertEquals("Ancestral Vision is suspended in Alice's exile with 4 time counters",
                 EngineWords.revealTitle("Ancestral Vision is suspended with 4 time counters in ", true, "Alice's",
                         "exile"));
+        assertEquals("Suspended with 4 time counters.",
+                EngineWords.suspendedSaid("Ancestral Vision is suspended with 4 time counters in "));
+        assertEquals("Suspended with 1 time counter.",
+                EngineWords.suspendedSaid("Rift Bolt is suspended with 1 time counters in "));
+        assertNull(EngineWords.suspendedSaid("Transformed cards in "));
         assertEquals("Goblin Ringleader revealed cards from your library",
                 EngineWords.revealTitle("Goblin Ringleader - Revealing cards from ", true, "your", "library"));
         // Our verb, "chose" (the owner's choice: never "pick").

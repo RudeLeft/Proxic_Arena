@@ -79,12 +79,15 @@ export function CastingCard({
   going = false,
   leave = null,
   edge = "mine",
+  look,
 }: {
   /**
    * The owner's choice: whose stack edge it wears from its
    * first frame: yours gold, theirs red, the edge it keeps on the stack.
    */
   edge?: Edge;
+  /** Its player's colour instead, in a game of 3 or 4. */
+  look?: string | undefined;
   /**
    * Cast or cancelled, its journey not begun yet (the frame
    * before it is told where to go): drawn exactly as it last was.
@@ -452,7 +455,7 @@ export function CastingCard({
   return (
     <div
       ref={ref}
-      className={`gs-cast gs-cast-${edge}${lies ? " gs-cast-lying" : ""}${see ? " gs-cast-see" : ""}${gliding ? " gs-cast-glide" : ""}${rising ? " gs-cast-rise" : ""}${leave ? " gs-cast-leaving" : ""}`}
+      className={`gs-cast gs-cast-${edge}${look ? ` ${look}` : ""}${lies ? " gs-cast-lying" : ""}${see ? " gs-cast-see" : ""}${gliding ? " gs-cast-glide" : ""}${rising ? " gs-cast-rise" : ""}${leave ? " gs-cast-leaving" : ""}`}
       data-from={theirs ? "theirs" : undefined}
       data-see-through={see ? "true" : undefined}
       data-object-id={card.id}

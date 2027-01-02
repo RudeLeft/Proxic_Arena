@@ -322,5 +322,7 @@ export type Sharing = "land" | "creature";
 export interface WingLaid {
   /** Where a commander stands that is not on the battlefield, or stood there: first, then its partner. */
   leads: Rect[];
+  /** Where each one's words may start: right of what is attached to it. */
+  words: number[];
   lands: { at: Rect; count: number; ready: number } | null;
 }

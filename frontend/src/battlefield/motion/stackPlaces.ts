@@ -3,6 +3,7 @@
 import type { Box, Geometry } from "../board/layoutTypes";
 import { stackLane } from "../board/companion";
 import { type Rect, STUD_AT } from "./arcs";
+import { UI_BASE_HEIGHT } from "../board/uiScale";
 
 // --- the stack, as cards -----------------------------------
 
@@ -66,6 +67,21 @@ export const STACK_PEEK = 0.2;
 /** The least of it that may show when a tall stack has to tighten: the name bar. */
 export const STACK_PEEK_MIN = 0.12;
 
+/**
+ * The banner over the stack's front card in a game of 3 or 4 (StackWho.tsx): its height and
+ * its room to the card, at 1080, and the slim one's when more waits behind that card.
+ */
+export const STACK_WHO = { h: 54, gap: 10, slim: 28 };
+
+/** Which banner has room over the front of [spots]: never over the name of the card behind it. */
+export function stackWhoFits(g: Geometry, spots: readonly Box[]): "full" | "slim" | null {
+  const [front, behind] = spots;
+  if (!g.around || !front) return null;
+  if (!behind) return front.scale >= STACK_READ_SCALE ? "full" : "slim";
+  const free = front.y - behind.y - front.h * STACK_PEEK_MIN * 0.9;
+  return free >= (STACK_WHO.slim * g.height) / UI_BASE_HEIGHT ? "slim" : null;
+}
+
 /** The stack's right edge: the table's, or clear of whoever sits at the right (a game of 3 or 4). */
 export function stackRight(g: Geometry): number {
   const { x, w } = g.wings?.right ? g.halves.opponent : g.play;
@@ -112,7 +128,12 @@ export function stackSpotBoxes(
       ? Math.min(h * STACK_PEEK, Math.max(h * STACK_PEEK_MIN, (room - h) / (shown - 1)))
       : 0;
   const total = h + peek * (shown - 1);
-  const y0 = Math.min(Math.max(g.height / 2 - total / 2, top), bottom - total);
+  // Alone, the front card keeps its banner's room over it.
+  const banner =
+    g.around && count === 1 && scale >= STACK_READ_SCALE
+      ? ((STACK_WHO.h + STACK_WHO.gap) * g.height) / UI_BASE_HEIGHT
+      : 0;
+  const y0 = Math.min(Math.max(g.height / 2 - total / 2, top + banner), bottom - total);
   return Array.from({ length: shown }, (_, i) => ({
     x: right - w,
     y: y0 + (shown - 1 - i) * peek,

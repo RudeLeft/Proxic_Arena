@@ -36,9 +36,12 @@ export function CastingFlight({
   fromOffset = null,
   gone = null,
   edge = "mine",
+  look,
 }: {
   /** Whose stack edge it wears (CastingCard's `edge`). */
   edge?: Edge;
+  /** Its player's colour instead, in a game of 3 or 4. */
+  look?: string | undefined;
   /**
    * The owner's choice: where its card went when its spell left
    * before this screen saw it on the stack: its owner's graveyard or exile
@@ -173,7 +176,7 @@ export function CastingFlight({
   return (
     <div
       ref={ref}
-      className={`gs-cast gs-cast-${edge} gs-cast-leaving`}
+      className={`gs-cast gs-cast-${edge}${look ? ` ${look}` : ""} gs-cast-leaving`}
       data-card={card.id}
       data-going={back ? "back" : undefined}
       data-from-aside={fromOffset ? "true" : undefined}

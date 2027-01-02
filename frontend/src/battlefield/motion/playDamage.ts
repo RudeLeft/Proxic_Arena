@@ -44,6 +44,7 @@ export function playDamage({
   setEffects,
   timers,
   spellHits,
+  others,
 }: {
   result: Layout;
   damage: DamageWave;
@@ -97,6 +98,8 @@ export function playDamage({
     landed: Map<string, number>;
     at: number;
   } | null>;
+  /** A combat of two others in a game of 3 or 4, planned in the middle; null: any other. */
+  others: ((wave: DamageWave, item: (id: string) => string) => FightPlan | null) | null;
 }) {
   wave.current = { key: damage.key };
   // The first board drawn (a refresh, a spectator joining)
@@ -121,7 +124,8 @@ export function playDamage({
   const plan =
     still || !(damage.combat || damage.fight)
       ? null
-      : planFights({
+      : (others?.(damage, (id) => before.itemOf.get(id) ?? positions.get(id)?.item ?? id) ??
+        planFights({
           wave: damage,
           at: standOf,
           life: lifeOf,
@@ -130,7 +134,7 @@ export function playDamage({
           poison: (seat) => poisonPoint(ref.current, seat, lifeOf(seat)),
           poisonR: (POISON_R * g.height) / 900,
           viewerSeat,
-        });
+        }));
   // A fight or bite spell's fight starts once the spell's
   // spark has reached the fighters (it resolved on this board).
   const hold = damage.fight ? Math.max(holdLeft(), RESOLVE_MS) : holdLeft();

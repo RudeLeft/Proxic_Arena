@@ -75,6 +75,19 @@ describe("the strips at the sides", () => {
     expect(a.y + a.h).toBeLessThanOrEqual(b.y);
   });
 
+  it("the words beside a commander start right of what it wears", () => {
+    const lead = card(4);
+    const worn = [card(4, { attachedTo: lead.id }), card(4, { attachedTo: lead.id })];
+    const words = (cards: LayoutCard[]) => {
+      const out = table(cards, { leads: { [lead.id]: 4 } });
+      const right = (id: string) => out.boxes.get(id)!.x + out.boxes.get(id)!.w;
+      const start = out.wings!.right!.words[0]!;
+      for (const c of cards) expect(start).toBeGreaterThan(right(c.id));
+      return start;
+    };
+    expect(words([lead, ...worn])).toBeGreaterThan(words([lead]));
+  });
+
   it("a game for 2 has none, and the whole table", () => {
     const out = table([], { around: undefined });
     expect(out.geometry.wings).toBeUndefined();

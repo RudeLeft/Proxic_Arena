@@ -308,7 +308,10 @@ export function waitingLine(
   }
   // Nobody, but only for a moment: questions follow each other in
   // milliseconds, so the line stays on whoever was last asked.
-  const seat = asking.seat ?? lastAsked;
+  const asked = asking.seat ?? lastAsked;
+  // Never on a player who is out: then it is the move of who has it now.
+  const gone = board.players.some((p) => p.seat === asked && p.out);
+  const seat = gone ? (board.prioritySeat ?? board.activeSeat) : asked;
   if (seat === null || seat === mySeat) return moment;
   return movesLine(
     board,

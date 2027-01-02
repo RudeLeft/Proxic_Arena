@@ -919,6 +919,7 @@ describe("concede", () => {
     const sent = reduceMatch(EMPTY_MATCH, { type: "CONCEDE_ACCEPTED" });
     expect(sent.concession).toBe("SENT");
     expect(concessionText(sent.concession)).toBe("You conceded. Ending the game…");
+    expect(concessionText(sent.concession, true)).toBe("You conceded. The others play on.");
 
     const early = reduceMatch(EMPTY_MATCH, { type: "CONCEDE_REFUSED", reason: "NOT_STARTED" });
     expect(early.concession).toBe("NOT_STARTED");

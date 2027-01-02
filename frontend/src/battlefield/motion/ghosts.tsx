@@ -1,6 +1,6 @@
 // The cards and marks still drawn after they are gone, and the marks a hit leaves.
 
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { COLOUR } from "../look/colours";
 import { O, T } from "../look/lookValues";
 import type { Box } from "../board/layoutTypes";
@@ -316,7 +316,9 @@ export interface FightMark {
     // Regeneration's green shield, a shield counter's silver one, ward's ring.
     | "regenshield"
     | "silvershield"
-    | "wardring";
+    | "wardring"
+    // Two others' combat in the middle: a card, a face or a name.
+    | "stage";
   /** A crack drawn across a card's box (stretched), not a shield's. */
   card?: boolean;
   /** What a spell's hit landed on, for the browser checks (as the burst's was). */
@@ -341,6 +343,8 @@ export interface FightMark {
   tone?: "grey" | "gold" | "green" | "silver";
   /** A flying held tab: its card as the viewer may know it, and its picture's address. */
   heldTab?: { name: string; known: boolean; src: string | null };
+  /** What stands in the middle. */
+  drawn?: ReactNode;
   /** An umbra's shield: the umbra's picture inside it. */
   src?: string | null;
   /** The card this mark draws on its way (the jump check follows it). */

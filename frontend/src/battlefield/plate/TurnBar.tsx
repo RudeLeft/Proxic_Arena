@@ -7,6 +7,7 @@ import { useFit } from "../../ui/FitName";
 import { noteAttrs } from "../sigils/ControlNote";
 import { capitalNumber } from "../../base/words";
 import type { Snapshot } from "../../match/board";
+import { usePeople } from "../board/people";
 import { sameProps } from "../board/sameProps";
 import { paced } from "../motion/motion";
 import { cardOf } from "../windows/windowParts";
@@ -113,6 +114,7 @@ function TurnBarView({
   /** Who, by name: pointing at the count lists them. */
   watchers?: readonly string[];
 }) {
+  const turnOf = usePeople()?.[board.activeSeat];
   const target = STEPS.findIndex((step) => step.phases.includes(board.phase));
   // The watching list is a pop-out (PopOut.tsx) placed from the
   // turn's rectangle, opened by pointing at (or focusing) the pill.
@@ -206,7 +208,10 @@ function TurnBarView({
     <div className={`gs-ladder${shown.dim ? " gs-ladder-dim" : ""}`}>
       <div className="gs-ladder-head">
         {board.turn > 0 && (
-          <span ref={whoseRef} className={`gs-whose${mine ? " gs-whose-mine" : ""}`}>
+          <span
+            ref={whoseRef}
+            className={`gs-whose${mine ? " gs-whose-mine" : ""}${!mine && turnOf ? ` gs-player-word ${turnOf.look}` : ""}`}
+          >
             {/* The words roll over with the number. */}
             <Rolling value={whose} />
           </span>

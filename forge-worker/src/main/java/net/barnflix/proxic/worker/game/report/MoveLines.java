@@ -245,13 +245,7 @@ public final class MoveLines {
 
     /** What is resolving counters (any part of it says so). */
     private boolean countering() {
-        for (forge.game.spellability.SpellAbility part = log.game.getStack().peekAbility(); part != null;
-                part = part.getSubAbility()) {
-            if (part.getApi() == forge.game.ability.ApiType.Counter) {
-                return true;
-            }
-        }
-        return false;
+        return StackLeft.counters(log.game.getStack().peekAbility());
     }
 
     /**

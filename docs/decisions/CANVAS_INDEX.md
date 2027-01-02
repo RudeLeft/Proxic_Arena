@@ -153,8 +153,9 @@ they are in `local/notes/canvases/`. Phase 15's questions (Canvases 104 and 105,
 | Canvas 124 | v2 | `canvas-124-countered-and-star-card/index.html` | A countered spell, a spell whose target is gone, the small plaque and the number banner in a window | Decision 207: 1 A of round 2, 2 D, 3 A, 4 A |
 | Canvas 125 | v1 | `canvas-125-cards-not-in-your-deck/index.html` | Cards that are not in your deck: pictures, short lists, naming a card | Decision 208: A on 1 to 5, fix all 3 |
 | Canvas 126 | v1 | `canvas-126-reading-font/index.html` | 6 fonts to take the place of Inter, on real screens | Decision 209: D, Source Serif 4 |
+| Canvas 127 | v1 | `canvas-127-who-is-playing/index.html` | After 400 Commander games: who is playing, who played it, whose turn | Decision 210: A of every part, and C with A for who played a card |
 
 *(2026-12-21, a documentation check: rows for Canvases 50-56 added from Decisions 119-124 and the canvas folders; the index had
 stopped at Canvas 49.)*
 
-Next free number: Canvas 127. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.
+Next free number: Canvas 128. Numbers are never reused; a revised canvas is "Canvas N v2" and the old version is kept.

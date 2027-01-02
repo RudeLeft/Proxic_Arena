@@ -1,14 +1,39 @@
 /* The players round the table in a game of 3 or 4 (WingViews.tsx): the strips at the
    sides, their words, and the name of the player across. Places come from wings.ts. */
+/* Whose turn it is, from the far edge of their side to the table's middle. */
+.bf-turn-light {
+  position: absolute;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 70% 100% at 50% 0%,
+    rgb(var(--player-rgb) / 30%),
+    rgb(var(--player-rgb) / 12%) 55%,
+    transparent
+  );
+  animation: bf-turn-light calc(var(--t-900) * var(--pa-pace, 1)) ease-out;
+}
+.bf-turn-light-near {
+  background: radial-gradient(
+    ellipse 70% 100% at 50% 100%,
+    rgb(var(--player-rgb) / 22%),
+    rgb(var(--player-rgb) / 8%) 55%,
+    transparent
+  );
+}
+@keyframes bf-turn-light {
+  from {
+    opacity: 0;
+  }
+}
 .bf-wing-pane {
   position: absolute;
   box-sizing: border-box;
-  border: var(--border-1) solid var(--c-slate-23);
+  border: var(--border-1) solid rgb(var(--player-rgb) / 55%);
   border-radius: var(--radius-12);
   background: linear-gradient(180deg, rgb(var(--c-black-rgb) / 45%), rgb(var(--c-black-rgb) / 25%));
 }
 .bf-wing-active .bf-wing-pane {
-  border-color: var(--c-gold-69);
+  border-color: var(--player);
 }
 .bf-seat-tag {
   position: absolute;
@@ -19,10 +44,10 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0 var(--space-8) 0 var(--space-3);
-  border: var(--border-1) solid var(--c-slate-42);
+  border: var(--border-1) solid rgb(var(--player-rgb) / 55%);
   border-radius: var(--radius-8);
   background: linear-gradient(180deg, var(--c-slate-12), var(--c-slate-7));
-  color: var(--c-slate-96);
+  color: var(--player);
   font-family: var(--pa-card);
   font-size: var(--pa-size-base);
   font-weight: var(--weight-600);
@@ -47,9 +72,9 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* Whose turn it is: gold, as their plate's top edge. */
+/* Whose turn it is. */
 .bf-seat-tag-active {
-  border-color: var(--c-gold-edge);
+  border-color: var(--player);
 }
 button.bf-seat-tag {
   cursor: pointer;

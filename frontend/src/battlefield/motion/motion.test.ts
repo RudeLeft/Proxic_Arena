@@ -824,6 +824,12 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
   "effects.ts": {
     NUMBER_MS: "wait",
   },
+  "fightsMiddle.ts": {
+    MIDDLE_IN_MS: "move",
+    MIDDLE_READ_MS: "wait",
+    MIDDLE_HOLD_MS: "wait",
+    MIDDLE_OUT_MS: "move",
+  },
   "fights.ts": {
     FIGHT_FOCUS_MS: "move",
     FIGHT_REAR_MS: "move",
@@ -945,6 +951,13 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
   },
   "reports.ts": {
     FOLD_MS: "wait",
+  },
+  "foldReports.ts": {
+    REPORT_STANDS_MS: "wait",
+    HELD_MS: "wait",
+  },
+  "useAcross.ts": {
+    TABLE_TURN_MS: "move",
   },
   "restart.ts": {
     RESTART_HOLD_MS: "limit",
@@ -1090,6 +1103,7 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     SHIELD_GLOW_MS: "move",
     ROLL_MS: "move",
     START_BANNER_MS: "wait",
+    TURN_BANNER_MS: "wait",
     SWEEP_MS: "move",
   },
 };

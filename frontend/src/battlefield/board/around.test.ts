@@ -2,10 +2,10 @@
 // @vitest-environment jsdom
 
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { SnapshotPlayer } from "../../match/board";
 import { acrossPlayer, aroundOf, placeOf } from "./around";
-import { useAcross } from "./useAcross";
+import { TABLE_TURN_MS, useAcross } from "./useAcross";
 
 const table = (seat: number, seats: number[], out: number[] = []) => ({
   seat,
@@ -51,6 +51,19 @@ describe("the table turns", () => {
         useAcross(board, choosing),
       { initialProps: { board: turn(1, 2), choosing: false } },
     );
+
+  it("and a question that comes with it waits until the cards lie still", () => {
+    vi.useFakeTimers();
+    const { result, rerender } = play();
+    expect(result.current.settling).toBe(false);
+    rerender({ board: turn(2, 3), choosing: false });
+    expect(result.current.settling).toBe(true);
+    // The question is there now: the wait still ends.
+    rerender({ board: turn(2, 3), choosing: true });
+    act(() => void vi.advanceTimersByTime(TABLE_TURN_MS));
+    expect(result.current.settling).toBe(false);
+    vi.useRealTimers();
+  });
 
   it("to whoever's turn begins, and on your own turn not at all", () => {
     const { result, rerender } = play();

@@ -286,6 +286,13 @@ public final class EngineWords {
     private static final Pattern SUSPENDED = Pattern.compile(
             "^(.+?) is suspended with (\\d+) time counters? in\\s*(.*?)\\s*$");
 
+    /** "Suspended with 1 time counter." for the engine's suspend reveal; null for any other. */
+    public static String suspendedSaid(String message) {
+        Matcher m = SUSPENDED.matcher(message == null ? "" : message.replaceAll("\\s+", " ").trim());
+        return m.matches() ? "Suspended with " + m.group(2) + " time counter" + ("1".equals(m.group(2)) ? "" : "s") + "."
+                : null;
+    }
+
     /** Whether a reveal is the engine's "Transformed cards in" (a card changed in place). */
     public static boolean changedReveal(String message, boolean addSuffix) {
         return addSuffix && message != null && TRANSFORMED.matcher(message.replaceAll("\\s+", " ").trim()).matches();

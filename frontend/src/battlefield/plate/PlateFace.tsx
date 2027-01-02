@@ -4,7 +4,7 @@
 // they have them.
 
 import type { ReactNode } from "react";
-import { Avatar } from "../../ui/avatars";
+import { Face } from "../board/people";
 import { BeltMark } from "../../hall/BeltMark";
 import type { LobbyState } from "../../lobby/state";
 import { avatarOf, holdsBelt, rankOf, type Rank } from "../../lobby/lobbyView";
@@ -16,6 +16,7 @@ const PLACES: Record<Rank, string> = { 1: "1st", 2: "2nd", 3: "3rd", last: "Last
 export function PlateFace({
   lobby,
   userId,
+  art,
   name,
   you,
   dropped,
@@ -23,6 +24,8 @@ export function PlateFace({
   lobby: LobbyState;
   /** Who sits there, once the lobby has said. */
   userId: string | undefined;
+  /** A computer's commander, in a game of 3 or 4. */
+  art: string | null;
   name: string;
   you: boolean;
   /** Their connection is down: the sign on the picture. */
@@ -53,7 +56,7 @@ export function PlateFace({
   return (
     <span className="gs-life-face" {...on("face")}>
       {/* M 56 at 1920x1080, growing with the table. */}
-      <Avatar avatar={avatar} size={inRail(PICTURE_M)} />
+      <Face avatar={avatar} art={art} size={inRail(PICTURE_M)} />
       {dropped && (
         <span className="gs-seat-dropsign">
           <svg viewBox="0 0 24 24">
@@ -65,7 +68,7 @@ export function PlateFace({
         <PlateNote
           anchor={pointed.el}
           of="face"
-          tile={<Avatar avatar={avatar} size={PICTURE_L} />}
+          tile={<Face avatar={avatar} art={art} size={PICTURE_L} />}
           name={name}
           lines={you ? ["That's you"] : []}
           foot={lines.map(([key, picture, words]) => (

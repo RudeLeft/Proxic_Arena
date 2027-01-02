@@ -63,6 +63,11 @@ export const COLOUR = Object.freeze({
   theirs: "#a81c1c",
   theirsText: "#f47870",
   theirsRing: "#e8605a",
+  /** The other players of a game of 3 or 4, one each all game (the owner's choice): none of them
+   *  the red of a target, the orange of an attack or the blue of a block. You are gold. */
+  player1: "#35cdb9",
+  player2: "#b287ff",
+  player3: "#ff73a6",
   /** Dark violet: something you lose (the owner's choice) -- picked to discard or sacrifice, the
    *  Discard act button, an empty library, the lose-group sigil rims. As words on a dark window,
    *  `loseText` (6.5:1 on `window`; at least 4.8:1, look.test.ts). */

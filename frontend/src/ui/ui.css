@@ -90,6 +90,7 @@
 .pa-avatar {
   display: block;
   flex: none;
+  object-fit: cover;
   border-radius: var(--radius-round);
   background: var(--c-slate-15);
 }

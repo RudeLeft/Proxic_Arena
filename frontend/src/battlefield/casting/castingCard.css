@@ -49,6 +49,10 @@
   --gs-cast-edge: var(--c-theirs);
   --gs-cast-glow: var(--c-theirs);
 }
+.gs-cast.pa-player {
+  --gs-cast-edge: var(--player);
+  --gs-cast-glow: var(--player);
+}
 .gs-cast-picture,
 .gs-cast-plain {
   display: block;

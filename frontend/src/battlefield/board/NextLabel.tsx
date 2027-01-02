@@ -15,14 +15,16 @@ import { ManaText } from "../card/ManaCost";
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { andList } from "../../base/words";
 import { noteAttrs } from "../sigils/ControlNote";
+import { usePeople, saidLook } from "./people";
 import { targetText, type NextSaid, type TargetSaid } from "./stackRead";
 
 /** One target: its lead plain, its name in its owner's colour. */
 function Target({ t }: { t: TargetSaid }) {
+  const people = usePeople();
   return (
     <>
       {t.lead}
-      <span className={t.tone ? `bf-said-${t.tone}` : undefined}>{t.text}</span>
+      <span className={saidLook(people, t.seat, t.tone)}>{t.text}</span>
     </>
   );
 }
@@ -54,6 +56,7 @@ function fitOf(n: number, targets: number): { look: "full" | "small"; names: num
 }
 
 export function NextLabel({ name, modes, targets }: NextSaid) {
+  const people = usePeople();
   const self = useRef<HTMLDivElement | null>(null);
   // A mode cut after two lines (its words run past its box).
   const [modeCut, setModeCut] = useState(false);
@@ -100,7 +103,7 @@ export function NextLabel({ name, modes, targets }: NextSaid) {
       {...(cut || modeCut ? noteAttrs("Next", whole) : {})}
     >
       <span className="gs-next-cap">Next</span>
-      <span className={`gs-next-name${name.tone ? ` bf-said-${name.tone}` : ""}`}>{name.text}</span>
+      <span className={`gs-next-name ${saidLook(people, name.seat, name.tone)}`}>{name.text}</span>
       {modes.map((mode, i) => (
         <span key={i} className="gs-next-mode">
           <span className="gs-next-gem">◆</span>

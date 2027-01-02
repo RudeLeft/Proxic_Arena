@@ -75,6 +75,8 @@ function FightMarkDrawn({ mark, done }: { mark: FightMark; done: () => void }) {
           </span>
           {mark.heldTab.known && <span className="bf-tag-name">{mark.heldTab.name}</span>}
         </>
+      ) : mark.drawn ? (
+        mark.drawn
       ) : (
         mark.text
       )}

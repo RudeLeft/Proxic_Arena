@@ -219,7 +219,7 @@ describe("no item's arrow; pointing moves nothing", () => {
 });
 
 describe("what does not fit is counted", () => {
-  it("past the name bars that fit, an arrow mark says how many more", () => {
+  it("past the name bars that fit, an arrow mark names the next one and says how many", () => {
     const many: StackView[] = Array.from({ length: 12 }, (_, i) => ({
       ...theirShock,
       id: `stack:${100 + i}`,
@@ -230,7 +230,11 @@ describe("what does not fit is counted", () => {
     expect(seen).toBeLessThan(12);
     const more = c.querySelectorAll("[data-stack-more]");
     expect(more).toHaveLength(1);
-    expect(more[0]!.textContent).toBe(`${12 - seen} more`);
+    expect(more[0]!.getAttribute("data-stack-more")).toBe(String(12 - seen));
+    expect(more[0]!.textContent).toBe(`Then Shock, ${12 - seen} in all`);
+    // While a card being cast stands beside it, there is only room for how many.
+    const tight = render(board(many, { castingId: "card:900" })).container;
+    expect(tight.querySelector("[data-stack-more]")!.textContent).toBe(`${12 - seen} cards`);
     // Fewer than fit: no mark.
     const few = render(board(pile)).container;
     expect(few.querySelectorAll("[data-stack-more]")).toHaveLength(0);

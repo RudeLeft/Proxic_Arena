@@ -2,14 +2,19 @@
 
 import { createContext } from "react";
 import type { Snapshot } from "../../match/board";
+import type { People } from "../board/people";
 import type { MatchView } from "../../lobby/state";
 import { cardOf } from "../windows/windowParts";
 
 /**
  * Who sits where, for the plates' pictures: the match on the
- * screen, which a spectator has although the lobby holds no match of theirs.
+ * screen, which a spectator has although the lobby holds no match of theirs;
+ * and each player's colour and face in a game of 3 or 4.
  */
-export const SeatsContext = createContext<MatchView["participants"] | null>(null);
+export const SeatsContext = createContext<{
+  seats: MatchView["participants"];
+  people: People | null;
+} | null>(null);
 
 // --- helpers -----------------------------------------------------------------------
 

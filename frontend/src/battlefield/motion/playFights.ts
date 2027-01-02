@@ -65,6 +65,7 @@ export function playFightsOf({
   viewerSeat,
   lifeOf,
   setMarks,
+  stage,
 }: {
   ref: RefObject<HTMLDivElement | null>;
   hold: number;
@@ -113,6 +114,8 @@ export function playFightsOf({
   viewerSeat: number;
   lifeOf: (seat: number) => Point;
   setMarks: Dispatch<SetStateAction<FightMark[]>>;
+  /** Two others' combat: the cards and faces that stand in the middle. */
+  stage: FightMark[] | null;
 }) {
   const root = ref.current!;
   const total = hold + plan.total;
@@ -371,7 +374,10 @@ export function playFightsOf({
           });
         }
       }
-      const at = box ? { x: box.x + box.w / 2, y: box.y + box.h * 0.12 } : strike.point!;
+      // In the middle the number stands on the picture, or beside the face.
+      const at = box
+        ? { x: box.x + box.w / 2, y: box.y + box.h * (plan.stage ? 0.36 : 0.12) }
+        : strike.point!;
       if (!box && strike.point && strike.poison) {
         // Poison is not life -- the blow lands on the Poison
         // row (strike.point is its tile): a short green slash across it,
@@ -456,7 +462,11 @@ export function playFightsOf({
       added.push({
         key: key(`number:${n}:${strike.target}`),
         kind: "number",
-        style: { left: at.x, top: at.y, fontSize: g.cardH * 0.3 },
+        style: {
+          left: (strike.numberAt ?? at).x,
+          top: (strike.numberAt ?? at).y,
+          fontSize: plan.stage ? (box ? box.h * 0.24 : g.height * 0.07) : g.cardH * 0.3,
+        },
         frames: [
           {
             offset: 0,
@@ -499,5 +509,5 @@ export function playFightsOf({
       });
     });
   });
-  setMarks((list) => [...list, ...added]);
+  setMarks((list) => [...list, ...(stage ?? []), ...added]);
 }

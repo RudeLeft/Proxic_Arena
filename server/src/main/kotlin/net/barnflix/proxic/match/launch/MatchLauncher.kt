@@ -5,6 +5,7 @@ import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.room.ComputerLevel
 import net.barnflix.proxic.room.RoomFormat
 import net.barnflix.proxic.room.RoomStatus
+import net.barnflix.proxic.room.TheComputer
 import net.barnflix.proxic.start.BuildInfo
 import java.sql.Connection
 import java.time.Instant
@@ -198,6 +199,7 @@ class MatchLauncher(
         connection: Connection,
         setup: StoredSetup,
     ): Match {
+        val seats = setup.named()
         val matchId = UUID.randomUUID()
         connection
             .prepareStatement(
@@ -236,7 +238,7 @@ class MatchLauncher(
                         ?, (SELECT colors FROM imported_deck WHERE deck_id = ?), ?)
                 """.trimIndent(),
             ).use { statement ->
-                for (seat in setup.seats) {
+                for (seat in seats) {
                     statement.setObject(1, matchId)
                     statement.setObject(2, seat.userId)
                     statement.setInt(3, seat.seatNumber)
@@ -281,7 +283,7 @@ class MatchLauncher(
             status = MatchStatus.LAUNCHING,
             presetId = setup.presetId,
             participants =
-                setup.seats.map {
+                seats.map {
                     MatchParticipant(
                         userId = it.userId,
                         seatNumber = it.seatNumber,
@@ -331,7 +333,15 @@ class MatchLauncher(
         val status: String,
         val roomStatus: String,
         val seats: List<StoredSeat>,
-    )
+    ) {
+        /** With 3 or 4 at the table, each computer has a name of its own for this game. */
+        fun named(): List<StoredSeat> {
+            val (computers, people) = seats.partition { it.computer != null }
+            if (seats.size < 3) return seats
+            val names = TheComputer.namesFor(computers.size, people.map { it.displayName }).iterator()
+            return seats.map { if (it.computer == null) it else it.copy(displayName = names.next()) }
+        }
+    }
 
     /**
      * The setup and its room, locked together.

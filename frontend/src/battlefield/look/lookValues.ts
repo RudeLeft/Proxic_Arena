@@ -92,6 +92,7 @@ export const T = list({
   3600: 3600,
   4000: 4000,
   5000: 5000,
+  6000: 6000,
 });
 
 /** Easing curves: `--ease-<name>`. Code that samples a curve itself reads `curveOf(EASE.glide)` (motion.ts). */

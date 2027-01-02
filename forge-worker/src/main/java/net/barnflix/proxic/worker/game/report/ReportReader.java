@@ -267,8 +267,9 @@ public final class ReportReader {
         if (once.said != null && !once.said.isEmpty()) {
             words.add(once.said);
         }
+        List<String> votes = new ArrayList<>();
         for (ActionReports.Value value : told) {
-            words.add(value.sentence());
+            (ActionReports.VOTE.equals(value.detail()) ? votes : words).add(value.sentence());
             if (value.mark() != null) {
                 JsonObject mark = new JsonObject();
                 mark.addProperty("kind", value.mark());
@@ -280,7 +281,7 @@ public final class ReportReader {
                 marks.add(mark);
             }
         }
-        if (words.isEmpty()) {
+        if (words.isEmpty() && votes.isEmpty()) {
             return null;
         }
         // A completed dungeon's picture is its map.
@@ -293,7 +294,10 @@ public final class ReportReader {
         if (!marks.isEmpty()) {
             out.add("marks", marks);
         }
-        out.addProperty("said", String.join(" ", words));
+        if (!words.isEmpty()) {
+            votes.add(String.join(" ", words));
+        }
+        out.addProperty("said", String.join("\n", votes));
         return out;
     }
 

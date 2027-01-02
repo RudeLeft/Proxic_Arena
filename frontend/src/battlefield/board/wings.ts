@@ -112,6 +112,11 @@ export function wingSlots(
     });
   };
 
+  const roomOf = (lead: LayoutCard | undefined, w: number) => {
+    const n = (tabs.get(lead?.id ?? "")?.length ?? 0) + (lead?.holding?.length ?? 0);
+    return w + (w / CARD_ASPECT) * tabRoom(n);
+  };
+
   const leadW = WING.leadW * k;
   // Partners have half the strip each, for the words under them.
   const spots = leads.map((_, i) => ({
@@ -146,11 +151,6 @@ export function wingSlots(
   }
   piles.other.sort((a, b) => regionRank(b[0]!) - regionRank(a[0]!));
 
-  const roomOf = (members: readonly LayoutCard[], w: number) => {
-    const lead = members[0]!;
-    const n = (tabs.get(lead.id)?.length ?? 0) + (lead.holding?.length ?? 0);
-    return w + (w / CARD_ASPECT) * tabRoom(n);
-  };
   /** The rows at this card width: where each pile goes, and where the lands' pile starts. */
   const flow = (w: number) => {
     const at: { members: LayoutCard[]; kind: Kind; x: number; y: number }[] = [];
@@ -160,7 +160,7 @@ export function wingSlots(
       if (piles[kind].length === 0) continue;
       let x = inner.x;
       for (const members of piles[kind]) {
-        const room = roomOf(members, w);
+        const room = roomOf(members[0], w);
         if (x > inner.x && x + room > inner.x + inner.w + 1e-6) {
           x = inner.x;
           y += step;
@@ -208,5 +208,9 @@ export function wingSlots(
       ready: all.filter((c) => !c.tapped).length,
     };
   }
-  return { slots, laid: { leads: spots, lands } };
+  const words = leads.map((id, i) => {
+    const lead = cards.find((c) => c.id === id);
+    return spots[i]!.x + roomOf(lead, leadW) + WING.leadGap * k;
+  });
+  return { slots, laid: { leads: spots, words, lands } };
 }

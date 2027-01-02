@@ -1,0 +1,21 @@
+/* One colour for each player in a game of 3 or 4 (people.tsx). */
+.pa-player-you {
+  --player: var(--c-gold);
+  --player-rgb: var(--c-gold-rgb);
+}
+.pa-player-1 {
+  --player: var(--c-player-1);
+  --player-rgb: var(--c-player-1-rgb);
+}
+.pa-player-2 {
+  --player: var(--c-player-2);
+  --player-rgb: var(--c-player-2-rgb);
+}
+.pa-player-3 {
+  --player: var(--c-player-3);
+  --player-rgb: var(--c-player-3-rgb);
+}
+/* A name in words wears its player's colour. */
+.gs-player-word {
+  color: var(--player);
+}

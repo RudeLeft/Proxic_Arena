@@ -574,6 +574,8 @@ export function promptOf(decision: {
   about?: { title?: string | null; line?: string | null; vote?: unknown } | null;
 }): string | null {
   if (decision.kind === "chooseModeForAbility") return null;
+  // The bare word says nothing the title does not.
+  if (/^\s*choose\s*[.:]?\s*$/i.test(decision.prompt ?? "")) return null;
   // A vote's title is whose it is, so its question is always said under it.
   if (decision.about?.vote != null) return decision.prompt ?? null;
   // A prompt that is the title is not said again under it.

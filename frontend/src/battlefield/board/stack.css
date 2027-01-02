@@ -129,6 +129,62 @@
   outline: var(--border-2) solid var(--c-theirs);
   outline-offset: -1px;
 }
+/* In a game of 3 or 4: its player's colour, and over the front one a banner with who
+   played it (StackWho.tsx; its height and gap are stackPlaces.ts STACK_WHO). It is drawn at
+   its own size whatever the card's. */
+.bf-stack-card.pa-player {
+  outline-color: var(--player);
+}
+.bf-stack-who {
+  --at: calc(var(--bf-table-scale, 1) / var(--stack-scale, 1));
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px * var(--at));
+  z-index: var(--inside-high);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  width: calc(100% / var(--at));
+  height: 54px;
+  padding: 0 var(--space-12) 0 var(--space-6);
+  border: var(--border-2) solid var(--player);
+  border-radius: var(--radius-8);
+  background:
+    linear-gradient(90deg, rgb(var(--player-rgb) / 35%), rgb(var(--player-rgb) / 0%) 70%),
+    var(--c-slate-7);
+  font-family: var(--pa-card);
+  line-height: var(--lh-1);
+  white-space: nowrap;
+  transform: scale(var(--at));
+  transform-origin: 0 100%;
+  pointer-events: none;
+}
+.bf-stack-who-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--pa-size-xl);
+  font-weight: var(--weight-600);
+  line-height: var(--lh-1-25);
+  color: var(--player);
+}
+.bf-stack-who-does {
+  margin-left: auto;
+  font-size: var(--pa-size-base);
+  color: var(--c-slate-96);
+}
+.bf-stack-who-slim {
+  bottom: calc(100% + 1px * var(--at));
+  height: 28px;
+  padding: 0 var(--space-8) 0 0;
+  border-width: var(--border-1);
+}
+.bf-stack-who-slim .bf-stack-who-name {
+  font-size: var(--pa-size-base);
+}
+.bf-stack-who-slim .bf-stack-who-does {
+  font-size: var(--pa-size-md);
+}
 /* You are choosing a spell, and it can't be this one. */
 .bf-stack-dark {
   outline-color: var(--c-slate-28);

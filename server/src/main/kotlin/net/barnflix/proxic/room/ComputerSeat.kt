@@ -21,6 +21,45 @@ object TheComputer {
     const val NAME = "The Computer"
     const val STATUS = "COMPUTER"
 
+    /** Short, so they fit everywhere, and no 2 begin alike. */
+    private val NAMES =
+        listOf(
+            "Bramble",
+            "Cinder",
+            "Dusk",
+            "Ember",
+            "Flint",
+            "Gale",
+            "Hazel",
+            "Ivy",
+            "Jasper",
+            "Kestrel",
+            "Lark",
+            "Moss",
+            "Nettle",
+            "Onyx",
+            "Piper",
+            "Quill",
+            "Rook",
+            "Sable",
+            "Thorn",
+            "Umber",
+            "Vesper",
+            "Wren",
+            "Zephyr",
+        )
+
+    /** The computers' names for one game of 3 or 4, drawn at random: never one of [people]'s. */
+    fun namesFor(
+        count: Int,
+        people: Collection<String>,
+    ): List<String> =
+        NAMES
+            .filter { name ->
+                people.none { it.trim().equals(name, ignoreCase = true) }
+            }.shuffled()
+            .take(count)
+
     /** Made when it first sits down, so a server nobody has set up yet still has no account. */
     fun account(
         connection: Connection,

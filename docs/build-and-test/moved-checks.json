@@ -1,10 +1,1 @@
-[
-  {
-    "was": "expect(f.family).toMatch(/^\"?Inter\"?/)",
-    "now": "report-window.spec.ts: the same check, for the new reading font (Source Serif 4, called Proxic Reading in the styles)."
-  },
-  {
-    "was": "expect(m.by.family).toMatch(/^\"?Inter\"?/)",
-    "now": "report-window.spec.ts: the same check, for the new reading font (Source Serif 4, called Proxic Reading in the styles)."
-  }
-]
+[]

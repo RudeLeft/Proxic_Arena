@@ -43,6 +43,7 @@ import { targetTitle } from "../match/targetWords";
 import { Board } from "./board/Board";
 import { type PiledCard } from "./board/boardTypes";
 import { acrossPlayer, aroundOf } from "./board/around";
+import { type People, peopleOf } from "./board/people";
 import { boardFromSnapshot, keepCards } from "./board/fromSnapshot";
 import { useAcross } from "./board/useAcross";
 import { WingViews } from "./board/WingViews";
@@ -100,6 +101,8 @@ import {
 } from "./casting/manaBalls";
 import { payTitle, sourceOf, targetsTitle } from "./windows/questionWords";
 import { openReports } from "./board/reports";
+import { useFoldedReports } from "./board/foldReports";
+import { WindowButton } from "./windows/GameWindow";
 import { carryMoments } from "./board/carry";
 import {
   afterSweep,
@@ -167,7 +170,7 @@ import {
   stackUnder,
 } from "./casting/castOnItsWay";
 import { cancelKind, combatWords, yourMoveWords } from "./casting/combatWords";
-import { StartBanner, useWonRoll } from "./motion/turnStart";
+import { StartBanner, TurnBanner, useWonRoll } from "./motion/turnStart";
 import type { PlayAgain } from "../match/playAgain";
 import { endingWords, type GameOver, ResultBanner } from "./windows/ResultBanner";
 import { voteTitle } from "./windows/playersWords";
@@ -562,7 +565,10 @@ export function GameScreen({
     [shownBoard, watching, turnsRound],
   );
   // In a game of 3 or 4: who sits across, and who at the sides.
-  const { across, turnTo } = useAcross(round, askedNow && game.decision?.kind !== PRIORITY_KIND);
+  const { across, settling, turnTo } = useAcross(
+    round,
+    askedNow && game.decision?.kind !== PRIORITY_KIND,
+  );
   const board = useMemo(() => {
     const whole = pictureFailures > 0 ? withoutFailed(round) : round;
     const around = whole ? aroundOf(whole, across) : undefined;
@@ -815,7 +821,11 @@ export function GameScreen({
   // any countdown started) once it is live.
   // And a question's own cards (a scry's, a search's): their words too.
   const landing = useTokenLanding(game.decision, board);
-  const decisionNow = finished || restarting || catching || landing ? null : game.decision;
+  // Out of the game with a question still open: it is not yours any more.
+  const notMine =
+    !watching && (board?.players.some((p) => p.seat === board.seat && p.out) ?? false);
+  const decisionNow =
+    finished || restarting || catching || landing || settling || notMine ? null : game.decision;
   const decision = useMemo(
     () => (pictureFailures > 0 ? withoutFailed(decisionNow) : decisionNow),
     [decisionNow, pictureFailures],
@@ -2585,7 +2595,12 @@ export function GameScreen({
   // When the game ends, any open report closes: it stayed
   // open across turns and sat over the result's buttons. The
   // report is still in the play log.
-  const reveal = finished ? null : latestReveal;
+  // In a game of 3 or 4 the ones about the others fold away (Karn's restart is everyone's).
+  const reports = useFoldedReports(
+    finished ? null : latestReveal,
+    board?.around && !restartGame2 ? (board.spectator ? null : board.seat) : undefined,
+  );
+  const reveal = reports.shown;
   // The restart's window holds the table until it is
   // closed, or RESTART_HOLD_MS (then the sweep plays; the window stays).
   const holdingWindow = restartGame2 && reveal ? reveal.key : null;
@@ -2618,6 +2633,7 @@ export function GameScreen({
   /** Closing the window clears the gathered set, here and in the game. */
   const closeReports = (shown: SnapshotReveal) => {
     setClosedReveal(shown.key);
+    reports.closed();
     const upTo = Math.max(
       closedNow,
       shown.stamp ?? 0,
@@ -2632,21 +2648,31 @@ export function GameScreen({
     }
     if (!board?.spectator) socketRef.current?.reportsClosed(upTo);
   };
+  // Kept while it says the same, so nothing that wears it is drawn again on every board.
+  const peopleNow = JSON.stringify(peopleOf(board, match.participants, lobby));
+  const people = useMemo(() => JSON.parse(peopleNow) as People | null, [peopleNow]);
+  const seated = useMemo(
+    () => ({ seats: match.participants, people }),
+    [match.participants, people],
+  );
   // A report's acting player: their picture and
   // name. Each gathered row has its own (smaller).
   // The acting player M 56, a gathered row's XS 28 (questionParts).
   const actingAs = (actingSeat: number | null, size: PictureSize = PICTURE_M) => {
     const actingUser = match.participants.find((p) => p.seatNumber === actingSeat)?.userId ?? null;
+    const person = people?.[actingSeat ?? -1];
     return actingSeat
       ? {
           name:
             actingSeat === board?.seat && !board?.spectator
               ? "You"
               : (board?.players.find((p) => p.seat === actingSeat)?.name ?? "Your opponent"),
+          look: person?.look,
           face: (
             <span className="gs-reveal-face">
               <Avatar
                 avatar={actingUser ? avatarOf(lobby, actingUser) : null}
+                {...(person?.art ? { src: person.art } : {})}
                 size={size}
                 rank={actingUser ? rankOf(lobby, actingUser) : undefined}
                 noted
@@ -2656,6 +2682,15 @@ export function GameScreen({
         }
       : null;
   };
+  const reportsButton = reports.count > 0 && (
+    <WindowButton
+      look="second"
+      className="gs-btn-corner gs-reports-button"
+      onClick={reports.toggle}
+    >
+      Reports ({reports.count})
+    </WindowButton>
+  );
   const actingSeat = reveal?.by ?? null;
   const acting = actingAs(actingSeat);
   // The newest report may be played again while the table is unchanged since
@@ -2859,7 +2894,7 @@ export function GameScreen({
   // two providers here, not in a component of their own drawn every update.
   return (
     <OwnNames.Provider value={ownNames}>
-      <SeatsContext.Provider value={match.participants}>
+      <SeatsContext.Provider value={seated}>
         <GemTone.Provider value={dealing ? "damage" : "gold"}>
           <section
             ref={screenRef}
@@ -3000,7 +3035,7 @@ export function GameScreen({
                 stack={stackShown}
                 copying={data.copying}
                 onFrontArriving={setFrontArriving}
-                onFightsSeen={fightsSeen}
+                onFightsSeen={watching || iAmOut ? undefined : fightsSeen}
                 handCosts={handCosts}
                 damage={data.damage}
                 life={data.life}
@@ -3041,6 +3076,7 @@ export function GameScreen({
                     <KeptNoticeStack notices={tableNotices} place="table" />
                   </>
                 }
+                turnBanner={people && !finished && !catching && <TurnBanner board={board} />}
                 // The result and the pause window at the game-state layer, with the
                 // away window.
                 state={
@@ -3271,6 +3307,7 @@ export function GameScreen({
                     theirName,
                     theirId,
                     lobby,
+                    people,
                     started,
                     setKeptWaiting,
                     waitKey,
@@ -3352,6 +3389,7 @@ export function GameScreen({
               {watching ? (
                 <div className="gs-dock-row">
                   <span ref={setChatSlot} />
+                  {reportsButton}
                   {board && (
                     <SwitchSides
                       from={board.players.find((p) => p.seat === board.seat)?.name ?? null}
@@ -3362,6 +3400,7 @@ export function GameScreen({
               ) : (
                 <KeptGameMenu
                   chatSlot={setChatSlot}
+                  after={reportsButton}
                   match={match}
                   report={reportGame}
                   live={live && !finished}
@@ -3372,7 +3411,7 @@ export function GameScreen({
                   concession={
                     finished || iAmOut
                       ? null
-                      : (concessionText(game.concession) ??
+                      : (concessionText(game.concession, stillIn.length > 1) ??
                         abandonText(
                           game.abandon,
                           mySeatNow,

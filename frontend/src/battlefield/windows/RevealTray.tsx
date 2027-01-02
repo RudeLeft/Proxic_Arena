@@ -159,6 +159,13 @@ function GameMedallion({ size = 44 }: { size?: number }) {
   );
 }
 
+/** Who did it; [look] their colour, in a game of 3 or 4. */
+interface ReportPlayer {
+  name: string;
+  face: ReactNode;
+  look?: string | undefined;
+}
+
 /**
  * Who a report is by, as its line says it. The owner's choice: WHO · CARD
  * once, "RUDELEFT · SHOCK" (capitals by the
@@ -167,16 +174,24 @@ function GameMedallion({ size = 44 }: { size?: number }) {
  */
 function reportWho(
   report: SnapshotReveal,
-  who: { name: string; face: ReactNode } | null,
+  who: ReportPlayer | null,
   size = 44,
-): { line: string; face: ReactNode } {
+): { line: ReactNode; face: ReactNode } {
   if (report.byWords)
     return {
       line: `${report.byWords} · ${report.source ?? ""}`,
       face: <GameMedallion size={size} />,
     };
   const name = who?.name ?? "Your opponent";
-  return { line: report.source ? `${name} · ${report.source}` : name, face: who?.face };
+  return {
+    line: (
+      <>
+        {who?.look ? <span className={`gs-player-word ${who.look}`}>{name}</span> : name}
+        {report.source && <ManaText text={` · ${report.source}`} />}
+      </>
+    ),
+    face: who?.face,
+  };
 }
 
 /** The words under a picture that is not a card. */
@@ -199,7 +214,7 @@ function ReportRow({
   n,
 }: {
   report: SnapshotReveal;
-  who: { name: string; face: ReactNode } | null;
+  who: ReportPlayer | null;
   onOpen: () => void;
   /** Its place in the window, 1 the oldest (the stack's order badge). */
   n: number;
@@ -214,9 +229,7 @@ function ReportRow({
         <b className="gs-report-n">{n}</b>
         <span className="gs-report-row-face">{by.face}</span>
         <span className="gs-report-row-words">
-          <span className="gs-reveal-by">
-            <ManaText text={by.line} />
-          </span>
+          <span className="gs-reveal-by">{by.line}</span>
           <span className="gs-report-row-said">
             {/* "your {R} is back": mana in a report's words is drawn as symbols. */}
             <ManaText
@@ -266,9 +279,9 @@ export function RevealTray({
    */
   drainMs?: number | null;
   /** A report's acting player: their picture and name. */
-  who?: { name: string; face: ReactNode } | null;
+  who?: ReportPlayer | null;
   /** Any report's acting player, by seat (the rows' smaller medallions). */
-  whoOf?: (seat: number | null, size?: PictureSize) => { name: string; face: ReactNode } | null;
+  whoOf?: (seat: number | null, size?: PictureSize) => ReportPlayer | null;
   reveal: SnapshotReveal;
   geometry: Geometry;
   artUrl: (art: string) => string;
@@ -510,7 +523,7 @@ function ReportBody({
   onPick: (card: SnapshotCard) => void;
   replay: ReportReplay | null;
   report: SnapshotReveal;
-  who: { name: string; face: ReactNode } | null;
+  who: ReportPlayer | null;
   artUrl: (art: string) => string;
   bodyRef: { current: HTMLDivElement | null };
 }) {

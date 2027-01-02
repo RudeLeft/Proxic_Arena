@@ -193,6 +193,8 @@ export function Rail({
   // One thing open beside the plates at a time.
   const [opened, setOpened] = useState<{ seat: number; what: PlateOpen } | null>(null);
   const top = board.stack[0];
+  // In a game of 3 or 4, whoever played the stack's front card, once it has landed.
+  const lit = around && !landing && top && !over ? top.controller : undefined;
   const resolving = useResolving(asking);
   const lastAsked = useLastAsked(asking);
   // Never Resolve for a card not landed yet: the line
@@ -469,7 +471,7 @@ export function Rail({
   const wasPassing = useRef(false);
   const steadyAct = useSteadyAct(
     held && (combat || cancel) ? <HeldAct>{act}</HeldAct> : act,
-    waiting !== null && !over && !wasPassing.current,
+    waiting !== null && !over && !me?.out && !wasPassing.current,
     placing,
   );
   wasPassing.current = passing !== null;
@@ -518,6 +520,7 @@ export function Rail({
           link={link(them.seat)}
           end={plateEnd(end, them.seat)}
           deciding={waiting?.seat === them.seat || actingSeat === them.seat}
+          lit={lit === them.seat}
           {...plateChoice(board, them.seat, question, aim, dealGems, dealable)}
           busy={busy}
           small={
@@ -566,6 +569,7 @@ export function Rail({
           link={link(me.seat)}
           end={plateEnd(end, me.seat)}
           deciding={actingSeat === me.seat}
+          lit={lit === me.seat}
           {...plateChoice(board, me.seat, question, null, dealGems, dealable)}
           busy={busy}
           sideboardPile={sideboardPile}

@@ -142,7 +142,7 @@ public final class ToldValues {
                 : sa.getHostCard().isFaceDown() ? "a face-down card" : sa.getHostCard().getName();
         String ours = valueWords(name, card, said);
         if (ours != null) {
-            return new ActionReports.Value(who, ours, null, null);
+            return new ActionReports.Value(who, ours, null, said.contains("Current Votes:") ? ActionReports.VOTE : null);
         }
         // Forge's "Alice picked Goblin" says our verb, "chose".
         String words = EngineWords.chose(PlainWords.humanise(forgeWords == null ? "" : forgeWords.trim()));
@@ -164,8 +164,6 @@ public final class ToldValues {
             java.util.regex.Pattern.compile("^topped bid with (\\d+) life", java.util.regex.Pattern.CASE_INSENSITIVE);
     private static final java.util.regex.Pattern VALUE_VOTES =
             java.util.regex.Pattern.compile("Current Votes:\\s*\\{(.*)\\}", java.util.regex.Pattern.DOTALL);
-    private static final java.util.regex.Pattern ONE_TALLY =
-            java.util.regex.Pattern.compile("([^=,{}\\[\\]]+?)=\\[([^\\]]*)\\]");
 
     /**
      * A value Forge told in its own words
@@ -200,20 +198,7 @@ public final class ToldValues {
         java.util.regex.Matcher votes = VALUE_VOTES.matcher(v);
         if (votes.find()) {
             String choice = PlainWords.tidy(v.substring(0, votes.start()).trim());
-            java.util.List<String> tallies = new java.util.ArrayList<>();
-            java.util.regex.Matcher each = ONE_TALLY.matcher(votes.group(1));
-            while (each.find()) {
-                java.util.List<String> voters = new java.util.ArrayList<>();
-                for (String voter : each.group(2).split("\\s*,\\s*")) {
-                    if (!voter.isBlank()) {
-                        voters.add(voter.trim());
-                    }
-                }
-                tallies.add(PlainWords.tidy(each.group(1).trim()) + ", " + voters.size()
-                        + " (" + PlainWords.and(voters) + ")");
-            }
-            return name + " voted for " + choice + "."
-                    + (tallies.isEmpty() ? "" : " Votes so far: " + String.join("; ", tallies) + ".");
+            return name + " voted for " + choice + ".";
         }
         java.util.regex.Matcher reveals = VALUE_REVEALS.matcher(v);
         if (reveals.find() && !v.contains("\n")) {

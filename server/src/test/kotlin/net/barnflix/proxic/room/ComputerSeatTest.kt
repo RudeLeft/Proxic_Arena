@@ -222,6 +222,45 @@ class ComputerSeatTest {
     }
 
     @Test
+    fun `with 3 at the table each computer has a name of its own for that game, and its account keeps its own`() {
+        source().connection.use {
+            it.createStatement().use { s ->
+                s.execute(
+                    "INSERT INTO deck_entry (deck_id, line_number, quantity, card_name, source_text, " +
+                        "resolution_status, section) SELECT deck_id, 99, 1, 'Krenko, Mob Boss', '', 'EXACT', " +
+                        "'COMMANDER' FROM imported_deck",
+                )
+            }
+        }
+        check(rooms.setFormat(room, pat, RoomFormat.COMMANDER) is RoomResult.Ok)
+        check(rooms.setPlayerCount(room, pat, 3) is RoomResult.Ok)
+        repeat(2) { seated() }
+        val match = launched()
+        val (one, two) = match.participants.filter { it.computer != null }.map { it.displayName }
+        assertTrue(listOf(one, two, match.participants.first().displayName).distinct().size == 3, "$one and $two")
+        assertFalse("Computer" in one + two)
+        assertEquals(match.participants, MatchStore(source()).find(match.matchId)!!.participants)
+        assertEquals(
+            listOf("The Computer", "The Computer 2"),
+            rooms
+                .find(room)!!
+                .members
+                .filter {
+                    it.computer != null
+                }.map { it.displayName },
+        )
+    }
+
+    @Test
+    fun `a computer never has the name of somebody at the table`() {
+        repeat(50) {
+            val names = TheComputer.namesFor(3, listOf("rook ", "Wren"))
+            assertEquals(3, names.distinct().size)
+            assertTrue(names.none { it == "Rook" || it == "Wren" })
+        }
+    }
+
+    @Test
     fun `a game against it starts, and counts on the deck's own line and nowhere in the Hall`() {
         seated(ComputerLevel.HARD)
         val match = launched()

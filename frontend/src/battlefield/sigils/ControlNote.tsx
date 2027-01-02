@@ -35,6 +35,7 @@ import { createPortal } from "react-dom";
 import { ManaText } from "../card/ManaCost";
 import { NOTCH_DEPTH, NOTCH_END, NOTCH_GAP } from "../casting/pointing";
 import { NOTE_GAP, notePlace } from "./SigilParts";
+import { usePeople, saidLook } from "../board/people";
 import { bandOf } from "../board/tabOrder";
 import { useClearOfEdge } from "../board/useClearOfEdge";
 import { screenZoom, uiScaleFor, UI_BASE_HEIGHT, unzoomRect } from "../board/uiScale";
@@ -499,6 +500,7 @@ export function CardNote({
     );
     setPlace((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
   }, [anchor, holder, text, place]);
+  const people = usePeople();
   const tone =
     text.seat === null || text.seat === undefined || viewerSeat === undefined
       ? null
@@ -522,7 +524,7 @@ export function CardNote({
       style={style}
     >
       {text.kicker && <span className="gs-card-note-kicker">{text.kicker}</span>}
-      <span className={`gs-card-note-name${tone ? ` bf-said-${tone}` : ""}`}>{text.name}</span>
+      <span className={`gs-card-note-name ${saidLook(people, text.seat, tone)}`}>{text.name}</span>
       {text.line?.split("\n").map((said, i) => (
         <span key={i} className="gs-card-note-said">
           <ManaText text={said} />

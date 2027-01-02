@@ -6,12 +6,12 @@ import type { SnapshotReveal } from "./board";
 import type { AbandonAsk } from "./state";
 
 /** Where a concession stands, in words; null when there is none. */
-export function concessionText(concession: string | null): string | null {
+export function concessionText(concession: string | null, many = false): string | null {
   switch (concession) {
     case null:
       return null;
     case "SENT":
-      return "You conceded. Ending the game…";
+      return many ? "You conceded. The others play on." : "You conceded. Ending the game…";
     case "NOT_STARTED":
       return "You can concede once the game has begun. Before that, Abandon ends it with no winner.";
     case "GAME_OVER":

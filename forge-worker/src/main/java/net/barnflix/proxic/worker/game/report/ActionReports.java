@@ -51,6 +51,9 @@ public final class ActionReports {
      */
     public record Value(Player who, String sentence, String mark, String detail) {}
 
+    /** The detail of a vote: each is a line of its own, above what the vote did. */
+    public static final String VOTE = "vote";
+
     /** One finished report: rendered per reader. */
     static final class Report {
         final long key;

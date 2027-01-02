@@ -20,6 +20,7 @@
 import type { Box } from "../board/layoutTypes";
 import type { Point } from "./motion";
 import { paced } from "./motion";
+import type { Staged } from "./fightsMiddle";
 import { EASE, T } from "../look/lookValues";
 
 /** What a hit or a fight points at: a permanent, or a player. */
@@ -122,6 +123,8 @@ export interface Strike {
   target: string;
   box?: Box;
   point?: Point;
+  /** Where its number stands, when not there: beside the face in the middle. */
+  numberAt?: Point;
   amount: number;
   deathtouch: boolean;
   /** An infect hit on a player: poison counters, not life. */
@@ -132,7 +135,7 @@ export interface Strike {
   at: number;
 }
 
-interface PlannedFight {
+export interface PlannedFight {
   /** The attacker's drawn card: the fight's key. */
   attacker: string;
   blockers: string[];
@@ -169,6 +172,8 @@ export interface FightPlan {
   fighters: Map<string, number>;
   /** Life gained with no source the game could name: shown at the last blow. */
   unsourced: { player: number; amount: number; at: number }[];
+  /** Two others' combat, met in the middle (fightsMiddle.ts): what stands there. */
+  stage?: Staged[];
 }
 
 /** A drawn card as the plan needs it: where it stands. */
@@ -759,6 +764,8 @@ export function fighterFrames(plan: FightPlan, item: string, box: Box, dies = fa
   const fade = Math.min(FIGHTS_FADE_MS * plan.speed, plan.total);
   const focus = FIGHT_FOCUS_MS * plan.speed;
   const own = plan.fights.flatMap((fight, n) => (fight.moves.has(item) ? [{ fight, n }] : []));
+  // Fought in the middle: on the table it stays where it is, as dim as the rest.
+  if (plan.stage) all.push(still(focus, dim), still(plan.total - fade, dim));
   own.forEach(({ fight, n }, i) => {
     const next = own[i + 1];
     if (i === 0) all.push(still(Math.min(fight.start, focus), fight.start > 0 ? dim : 1));

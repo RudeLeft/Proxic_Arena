@@ -10,6 +10,13 @@
   z-index: var(--layer-notices);
   pointer-events: none;
 }
+.bf-turn-banner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 0;
+  pointer-events: none;
+}
 /* The game-state windows' holder: the
    result banner and the pause window, placed as .bf-top is, at the
    game-state layer with the away window (over the decision and report

@@ -6,6 +6,7 @@ import { isWing } from "./around";
 import { ManaBalls } from "../casting/manaBalls";
 import { TurnSweep } from "../motion/turnStart";
 import { PlayerFlights } from "../motion/flights";
+import type { People } from "./people";
 import { sameProps } from "./sameProps";
 import { RollsOverlay } from "../windows/DiceWindows";
 import { OPPONENT_HAND_ORIGIN } from "./sizes";
@@ -220,6 +221,7 @@ export function tableOverlay({
   theirName,
   theirId,
   lobby,
+  people,
   started,
   setKeptWaiting,
   waitKey,
@@ -337,6 +339,7 @@ export function tableOverlay({
   theirName: string;
   theirId: string | null;
   lobby: LobbyState;
+  people: People | null;
   started: boolean;
   setKeptWaiting: Dispatch<SetStateAction<string | null>>;
   /** What Keep waiting is about: this drop, and how many have agreed to play on. */
@@ -466,6 +469,7 @@ export function tableOverlay({
                 key={card.id}
                 card={card}
                 edge={card.seat === board?.seat ? "mine" : "theirs"}
+                look={people?.[card.seat ?? -1]?.look}
                 geometry={geometry}
                 box={castBox(geometry, card)}
                 from={null}
@@ -501,6 +505,7 @@ export function tableOverlay({
             key={casting.id}
             card={casting}
             edge={casting.seat === board?.seat ? "mine" : "theirs"}
+            look={people?.[casting.seat ?? -1]?.look}
             geometry={geometry}
             box={castBox(geometry, casting)}
             from={
@@ -541,6 +546,7 @@ export function tableOverlay({
               key={`back:${going.key}`}
               card={going.card}
               edge={going.card.seat === board?.seat ? "mine" : "theirs"}
+              look={people?.[going.card.seat ?? -1]?.look}
               geometry={geometry}
               box={castBox(geometry, going.card)}
               to={null}
@@ -569,6 +575,7 @@ export function tableOverlay({
           key={flight.key}
           card={flight.card}
           edge={flight.card.seat === board?.seat ? "mine" : "theirs"}
+          look={people?.[flight.card.seat ?? -1]?.look}
           geometry={geometry}
           box={castBox(geometry, flight.card)}
           to={at(flyingOnto ?? flight.card.id) ?? flight.spot ?? null}

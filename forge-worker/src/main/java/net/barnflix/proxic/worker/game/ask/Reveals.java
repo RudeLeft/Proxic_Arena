@@ -205,6 +205,11 @@ final class Reveals {
                 told = new Causes.Told(seat.seatOfPlayer(owner), names.get(0),
                         EngineWords.revealSaid(owner.getName(), names, "their opening hand"), null);
             }
+            // The owner's choice: a suspended card, as every other report: who, the card, one sentence.
+            String suspended = own || owner == null ? null : EngineWords.suspendedSaid(message);
+            if (told == null && suspended != null) {
+                told = new Causes.Told(seat.seatOfPlayer(owner), names.get(0), suspended, null);
+            }
             if (told == null) {
                 told = resolvingTold(names, ids, zone, owner, own, said, message);
             }

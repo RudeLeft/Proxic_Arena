@@ -264,6 +264,13 @@ const COLOURS: EntryDef[] = [
     MEANING_NAMES,
   ),
   colourEntry(
+    "colour-player",
+    "Teal, violet and rose: each other player",
+    "In a game for 3 or 4: their plate, their side, their cards on the stack, their name.",
+    starts("player"),
+    MEANING_NAMES,
+  ),
+  colourEntry(
     "colour-lose",
     "Dark violet: something you lose",
     "Sacrifice, discard, can't / must sigils.",
@@ -400,7 +407,7 @@ const COLOURS: EntryDef[] = [
 ];
 // Written out for the matrix script (the ids above are built from these):
 // id: "colour-gold" id: "colour-main-button" id: "colour-velvet" id: "colour-attack" id: "colour-block"
-// id: "colour-theirs" id: "colour-lose" id: "colour-gain" id: "colour-ice" id: "colour-bone"
+// id: "colour-theirs" id: "colour-player" id: "colour-lose" id: "colour-gain" id: "colour-ice" id: "colour-bone"
 // id: "colour-sigil" id: "colour-combat-emblem" id: "colour-focus" id: "colour-bubble" id: "colour-hover"
 // id: "colour-window" id: "colour-off" id: "colour-quiet" id: "colour-pay-hand"
 // id: "colour-palette-black" id: "colour-palette-white" id: "colour-palette-grey"

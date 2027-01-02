@@ -735,6 +735,7 @@ function asStack(value: unknown): StackEntry[] {
       aiming: row["aiming"] === true ? true : undefined,
       // What the spell is.
       splitSecond: row["splitSecond"] === true ? true : undefined,
+      counters: row["counters"] === true ? true : undefined,
       cantBeCountered: row["cantBeCountered"] === true ? true : undefined,
       ward: row["ward"] === true ? true : undefined,
       // Resting before it resolves.

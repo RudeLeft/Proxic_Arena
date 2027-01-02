@@ -46,6 +46,11 @@ export function TableQuestionWindow(props: Common) {
   const hint = headingSays(words, title)
     ? ""
     : saidOnce(words?.hint ?? costHint(decision, board), title, said);
+  // In a game of 3 or 4 the players stand at the right: where to click is said.
+  const players =
+    !!board.around &&
+    question.onBoard.size > 0 &&
+    [...question.onBoard.keys()].every((id) => id.startsWith("player:"));
   // The owner's choice: one "no": a "may" trigger's decline, named for
   // the effect, only where the game lets it be declined (`may` and `cancel`).
   const declineId = declineOf(decision);
@@ -111,7 +116,8 @@ export function TableQuestionWindow(props: Common) {
       )}
       <ChosenLine decision={decision} board={board} />
       {/* No paragraph at all when the kind has no hint. */}
-      {hint && (
+      {players && <p className="gs-win-prompt">Choose a player at the right.</p>}
+      {hint && !players && (
         <p className={`gs-win-prompt${short ? " gs-target-short" : ""}`}>
           <ManaText text={hint} />
         </p>

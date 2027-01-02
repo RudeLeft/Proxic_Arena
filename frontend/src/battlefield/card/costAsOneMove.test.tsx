@@ -95,6 +95,11 @@ describe("whose vote it is (S7 A)", () => {
     expect(promptOf(vote)).toBe("Council's Judgment: vote for one.");
   });
 
+  it("the bare word Choose is no line of its own (Mind Bend)", () => {
+    expect(promptOf(ask({ kind: "chooseSomeType", prompt: "Choose" }))).toBeNull();
+    expect(promptOf(ask({ kind: "chooseSomeType", prompt: "Choose a color." }))).not.toBeNull();
+  });
+
   it("two or more extra votes: the counter says why and the button says what", () => {
     const says = "Your 2 Ballot Brokers let you vote up to 2 additional times.";
     const d = ask({

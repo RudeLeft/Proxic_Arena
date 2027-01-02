@@ -13,6 +13,8 @@ export type Tone = "mine" | "theirs" | null;
 export interface Said {
   text: string;
   tone: Tone;
+  /** Whose: in a game of 3 or 4 the words wear that player's colour. */
+  seat?: number | undefined;
 }
 
 /** What a target is, for the words: its name and, when known, whose it is. */
@@ -91,17 +93,19 @@ export function targetSaid(
       lead: "",
       text: isYou(ref.player, sp) ? "you" : (sp.nameOf(ref.player) ?? "a player"),
       tone: toneOf(ref.player, sp),
+      seat: ref.player,
     };
   }
   const named = find(ref.object);
   if (!named) return { lead: "", text: "a card", tone: null };
   const tone = toneOf(named.seat, sp);
   if (named.name === UNKNOWN || named.name === "a face-down card")
-    return { lead: "", text: "a face-down card", tone };
+    return { lead: "", text: "a face-down card", tone, seat: named.seat };
   return {
     lead: named.copy ? "a copy of " : "",
     text: ownedBy(whose(named.seat, null, sp), named.name),
     tone,
+    seat: named.seat,
   };
 }
 
@@ -131,6 +135,7 @@ export function nextSaid(e: StackSaid, find: (id: string) => Named | null, sp: S
     name: {
       text: capital(ownedBy(whose(e.seat, e.by, sp), what(e))),
       tone: toneOf(e.seat, sp),
+      seat: e.seat,
     },
     modes: chosenModes(e.modes),
     targets: once.map((t) => {
@@ -146,3 +151,19 @@ export function nextSaid(e: StackSaid, find: (id: string) => Named | null, sp: S
 
 /** A target's words, whole: "a copy of your Grapeshot". */
 export const targetText = (t: TargetSaid): string => t.lead + t.text;
+
+/**
+ * The chip for the stack cards out of sight: the nearest by name, and how many when more. Just
+ * how many while a card being cast stands beside it ([tight]).
+ */
+export function outOfSight(
+  side: "above" | "below",
+  out: readonly { name: string }[],
+  tight: boolean,
+): string {
+  if (tight) return out.length === 1 ? "1 card" : `${out.length} cards`;
+  // Above the front card are the ones that resolve after it; rolled past below, before.
+  const near = side === "above" ? out[0] : out.at(-1);
+  const all = out.length > 1 ? `, ${out.length} in all` : "";
+  return `${side === "above" ? "Then" : "First"} ${near?.name ?? "a card"}${all}`;
+}

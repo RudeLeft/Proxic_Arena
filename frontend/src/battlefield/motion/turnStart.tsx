@@ -21,7 +21,9 @@ import { useHurry } from "../plate/playerMarks";
 import { reducedMotion } from "./reducedMotion";
 import { paced } from "./motion";
 import { COLOUR, tint } from "../look/colours";
-import { DROP, EASE, T } from "../look/lookValues";
+import { DROP, EASE, SPACE, T } from "../look/lookValues";
+import { Face, usePeople } from "../board/people";
+import { PICTURE_M } from "../../ui/pictureSizes";
 
 /** The light along the plate's top edge (the canvas: 0.45 s). */
 export const PLATE_RUN_MS = paced(T[450]);
@@ -307,6 +309,55 @@ export function StartBanner({ board, wonRoll }: { board: Snapshot; wonRoll: numb
     <div ref={ref} className="gs-start">
       {words.roll && <span className="gs-start-roll">{words.roll}</span>}
       <span className="gs-start-first">{words.first}</span>
+    </div>
+  );
+}
+
+/** How long the banner of a turn stands; a click hurries it. */
+export const TURN_BANNER_MS = T[1500]; // not paced: read
+
+/**
+ * In a game of 3 or 4 (the owner's choice): as each turn begins, whose it is crosses the
+ * table with their face, in their colour. The first turn has the start's own banner.
+ */
+export function TurnBanner({ board }: { board: YoursOf }) {
+  const people = usePeople();
+  const ref = useRef<HTMLDivElement>(null);
+  const was = useRef<YoursOf | null>(null);
+  const [turn, setTurn] = useState<{ n: number; seat: number } | null>(null);
+  useLayoutEffect(() => {
+    const before = was.current;
+    was.current = board;
+    if (board.turn > 1 && turnBeganFor(before, board, board.activeSeat))
+      setTurn({ n: board.turn, seat: board.activeSeat });
+  }, [board]);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!turn || !el || typeof el.animate !== "function") return undefined;
+    const aside = reducedMotion() ? 0 : SPACE.n40;
+    const show = el.animate(
+      [
+        { opacity: 0, transform: `translateX(${aside}px)` },
+        { offset: 0.15, opacity: 1, transform: "none" },
+        { offset: 0.8, opacity: 1, transform: "none" },
+        { opacity: 0, transform: `translateX(${-aside}px)` },
+      ],
+      { duration: TURN_BANNER_MS, easing: EASE.cubicOut, fill: "both" },
+    );
+    show.onfinish = () => setTurn(null);
+    return () => {
+      show.onfinish = null;
+      show.cancel();
+    };
+  }, [turn]);
+  useHurry(ref, turn !== null);
+  const who = people?.[turn?.seat ?? -1];
+  if (!turn || !who) return null;
+  const yours = !board.spectator && turn.seat === board.seat;
+  return (
+    <div ref={ref} key={turn.n} className={`gs-turn-banner ${who.look}`} data-turn-of={turn.seat}>
+      <Face avatar={who.avatar} art={who.art} size={PICTURE_M} />
+      <span>{yours ? "Your Turn" : `${who.name}'s Turn`}</span>
     </div>
   );
 }

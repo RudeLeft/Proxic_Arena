@@ -176,7 +176,7 @@
   --pa-size-2xl: 1.75rem; /* 28px: a page's title, records */
   /* The game's side rail is drawn 1.2 times on a 1080-high screen: 12 and 48 there. */
   --pa-size-rail: 0.625rem; /* 10px: the piles' names */
-  --pa-size-life: 2.5rem; /* 40px: life totals */
+  --pa-size-life: 2.5rem; /* 40px: life totals, and whose turn begins */
   --pa-size-result: 5rem; /* 80px: the game's result banner */
   --pa-track-label: 0.06em; /* small labels in capitals */
   /* (AGENTS UI-008) the five sizes of every player picture and

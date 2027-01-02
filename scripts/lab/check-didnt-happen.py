@@ -11,7 +11,8 @@ inferred:
   stifle     Alice's Prodigal Pyromancer aims 1 damage at Bob's Llanowar
              Elves; Bob Stifles the ability: `left` names the ability's
              stack entry (shown on an earlier board), why "countered", by
-             Stifle, to both; no damage to the Elves; Alice's window says
+             Stifle, whose entry says `counters`, to both; no damage to the
+             Elves; Alice's window says
              "Bob countered Prodigal Pyromancer's ability with Stifle." with
              the Pyromancer's picture; Bob gets no window for it
   time-stop  Alice's Lightning Bolt waits on the stack when Bob casts Time
@@ -142,6 +143,8 @@ def stifle():
         spell = next((e for e in w.stacks(seat) if e.get("name") == "Stifle"), None)
         if not ping or not spell or left != [{"stack": ping["id"], "why": "countered", "by": spell.get("source")}]:
             problems.append(f"seat {seat}: left names the ping's entry, countered by Stifle: {left} / {ping}")
+        if ping and spell and (ping.get("counters") or spell.get("counters") is not True):
+            problems.append(f"seat {seat}: only Stifle's entry says it counters: {ping} / {spell}")
         if any(h.get("amount") for h in w.hits(seat)):
             problems.append(f"seat {seat}: no damage dealt: {w.hits(seat)}")
         said = reports(w, seat, "countered")

@@ -2,21 +2,17 @@
 // words beside their commander and their lands (the cards themselves are the Board's own,
 // placed by wings.ts), and the name of the player across. A click on a name turns the table.
 
-import { useContext } from "react";
 import { pictureUrl } from "../../cards/closeUp";
 import crown from "../../assets/deck-icons/crown.webp";
 import type { SnapshotCommander, SnapshotPlayer } from "../../match/board";
 import { counted } from "../../base/words";
-import { Avatar } from "../../ui/avatars";
 import { PICTURE_XS } from "../../ui/pictureSizes";
-import { avatarOf } from "../../lobby/lobbyView";
-import { useLobbyConnection } from "../../shell/LobbyConnection";
 import { useDealt } from "../motion/lifeTicks";
-import { SeatsContext } from "../plate/seats";
 import { AWAY } from "../plate/CommanderBox";
 import { noteAttrs } from "../sigils/ControlNote";
 import { WINGS } from "./around";
-import type { Layout, Rect } from "./layoutTypes";
+import type { Geometry, Layout, Rect } from "./layoutTypes";
+import { Face, usePeople, usePerson } from "./people";
 import { UI_BASE_HEIGHT } from "./uiScale";
 import { WING, acrossTag, wingInner, wingPane, wingTag } from "./wings";
 
@@ -40,16 +36,14 @@ function NameTag({
   /** Turns the table to this player; none for the one across already. */
   onTurn?: (() => void) | undefined;
 }) {
-  const { lobby } = useLobbyConnection();
-  const seats = useContext(SeatsContext) ?? lobby.match?.participants;
-  const user = seats?.find((p) => p.seatNumber === player.seat)?.userId;
+  const who = usePerson(player.seat);
   const inside = (
     <>
-      <Avatar avatar={user ? avatarOf(lobby, user) : null} size={PICTURE_XS} />
+      <Face avatar={who?.avatar ?? null} art={who?.art ?? null} size={PICTURE_XS} />
       <span className="bf-seat-tag-name">{player.name}</span>
     </>
   );
-  const look = `bf-seat-tag${active ? " bf-seat-tag-active" : ""}`;
+  const look = `bf-seat-tag ${who?.look ?? ""}${active ? " bf-seat-tag-active" : ""}`;
   return onTurn ? (
     <button
       type="button"
@@ -94,6 +88,27 @@ function LeadWords({
   );
 }
 
+/** Whose turn it is: their side of the table stays softly lit in their colour, under the cards. */
+function TurnLight({ g, seat, look }: { g: Geometry; seat: number; look: string | undefined }) {
+  const { around, halves, play } = g;
+  const wing = WINGS.find((w) => around?.[w] === seat);
+  const half = g.height / 2;
+  const side: Rect | undefined = wing
+    ? g.wings?.[wing]
+    : seat === around?.across
+      ? { x: halves.opponent.x, y: 0, w: halves.opponent.w, h: half }
+      : { x: play.x, y: half, w: play.w, h: half };
+  if (!look || !side) return null;
+  return (
+    <span
+      key={seat}
+      className={`bf-turn-light ${look}${side.y > 0 ? " bf-turn-light-near" : ""}`}
+      data-turn-light={seat}
+      style={at(side)}
+    />
+  );
+}
+
 export function WingViews({
   result,
   players,
@@ -112,6 +127,7 @@ export function WingViews({
   onTurn: (seat: number) => void;
   onInspect: (id: string) => void;
 }) {
+  const people = usePeople();
   const g = result.geometry;
   const { around } = g;
   if (!around) return null;
@@ -120,6 +136,7 @@ export function WingViews({
   const across = by(around.across);
   return (
     <>
+      <TurnLight g={g} seat={activeSeat} look={people?.[activeSeat]?.look} />
       {across && !across.out && (
         <NameTag player={across} active={activeSeat === across.seat} box={acrossTag(g)} />
       )}
@@ -136,7 +153,7 @@ export function WingViews({
         return (
           <section
             key={wing}
-            className={`bf-wing bf-wing-${wing}${active ? " bf-wing-active" : ""}`}
+            className={`bf-wing bf-wing-${wing} ${people?.[player.seat]?.look ?? ""}${active ? " bf-wing-active" : ""}`}
             data-wing={wing}
             data-wing-seat={player.seat}
           >
@@ -180,9 +197,9 @@ export function WingViews({
                             h: WING.partnerWords * k,
                           }
                         : {
-                            x: spot.x + spot.w + WING.leadGap * k,
+                            x: laid.words[i]!,
                             y: spot.y,
-                            w: inner.x + inner.w - spot.x - spot.w - WING.leadGap * k,
+                            w: inner.x + inner.w - laid.words[i]!,
                             h: spot.h,
                           }
                     }

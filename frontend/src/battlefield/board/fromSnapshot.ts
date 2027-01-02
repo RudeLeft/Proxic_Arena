@@ -145,6 +145,7 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
     ...(entry.aiming ? { aiming: true } : {}),
     // What the spell is: its gold squares.
     ...(entry.splitSecond ? { splitSecond: true } : {}),
+    ...(entry.counters ? { counters: true } : {}),
     ...(entry.cantBeCountered ? { cantBeCountered: true } : {}),
     // Resting before it resolves: the ring on its corner.
     ...(entry.rest ? { rest: entry.rest } : {}),

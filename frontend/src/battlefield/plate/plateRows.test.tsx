@@ -561,7 +561,7 @@ describe("the picture's note", () => {
       },
     } as unknown as typeof EMPTY_LOBBY;
     const view = render(
-      <PlateFace lobby={lobby} userId={userId} name="Alice" you={you} dropped={false} />,
+      <PlateFace lobby={lobby} userId={userId} art={null} name="Alice" you={you} dropped={false} />,
     );
     const el = view.container.querySelector(".gs-life-face")!;
     // The plate's own picture is plain: no place, no Belt.

@@ -10,6 +10,8 @@ import type { Geometry, Rect } from "../board/layoutTypes";
 
 /** The row's right end, with a two-digit count on Chat & Log, and its top, up from the bottom edge. */
 const RIGHT = 416;
+/** In a game of 3 or 4, "Reports (12)" after it (foldReports.ts). */
+const REPORTS = 120;
 const TOP = 66;
 
 /**
@@ -19,5 +21,10 @@ const TOP = 66;
  */
 export function cornerButtons(g: Geometry): Rect {
   const k = uiScaleFor(g.height);
-  return { x: g.play.x, y: g.height - TOP * k, w: RIGHT * k, h: TOP * k };
+  return {
+    x: g.play.x,
+    y: g.height - TOP * k,
+    w: (RIGHT + (g.around ? REPORTS : 0)) * k,
+    h: TOP * k,
+  };
 }

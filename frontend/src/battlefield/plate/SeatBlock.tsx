@@ -8,6 +8,7 @@ import { TargetPointer } from "../casting/TargetPointer";
 import { countNote, noteAttrs } from "../sigils/ControlNote";
 import type { Snapshot, SnapshotCard, SnapshotCommander, SnapshotPlayer } from "../../match/board";
 import { placeOf } from "../board/around";
+import { usePerson } from "../board/people";
 import { exilePile } from "../board/handCards";
 import { fanCards, pileGlows } from "../board/pileFan";
 import { sameProps } from "../board/sameProps";
@@ -233,6 +234,7 @@ function SeatBlockView({
   facts,
   mine,
   deciding = false,
+  lit = false,
   end = null,
   link = null,
   choosable,
@@ -258,6 +260,8 @@ function SeatBlockView({
   link?: PlateLink | null;
   /** It is this player's move and you are waiting: the plate glows. */
   deciding?: boolean;
+  /** In a game of 3 or 4: what waits at the front of the stack is theirs. */
+  lit?: boolean;
   /** The question (or combat's selection) can point at this player. */
   choosable: boolean;
   /** Already chosen as a target of the spell being cast. */
@@ -288,13 +292,14 @@ function SeatBlockView({
   const { active, priority, targeted, exiled, glows, libTop, known, spectator } = facts;
   // The player's own picture, beside their life total.
   const { lobby } = useLobbyConnection();
-  const seats = useContext(SeatsContext) ?? lobby.match?.participants;
+  const seats = useContext(SeatsContext)?.seats ?? lobby.match?.participants;
   const seatedAs = seats?.find((p) => p.seatNumber === player.seat)?.userId;
+  const person = usePerson(player.seat);
   const [pointingLibrary, setPointingLibrary] = useState(false);
   // Before the game (turn 0) a library may not be dealt yet: the
   // companion question comes before the opening hands, so "Empty: Pat loses if
   // they have to draw" would be untrue. No warning until the first turn.
-  const libWarn = facts.turn.turn === 0 ? null : libraryWarning(player.libraryCount);
+  const libWarn = facts.turn.turn === 0 || player.out ? null : libraryWarning(player.libraryCount);
   // The tiles' notes: "Your graveyard" / "Bob's graveyard".
   const whosePile = mine && !spectator ? "Your " : `${player.name}'s `;
   const firstBoard = useRef(true);
@@ -378,7 +383,7 @@ function SeatBlockView({
     // side, so the rest never moves. Whose turn: the plate's top edge.
     <div
       ref={plateRef}
-      className={`gs-seat gs-seat-${mine ? "viewer" : "opponent"}${active ? " gs-seat-active" : ""}${deciding ? " gs-seat-deciding" : ""}${end ? ` gs-seat-${end.role}` : ""}${link?.grey ? " gs-seat-dropped" : ""}${link?.glow ? " gs-seat-back" : ""}${small ? " gs-seat-small" : ""}${player.out ? " gs-seat-out" : ""}`}
+      className={`gs-seat gs-seat-${mine ? "viewer" : "opponent"}${active ? " gs-seat-active" : ""}${deciding ? " gs-seat-deciding" : ""}${end ? ` gs-seat-${end.role}` : ""}${link?.grey ? " gs-seat-dropped" : ""}${link?.glow ? " gs-seat-back" : ""}${small ? " gs-seat-small" : ""}${player.out ? " gs-seat-out" : ""}${person ? ` ${person.look}` : ""}${lit ? " gs-seat-lit" : ""}`}
       style={small ? { top: smallTop(small.nth) } : undefined}
       onClick={small && !player.out ? turnHere : undefined}
       data-link={link ? link.word : undefined}
@@ -417,6 +422,7 @@ function SeatBlockView({
         <PlateFace
           lobby={lobby}
           userId={seatedAs}
+          art={person?.art ?? null}
           name={player.name}
           you={mine && !spectator}
           dropped={link?.grey === true}

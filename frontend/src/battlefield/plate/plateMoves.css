@@ -193,6 +193,35 @@
     transparent
   );
 }
+/* In a game of 3 or 4: whose turn begins, in their colour. Over the cards on the table and
+   under the stack and every window: it covers nothing you are reading. */
+.gs-turn-banner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(414px * var(--rail-scale, 1));
+  height: calc(72px * var(--rail-scale, 1));
+  z-index: var(--layer-light);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-20);
+  border-block: var(--border-3) solid var(--player);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--c-slate-7-rgb) / 95%) 18%,
+    rgb(var(--c-slate-7-rgb) / 95%) 82%,
+    transparent
+  );
+  font: var(--weight-600) var(--pa-size-life) / var(--lh-1) var(--pa-card);
+  text-shadow: var(--text-shadow-over-title);
+  color: var(--player);
+}
+.gs-turn-banner .pa-avatar {
+  box-shadow: 0 0 0 3px var(--player);
+}
 .gs-start-roll {
   font: var(--weight-600) var(--pa-size-xs) / var(--lh-1) var(--pa-text);
   letter-spacing: var(--pa-track-label);

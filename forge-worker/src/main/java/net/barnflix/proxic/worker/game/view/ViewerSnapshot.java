@@ -16,6 +16,7 @@ import net.barnflix.proxic.worker.game.report.Causes;
 import net.barnflix.proxic.worker.game.report.Copies;
 import net.barnflix.proxic.worker.game.report.EngineWords;
 import net.barnflix.proxic.worker.game.report.PlainWords;
+import net.barnflix.proxic.worker.game.report.StackLeft;
 import net.barnflix.proxic.worker.game.run.GameHost;
 
 import java.util.Map;
@@ -665,6 +666,9 @@ public final class ViewerSnapshot {
                     // countered" (Forge's Spell#isCounterableBy, the
                     // replacement check its counterspells make). Public: the
                     // card is face up on the stack.
+                    if (StackLeft.counters(instance.getSpellAbility())) {
+                        entry.addProperty("counters", true);
+                    }
                     if (Polish.splitSecond(source)) {
                         entry.addProperty("splitSecond", true);
                     }

@@ -3,7 +3,9 @@
 import type { StackView } from "./boardTypes";
 import type { Box, Geometry } from "./layoutTypes";
 import type { PayMark } from "../casting/payPicks";
-import { drawnWhole, type StackPlaces } from "../motion/stackPlaces";
+import { drawnWhole, type StackPlaces, stackWhoFits } from "../motion/stackPlaces";
+import type { People } from "./people";
+import { StackWho } from "./StackWho";
 import type { Dispatch, ReactNode, RefObject, SetStateAction } from "react";
 import type { StackRoll } from "./stackRoll";
 import { type Named, nextSaid, type Speaker } from "./stackRead";
@@ -24,6 +26,7 @@ import { PayPips } from "../casting/PayPips";
 
 /** Each spell and ability on the stack, drawn. */
 export function stackViews({
+  people,
   stack,
   spot,
   copying,
@@ -56,6 +59,8 @@ export function stackViews({
   payLanded,
   payHeld,
 }: {
+  /** Each player's colour and face, in a game of 3 or 4. */
+  people: People | null;
   stack: readonly StackView[] | undefined;
   spot: Box[];
   copying: readonly StackView[];
@@ -128,6 +133,7 @@ export function stackViews({
 }) {
   // The owner's choice: choosing a spell on the stack, only what you can choose
   // glows, the rest go dark, and pointing at a strip brings that card forward.
+  const banner = stackWhoFits(g, spot.slice(0, 2));
   const choosing = (stack ?? []).some((s) => act([s.id]).data["data-choosable"]);
   return [
     ...(stack ?? []).map((s, i) => ({ s, i, box: spot[i]! })),
@@ -149,6 +155,7 @@ export function stackViews({
     // shows its line and fades the rest.
     const whose =
       s.seat === undefined ? "" : s.seat === viewerSeat ? " bf-stack-mine" : " bf-stack-theirs";
+    const look = people?.[s.seat ?? -1]?.look;
     // Pointing at one no longer fades
     // the others: nothing dims; its source and targets lift instead.
     // The whole card, readable, when it has a picture this
@@ -260,7 +267,7 @@ export function stackViews({
         )}
         <button
           type="button"
-          className={`bf-card bf-stack-card bf-look-artifact${i === 0 ? " bf-stack-top" : ""}${whose}${dark ? " bf-stack-dark" : ""}${a.className}${a.breathing && !a.pay && !a.still ? " bf-breathes" : ""}`}
+          className={`bf-card bf-stack-card bf-look-artifact${i === 0 ? " bf-stack-top" : ""}${whose}${look ? ` ${look}` : ""}${dark ? " bf-stack-dark" : ""}${a.className}${a.breathing && !a.pay && !a.still ? " bf-breathes" : ""}`}
           data-object-id={s.id}
           data-zone="stack"
           // A spell's own triggers (cascade) lift off it.
@@ -357,6 +364,13 @@ export function stackViews({
                   s.kind === "ability" &&
                   (s.source ?? s.leftFrom) === payCard.id &&
                   !payHeld?.before.has(s.id))) && <PayPips pips={stackPay} />}
+            {i === 0 && banner && (
+              <StackWho
+                entry={s}
+                slim={banner === "slim"}
+                you={speaker.viewerName === null && s.seat === viewerSeat}
+              />
+            )}
             {/* Beside the card's name bar, so neither covers the name. */}
             <span className="bf-stack-tag">
               {/* The owner's choice: the act button's "Resolves in" coin
@@ -384,7 +398,9 @@ export function stackViews({
                 </span>
               )}
               {!waiting && <span className="bf-stack-n">{i + 1}</span>}
-              {s.caster && <img className="bf-stack-by" src={s.caster} alt="" />}
+              {s.caster && !(i === 0 && banner) && (
+                <img className="bf-stack-by" src={s.caster} alt="" />
+              )}
               {s.count && <span className="bf-stack-many">×{s.count}</span>}
             </span>
           </>,

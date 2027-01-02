@@ -73,6 +73,9 @@ describe("the report column", () => {
     expect(saidWithoutWho("Bob discarded Hill Giant.", "You", "Duress")).toBe(
       "Bob discarded Hill Giant.",
     );
+    // Each vote its own line, whoever cast it: nobody's name is taken out.
+    const votes = "RudeLeft voted for Bears.\nBob voted for Bears.\nBears was exiled.";
+    expect(saidWithoutWho(votes, "RudeLeft", "Council's Judgment")).toBe(votes);
     const c = column(report(1, "RudeLeft scried 1: on top.", "Opt"));
     expect(c.querySelector(".gs-reveal-by")!.textContent).toBe("RudeLeft · Opt");
     expect(c.querySelector(".gs-reveal-said")!.textContent).toBe("Scried 1: on top.");
