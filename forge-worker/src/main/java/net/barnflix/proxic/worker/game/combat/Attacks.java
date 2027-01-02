@@ -35,12 +35,24 @@ public final class Attacks {
      * them once the declaration is done.
      */
     public void declareAttackers(Player attacker, Combat combat) throws InterruptedException {
+        refresh(combat);
         choices.host.declaring(choices.authorisedSeat, false);
         try {
             declareAttackersAsked(attacker, combat);
         } finally {
             choices.host.declared();
         }
+    }
+
+    /**
+     * What each card is now, and who must attack because of it. A computer's
+     * thinking is cut off at its time limit, which can leave a card that is no
+     * longer a creature counted as one that must attack. No attack is allowed
+     * then, and the engine asks for one for ever.
+     */
+    public static void refresh(Combat combat) {
+        combat.getAttackingPlayer().getGame().getAction().checkStaticAbilities();
+        combat.initConstraints();
     }
 
     /**

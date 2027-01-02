@@ -8,6 +8,7 @@
   hard     Commander: it casts its commander and hits with it.
   taxed    With seat 1's Sphere of Resistance out, a spell shows the cost the computer really paid, once raised.
            Seat 1 concedes as that board comes, and the game ends at once, not after the computer's pause.
+  changed  Seat 1's Thought Partition makes a card in its hand cost {5} for good: it pays 5 mana and plays on.
   guesses  It names a card, a creature type and a color against seat 1, who has shown nothing: it goes by its own
            deck, never by seat 1's.
   slaved   Seat 1 takes its turn with Mindslaver: that turn's questions go to seat 1, and the next
@@ -36,6 +37,7 @@ KEPT = {"hand": ["Forest", "Forest", "Forest", "Grizzly Bears", "Grizzly Bears",
         "top": ["Forest", "Grizzly Bears", "Centaur Courser", "Forest", "Grizzly Bears", "Centaur Courser"]}
 ISAMARU = "Isamaru, Hound of Konda"
 SLAVER = "Mindslaver"
+PARTITION = "Thought Partition"
 # A little under the second it waits: the clock here is this script's, not the worker's.
 BEAT_S = 0.9
 # A concession that waits for the computer's moves takes 6 s; one that doesn't, half a second on a slow machine.
@@ -138,6 +140,38 @@ def taxed():
                   None if said else "it never cast a spell")
 
 
+def changed():
+    # A hand it keeps, its only Courser, and too few lands to cast it before seat 1's first turn, whoever begins.
+    g, w = game("changed", [("Forest", 30), ("Grizzly Bears", 29), ("Centaur Courser", 1)],
+                {1: {"hand": [PARTITION], "battlefield": ["Plains"]},
+                 2: {"hand": ["Centaur Courser"] + ["Forest"] * 4 + ["Grizzly Bears"] * 2, "battlefield": ["Forest"]}},
+                seat1=[("Plains", 59), (PARTITION, 1)])
+    seen = []
+
+    def answer(_, f):
+        wanted = PARTITION if f["kind"] == "chooseSpellAbilityToPlay" else "Centaur Courser"
+        found = next((o["actionId"] for o in f["options"] if wanted in (o.get("label") or "")), None)
+        return found if found or f["kind"] == "chooseSpellAbilityToPlay" else DEFAULT
+
+    def see(_):
+        w.see()
+        seen.extend(p for p in w.listed(1, "payments") if p.get("seat") == 2 and p.get("mana") and p not in seen)
+        return cast()
+
+    def cast():
+        return any(c.get("name") == "Centaur Courser" for c in g.zone(1, "battlefield"))
+
+    g.run(answer, until=see, max_turn=10)
+    five = [p for p in seen if len(p["mana"]) == 5]
+    problems = w.problems()
+    if g.ended:
+        problems.append(f"the game ended: {g.ended.get('detail')}")
+    if cast() and not five:
+        problems.append("it did not pay 5 mana")
+    return settle(problems, "its card was made to cost {5}, and it paid 5 mana", {"payments": seen, "end": g.ended},
+                  None if cast() or g.ended else "it never cast the card")
+
+
 def guesses():
     traps = {"Booby Trap": ("chosenNames", ["Child of Night"]), "Curse of Wizardry": ("chosenColors", ["black"]),
              "An-Zerrin Ruins": ("chosenType", "Vampire")}
@@ -217,7 +251,7 @@ def slaver():
                   None if taken else f"it never cast {EMRAKUL}")
 
 
-SCENARIOS = {"easy": easy, "hard": hard, "taxed": taxed, "guesses": guesses, "slaved": slaved, "slaver": slaver}
+SCENARIOS = {"easy": easy, "hard": hard, "taxed": taxed, "changed": changed, "guesses": guesses, "slaved": slaved, "slaver": slaver}
 
 if __name__ == "__main__":
     play_scenarios(SCENARIOS, ONLY)

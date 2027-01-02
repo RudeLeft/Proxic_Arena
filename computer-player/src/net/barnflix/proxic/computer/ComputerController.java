@@ -31,6 +31,7 @@ import forge.game.zone.ZoneType;
 import forge.item.PaperCard;
 
 import net.barnflix.proxic.worker.game.ask.MatchController;
+import net.barnflix.proxic.worker.game.combat.Attacks;
 import net.barnflix.proxic.worker.game.pay.Payments;
 import net.barnflix.proxic.worker.game.run.GameHost;
 import net.barnflix.proxic.worker.game.run.StackRests;
@@ -98,6 +99,7 @@ final class ComputerController extends PlayerControllerAi {
 
     @Override
     public void declareAttackers(Player attacker, Combat combat) {
+        Attacks.refresh(combat);
         host.declaring(seat, false);
         try {
             super.declareAttackers(attacker, combat);
@@ -134,9 +136,23 @@ final class ComputerController extends PlayerControllerAi {
         int already = all.size();
         boolean paid = super.payManaCost(toPay, part, sa, prompt, matrix, effect);
         if (paid && all.size() > already) {
-            tellPaid(sa, due, all.subList(already, all.size()));
+            List<Mana> spent = all.subList(already, all.size());
+            // A cost that an effect put in the written one's place is only in [toPay].
+            tellPaid(sa, takes(due, spent) ? due : new ManaCostBeingPaid(toPay), spent);
         }
         return paid;
+    }
+
+    /** Whether every mana of [spent] pays a part of [due]. */
+    private boolean takes(ManaCostBeingPaid due, List<Mana> spent) {
+        ManaCostBeingPaid left = new ManaCostBeingPaid(due);
+        for (Mana mana : spent) {
+            if (!left.isNeeded(mana, player.getManaPool())) {
+                return false;
+            }
+            left.payMana(mana, player.getManaPool());
+        }
+        return true;
     }
 
     /** The coins of a payment, all in one step: which symbol of [due] each mana paid, and the card it came from. */
@@ -145,7 +161,10 @@ final class ComputerController extends PlayerControllerAi {
         List<Payments.Mana> coins = new ArrayList<>();
         for (Mana mana : spent) {
             List<String> before = Payments.shards(due);
-            due.payMana(mana, player.getManaPool());
+            // The coins only show what was paid: one that fits no symbol never ends a game.
+            if (due.isNeeded(mana, player.getManaPool())) {
+                due.payMana(mana, player.getManaPool());
+            }
             Card from = mana.getSourceCard();
             coins.add(new Payments.Mana(Payments.colour(mana.getColor()), Payments.shardPaid(before, Payments.shards(due)),
                     from == null ? "pool" : "card:" + from.getId()));
