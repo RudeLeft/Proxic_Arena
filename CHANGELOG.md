@@ -4,6 +4,18 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.165.0 — 2027-01-02
+
+- **See who is playing.** In a game for 3 or 4, each opponent keeps 1 color all game: on their plate, their side of the table and their name. Yours is gold.
+- **Computers have names and faces.** Each one gets a short random name for the game and shows its commander's face.
+- **Every spell says whose it is.** A banner above the card shows who and what, such as "Rook Casts", and that player's plate lights up.
+- **Whose turn it is.** A banner crosses the table as a turn begins, and that side stays softly lit until it ends.
+- **Fights between others meet in the middle** of the table, big enough to follow. A click skips them.
+- **Reports about the others fold away** after 6 seconds into a Reports button beside Chat & Log. Those about you stay until you close them.
+- **Commander damage shows faces**, with bars in each player's color.
+- **Smaller fixes.** Conceding clears your open question at once, a question waits until the table has turned, a vote shows 1 short line for each player, and the mark on a long stack names the next card.
+- **2 faults with the computer fixed.** A game could end when it paid for a card whose cost had changed, and could stop for good as attackers were chosen.
+
 ## 1.164.0 — 2027-01-01
 
 - **A new reading font.** Everything you read, count or type is now in Source Serif 4, a book font like the rules text on a card. Names and titles keep the Magic font, and nothing on the screen moves.
