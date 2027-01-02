@@ -19,7 +19,9 @@ applied (HID-001, HID-002):
             revision, a seat's own board names the card whose move into a
             graveyard its `moves` list, and this seat's own `moves` show
             a card going into that graveyard too. Graveyards only: a
-            face-down exile is not public (Bottled Cloister, B5-D1)
+            face-down exile is not public (Bottled Cloister, B5-D1).
+            And a card the question asked with that board shows this seat
+            (`looking`: Delver's "Reveal Opt?"), which no reveal repeats
   ids       every card a line points at (`id`) is a card the board it is
             sent with shows (the name is history; an id is a live handle,
             and a card named while public may be in a hand by now -- Krark,
@@ -113,18 +115,26 @@ def check(path, totals, problems):
     known = {}        # seat -> names its snapshots have named so far
     numbers = {}      # seat -> last line number
     rounds = {}       # revision -> seat -> state
+    asked = {}        # (seat, revision) -> names a question asked with that board showed the seat
+    last = {}         # seat -> revision of its last board
     unseen = []       # names no snapshot of the seat named: judged once every board of the revision is read
     for number, raw in enumerate(open(path, encoding="utf-8"), 1):
         entry = json.loads(raw)
         if entry.get("dir") != "in":
             continue
         frame = entry["frame"]
+        if frame.get("type") == "DECISION_REQUEST":
+            to = frame.get("authorisedSeat")
+            asked.setdefault((to, last.get(to)), set()).update(
+                own_name(c["name"]) for c in frame.get("looking") or [] if c.get("name") and c.get("known", True))
+            continue
         if frame.get("type") != "MATCH_SNAPSHOT":
             continue
         state = frame.get("state") or {}
         seat = state.get("seat")
         rev = state.get("stateRevision")
         rounds.setdefault(rev, {})[seat] = state
+        last[seat] = rev
         names = known.setdefault(seat, set())
         names.update(own_name(n) for n in seen_names(state))
         lines = state.get("playLog") or []
@@ -173,7 +183,7 @@ def check(path, totals, problems):
                             problems.append(f"{path}:{number}: seat {viewer} line {line.get('n')} points "
                                             f"at {part['id']}, in seat {other}'s hand: {line}")
     for number, seat, rev, n, name, line in unseen:
-        if name not in through_graveyard(rounds.get(rev) or {}, seat):
+        if name not in asked.get((seat, rev), ()) and name not in through_graveyard(rounds.get(rev) or {}, seat):
             problems.append(f"{path}:{number}: seat {seat} line {n} names {name!r}, which "
                             f"no snapshot of seat {seat} has named: {line}")
 

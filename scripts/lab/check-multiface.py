@@ -165,8 +165,8 @@ for line in Frames(proc):
         # "You may reveal that card": yes for an instant, as a player
         # would -- it is what transforms Delver -- and no otherwise.
         found["reveal_questions"] += 1
-        shown = state.get(1, {}).get("reveal") or {}
-        looked = ", ".join(c.get("name") or "" for c in shown.get("cards") or []) or None
+        # The question itself shows the card.
+        looked = ", ".join(c.get("name") or "" for c in frame.get("looking") or []) or None
         found["seen_when_asked"].append(looked)
         reveal = looked == "Opt"
         found["answered"].append((looked, reveal))

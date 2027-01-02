@@ -107,6 +107,14 @@ ${await screens()}`);
         await askedWords(live),
         ...(await panel.locator(".gs-win-title:not(.gs-question-title)").allTextContents()),
       ].join(" ");
+      const revealing = live === host && /Reveal .+\?/i.test(heading);
+      if (revealing && !sawLook) {
+        // The question shows the card itself, and no report repeats it.
+        await expect(panel.locator(".gs-win .gs-win-bigcard")).toBeVisible();
+        await expect(panel.locator(".gs-reveal")).toHaveCount(0);
+        await host.screenshot({ path: "test-results/seen/delver-look.png", fullPage: true });
+        sawLook = true;
+      }
       const options = await choices(live);
       const labels = await wordsOf(options);
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));
@@ -114,18 +122,8 @@ ${await screens()}`);
       let pick = -1;
       if (/Keep this hand/i.test(heading)) {
         pick = find(/Keep/);
-      } else if (live === host && /reveal cards to other players/i.test(heading)) {
-        // The look reached the player before the question did: the card,
-        // face up in the reveal tray (it was a fading line).
-        await expect(panel.locator(".gs-reveal")).toContainText("Delver of Secrets");
-        if (!sawLook) {
-          await host.screenshot({ path: "test-results/seen/delver-look.png", fullPage: true });
-          sawLook = true;
-        }
-        // The yes: listed first (the worker sends the yes, then the no), its words
-        // the worker's for the kind -- here the engine's own, "Yes".
-        pick = find(/^Yes/);
-        if (pick < 0) pick = 0;
+      } else if (revealing) {
+        pick = find(/^Reveal it/i);
       } else if (live === host) {
         pick = find(/Play land/i);
         if (pick < 0 && (await front.count()) === 0) pick = find(/^Delver of Secrets · \{U\}/);

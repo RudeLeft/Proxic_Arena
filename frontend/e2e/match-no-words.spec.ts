@@ -292,7 +292,11 @@ test("clean cards on the stack, the trigger popup, the Next label's modes, the s
     ask(
       "chooseSaToActivateFromOpeningHand",
       "Begin the game with any of these on the battlefield?",
-      [{ actionId: `opening:${opening[0]!.id}`, objectId: opening[0]!.id, label: opening[0]!.id }],
+      [opening[0]!, opening[2]!].map((c) => ({
+        actionId: `opening:${c.id}`,
+        objectId: c.id,
+        label: c.id,
+      })),
     );
     await expect(guest.getByText("Which cards start on the battlefield?")).toBeVisible();
     await openingCards.nth(0).click();

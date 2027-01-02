@@ -86,5 +86,13 @@
   {
     "was": "expect(p.pointers[0]!.arrowColour, `${at}: its colour, the stack edge's`).toBe(seat === \"guest\" ? \"rgb(224, 164, 74)\" : \"rgb(168, 28, 28)\")",
     "now": "match-stack-read: the corners are gold on the caster's page, red on the other."
+  },
+  {
+    "was": "expect(panel.locator(\".gs-reveal\")).toContainText(\"Delver of Secrets\")",
+    "now": "match-multiface: the question's own window shows the card, and no report repeats it."
+  },
+  {
+    "was": "expect(new Set(st.hover!.z).size, \"the stack's order unchanged while pointed at\").toBe(1)",
+    "now": "match-stack-hand-off: a card you can't choose stays in its place; the one you can choose comes forward while pointed at."
   }
 ]

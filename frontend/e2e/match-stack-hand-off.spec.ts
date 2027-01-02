@@ -607,7 +607,7 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
                   : 0,
               };
               // The real mouse over its card, the stack, and back:
-              // nothing fades, nothing comes forward.
+              // nothing fades; only the one that can be chosen comes forward.
               const opacities: number[] = [];
               const z: string[] = [];
               let seeThrough = false;
@@ -903,7 +903,13 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
     // Pointing over the stack: nothing fades, nothing comes forward.
     expect(st.hover?.seeThrough, "never see-through over the stack").toBe(false);
     expect(Math.min(...st.hover!.opacities)).toBeGreaterThan(0.99);
-    expect(new Set(st.hover!.z).size, "the stack's order unchanged while pointed at").toBe(1);
+    const [own1, pick1, own2, pick2] = st.hover!.z;
+    expect([own2, pick2], "the same again the second time").toEqual([own1, pick1]);
+    const front = (z: string) => z.split(",").map(Number);
+    expect(front(own1!)[0], "a card you can't choose stays in its place").toBe(
+      Math.max(...front(own1!)),
+    );
+    expect(pick1, "the card you can choose comes forward").not.toBe(own1);
     // 3. Abrade's mode question: the big casting card, the hand not drawing it twice.
     expect(st.modeSeen, "Abrade asked for its mode").not.toBeNull();
     expect(st.modeSeen!.faceUp, "the host's own cast card, face up").toBe(true);
