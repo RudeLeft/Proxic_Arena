@@ -75,7 +75,7 @@ data class PictureCopyRecord(
 )
 
 class PictureCopyStore(
-    private val dataSource: DataSource,
+    internal val dataSource: DataSource,
 ) {
     /** The next [limit] printings to copy after [after] (by id), from the live list. */
     fun work(

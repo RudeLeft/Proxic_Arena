@@ -61,32 +61,8 @@
     0 14px 28px rgb(var(--c-black-rgb) / 60%);
 }
 .gs-cast-words {
-  box-sizing: border-box;
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-10);
-  padding: var(--space-18);
-  border: var(--border-1) solid var(--c-grey-37);
-  background: linear-gradient(180deg, var(--c-moss-13b), var(--c-moss-8b));
-  color: var(--c-grey-92);
-}
-.gs-cast-words b {
-  font-family: var(--pa-card);
-  font-size: var(--pa-size-xl);
-  line-height: var(--lh-1-15);
-}
-.gs-cast-words i {
-  font-style: normal;
-  font-size: var(--pa-size-md);
-  color: var(--c-grey-70);
-}
-.gs-cast-figure {
-  margin-top: auto;
-  align-self: flex-end;
-  font-family: var(--pa-text);
-  font-size: var(--pa-size-xl);
 }
 .gs-cast-embers {
   position: absolute;

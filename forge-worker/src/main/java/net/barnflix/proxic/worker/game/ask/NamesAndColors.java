@@ -331,7 +331,8 @@ final class NamesAndColors {
      * Name a card.
      *
      * This overload is the answerable one: Forge hands over the
-     * faces it will accept, and they become the options.
+     * faces it will accept, and they become the options, each shown as its
+     * card with what the choice does (the owner's choice).
      */
     public String chooseCardName(
             SpellAbility sa, List<forge.card.ICardFace> faces, String message) {
@@ -345,7 +346,57 @@ final class NamesAndColors {
         if (names.size() == 1) {
             return names.get(0);
         }
-        return pickValue("chooseCardName", message, names, false, names.get(0));
+        seat.host.questionFacts.offerSubject(sa);
+        return seat.looking.arranged(namedCards(sa, faces),
+                () -> pickValue("chooseCardName", message, names, false, names.get(0)));
+    }
+
+    /** The short list's cards (type line, rules text) and what choosing one does, when the effect says. */
+    static com.google.gson.JsonObject namedCards(SpellAbility sa, List<forge.card.ICardFace> faces) {
+        com.google.gson.JsonArray cards = new com.google.gson.JsonArray();
+        for (forge.card.ICardFace face : faces) {
+            com.google.gson.JsonObject card = new com.google.gson.JsonObject();
+            card.addProperty("name", face.getName());
+            card.addProperty("types", String.valueOf(face.getType()));
+            if (face.getOracleText() != null) {
+                card.addProperty("text", face.getOracleText().replace("\\n", "\n"));
+            }
+            cards.add(card);
+        }
+        com.google.gson.JsonObject named = new com.google.gson.JsonObject();
+        named.add("cards", cards);
+        String does = doesWithTheName(sa);
+        if (does != null) {
+            named.addProperty("does", does);
+        }
+        com.google.gson.JsonObject how = new com.google.gson.JsonObject();
+        how.add("named", named);
+        return how;
+    }
+
+    /**
+     * What happens to the card named: "cast" (a copy, free), "mayCast", "mayPay" (a copy, its cost paid),
+     * or the zone it is made in ("hand", "battlefield"); null when the effect does something else with it.
+     */
+    static String doesWithTheName(SpellAbility sa) {
+        for (SpellAbility step = sa; step != null; step = step.getSubAbility()) {
+            if (castsTheName(step)) {
+                if (!step.hasParam("WithoutManaCost")) {
+                    return "mayPay";
+                }
+                return step.hasParam("Optional") ? "mayCast" : "cast";
+            }
+            if (step.getApi() == forge.game.ability.ApiType.MakeCard) {
+                String zone = step.getParamOrDefault("Zone", "").toLowerCase(java.util.Locale.ROOT);
+                return zone.equals("hand") || zone.equals("battlefield") ? zone : null;
+            }
+        }
+        return null;
+    }
+
+    /** "Cast a copy of the chosen card" (The Duke of Midrange, Garth One-Eye). */
+    static boolean castsTheName(SpellAbility sa) {
+        return sa != null && sa.getApi() == forge.game.ability.ApiType.Play && sa.hasParam("CopyFromChosenName");
     }
 
     /**

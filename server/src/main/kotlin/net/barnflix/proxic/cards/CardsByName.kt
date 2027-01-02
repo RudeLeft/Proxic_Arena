@@ -148,7 +148,7 @@ private const val BOOSTER_INSERT = "collector_number ~ '[A-Z].*-'"
  * products, other paper, special products, crossovers; newest first;
  * the ordinary treatment before showcase and promo ones.
  */
-private val RANKED =
+internal val RANKED =
     """
     CASE WHEN universes_beyond THEN 4
          WHEN NOT promo AND set_type IN ($PRIMARY) AND $BOOSTER_INSERT THEN 1

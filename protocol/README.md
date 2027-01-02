@@ -824,6 +824,9 @@ Numbers and shares:
 
 Targets and names:
 
+- `named` — on a `chooseCardName` from a short list the card gives (The Duke of Midrange, a spellbook): `cards` `[{name, types, text}]`
+  in the options' order, and `does?`, what the choice does: `cast`, `mayCast` (a free copy), `mayPay` (its cost is paid), `hand`,
+  `battlefield`.
 - `targets` — on every `chooseTargetsFor`:
   - `chosen` — the snapshot's ids of the targets chosen so far, in order. `back` — the answer that takes each one back, in the
     same order.

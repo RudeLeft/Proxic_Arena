@@ -2669,6 +2669,16 @@
       "spec": "spec 0172"
     },
     {
+      "id": "win-named-cards",
+      "family": "windows",
+      "meets": "yes",
+      "checked": "2027-01-01",
+      "tests": ["frontend/src/battlefield/windows/namedCards.test.tsx"],
+      "standard": "Standard 3",
+      "decisions": "Decision 208",
+      "spec": "spec 0321"
+    },
+    {
       "id": "win-confirm",
       "family": "windows",
       "meets": "yes",

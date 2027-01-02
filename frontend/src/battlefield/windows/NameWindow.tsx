@@ -90,6 +90,9 @@ export function NameWindow(
               <button
                 type="button"
                 className="gs-name-result"
+                // The owner's choice: pointing at a name shows its card beside the window (PointedCard).
+                data-card-name={option.label ?? undefined}
+                data-card-types={option.types ?? undefined}
                 disabled={busy}
                 onClick={() => onAnswer(option.actionId)}
               >

@@ -1,8 +1,11 @@
 package net.barnflix.proxic.cards
 
 import com.sun.net.httpserver.HttpServer
+import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.ApplicationCallPipeline
 import io.ktor.server.application.call
+import io.ktor.server.application.install
+import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.route
@@ -463,6 +466,29 @@ class PictureCopyTest {
         job = copy(from = PictureCopyStore(between))
         assertIs<PictureCopy.LookResult.Copied>(job.look(id, 0))
         assertEquals(1, pictures.requests("/png/"))
+    }
+
+    @Test
+    fun `a card's name leads to its picture, a name no card has to nothing`() {
+        copy().runOnce()
+        val itsPictures =
+            query(
+                "SELECT c.full_sha256 FROM card_printing p JOIN card_picture c ON c.printing_id = p.id " +
+                    "WHERE c.face = 0 AND p.name = 'Brazen Borrower // Petty Theft'",
+            ) { buildList { while (it.next()) add("/api/pictures/${it.getString(1)}") } }
+        RawServer {
+            install(ContentNegotiation) { json() }
+            routing { route("/api") { namedPictureRoute(store) } }
+        }.use { server ->
+            fun named(asked: String) = server.ask("/api/card-pictures/named?name=$asked")
+            val whole = named("Brazen%20Borrower%20//%20Petty%20Theft")
+            assertEquals(302, whole.status)
+            assertTrue(whole.header("Location") in itsPictures)
+            // By either half's name, in any case: the one card they are printed on.
+            assertEquals(whole.header("Location"), named("brazen%20borrower").header("Location"))
+            assertEquals("${whole.header("Location")}?size=full", named("Petty%20Theft&size=full").header("Location"))
+            assertEquals(listOf(404, 404, 404), listOf("No%20Card", "", "x".repeat(201)).map { named(it).status })
+        }
     }
 
     @Test

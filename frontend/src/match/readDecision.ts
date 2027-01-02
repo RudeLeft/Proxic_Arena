@@ -288,6 +288,7 @@ function asArrange(value: unknown): DecisionArrange | null {
     dice: asDice(v["dice"]),
     binary: asText(v["binary"]),
     crankNext: asNumber(v["crankNext"]),
+    named: asNamed(v["named"]),
     dungeons: asDungeons(v["dungeons"]),
     modes: asModes(v["modes"]),
     sources: asSources(v["sources"]),
@@ -363,6 +364,21 @@ function asModes(value: unknown): NonNullable<DecisionArrange["modes"]> | null {
         })
       : [],
   };
+}
+
+function asNamed(value: unknown): NonNullable<DecisionArrange["named"]> | null {
+  if (typeof value !== "object" || value === null) return null;
+  const v = value as Record<string, unknown>;
+  if (!Array.isArray(v["cards"])) return null;
+  const cards = (v["cards"] as unknown[]).flatMap((entry) => {
+    if (typeof entry !== "object" || entry === null) return [];
+    const e = entry as Record<string, unknown>;
+    const name = asText(e["name"]);
+    return name
+      ? [{ name, types: asText(e["types"]) ?? undefined, text: asText(e["text"]) ?? undefined }]
+      : [];
+  });
+  return cards.length ? { cards, does: asText(v["does"]) } : null;
 }
 
 function asDungeons(value: unknown): NonNullable<DecisionArrange["dungeons"]> | null {

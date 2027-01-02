@@ -68,6 +68,10 @@ export const closeUpOf = (url: string) => `${url}${url.includes("?") ? "&" : "?"
  */
 export const pictureUrl = (sha: string) => `/api/pictures/${sha}`;
 
+/** The picture of a card known by its name alone: Arena's own copy of its plain printing. */
+export const namedPictureUrl = (name: string) =>
+  `/api/card-pictures/named?name=${encodeURIComponent(name)}`;
+
 /**
  * A card picture that starts as the table copy ([low]) and becomes the
  * sharp one ([high]) only once that is whole: never a half-painted card.

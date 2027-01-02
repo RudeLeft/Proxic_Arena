@@ -172,6 +172,12 @@ export function stickerList(stickers: readonly StickerFacts[]): string {
   return `${capital(list)}.`;
 }
 
+/** What was chosen for it but is no card: its colors, its creature type ("Chosen: Angel"). */
+export const chosenKinds = (states: CardStates | undefined): string[] => [
+  ...(states?.chosenColors ?? []).map((c) => c.toLowerCase()),
+  ...(states?.chosenType ? [states.chosenType] : []),
+];
+
 /** Every state sigil [states] gives, keyed so each keeps its key from board to board. */
 export function stateMarks(states: CardStates | undefined, people?: StatePeople): CardMark[] {
   if (!states) return [];
@@ -249,8 +255,7 @@ export function stateMarks(states: CardStates | undefined, people?: StatePeople)
       },
     );
   const chosen = [
-    ...(states.chosenColors ?? []).map((c) => c.toLowerCase()),
-    ...(states.chosenType ? [states.chosenType] : []),
+    ...chosenKinds(states),
     // A named card on the same sigil (the sheet's "Chosen colour,
     // type or name"), as the game spelled it.
     ...(states.chosenNames ?? []),

@@ -111,7 +111,9 @@
   overflow-y: auto;
 }
 .gs-name-result {
+  box-sizing: border-box;
   width: 100%;
+  margin: 0;
   display: grid;
   grid-template-columns: 1fr auto;
   gap: var(--space-2) var(--space-10);

@@ -2,6 +2,7 @@ package net.barnflix.proxic.cards
 
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.call
 import io.ktor.server.response.header
 import io.ktor.server.response.respondRedirect
@@ -22,6 +23,7 @@ import java.util.UUID
 // picture for is 404.
 //
 //   GET /api/card-pictures/{printingId}?face=1&size=full|crop
+//   GET /api/card-pictures/named?name=Lightning%20Bolt[&size=full]   the card of that name, as a game draws it
 
 fun Route.cardPictureRoutes(copy: PictureCopy) {
     // One player's looks wait for each other, not everybody's for theirs.
@@ -45,11 +47,33 @@ fun Route.cardPictureRoutes(copy: PictureCopy) {
             // A first look that failed (Scryfall not answering) is logged by the copy; the page tries again later.
             return@get call.respondError(HttpStatusCode.NotFound, "PICTURE_NOT_FOUND", ErrorWords.NO_PICTURE)
         }
-        // A picture Scryfall replaces gets a new address, so the redirect is kept an hour, not a year.
-        call.response.header(HttpHeaders.CacheControl, "private, max-age=3600")
-        call.respondRedirect("/api/pictures/$sha" + if (size == "full") "?size=full" else "")
+        call.toPicture(sha, size)
     }
 }
 
+/** Reads only what the copy already holds, so it answers also on a server that has stopped copying. */
+fun Route.namedPictureRoute(store: PictureCopyStore) {
+    get("/card-pictures/named") {
+        val name = call.request.queryParameters["name"].orEmpty()
+        val sha = name.takeIf { it.length in 1..MAX_NAME }?.let { store.named(it) }
+        if (sha == null) {
+            return@get call.respondError(HttpStatusCode.NotFound, "PICTURE_NOT_FOUND", ErrorWords.NO_PICTURE)
+        }
+        call.toPicture(sha, call.request.queryParameters["size"])
+    }
+}
+
+/** A picture Scryfall replaces gets a new address, so the redirect is kept an hour, not a year. */
+private suspend fun ApplicationCall.toPicture(
+    sha: String,
+    size: String?,
+) {
+    response.header(HttpHeaders.CacheControl, "private, max-age=3600")
+    respondRedirect("/api/pictures/$sha" + if (size == "full") "?size=full" else "")
+}
+
 private const val MAX_FACE = 7
+
+/** The longest card name there is has 141 letters. */
+private const val MAX_NAME = 200
 private const val LOOKS_AT_ONCE = 24

@@ -70,6 +70,14 @@ export function cancelWords(about: DecisionAbout | null): {
         ),
       };
     case "spell":
+      // A copy made to be cast now came from nowhere, and goes nowhere.
+      if (about.from === "none")
+        return {
+          word: "Cancel",
+          of: about.name,
+          sub: `You don't cast it. ${spent}`,
+          act: act("Cancel", "Don't cast it"),
+        };
       return {
         word: "Cancel",
         of: about.name,

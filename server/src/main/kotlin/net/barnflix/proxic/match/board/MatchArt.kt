@@ -8,6 +8,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import net.barnflix.proxic.cards.NamedPictures
 import net.barnflix.proxic.deck.frontFaceOf
 import java.util.concurrent.ConcurrentHashMap
 
@@ -42,6 +43,8 @@ class MatchArt(
     decks: Map<Int, Map<String, String>>,
     /** What a token or a marker wears when no deck brought its picture. */
     private val common: CommonPictures = CommonPictures(),
+    /** What a card wears when no deck brought its picture: one made in the game, or a deck's own without one. */
+    private val real: NamedPictures = NamedPictures(),
 ) {
     /**
      * The same, findable by the name FORGE uses.
@@ -88,8 +91,9 @@ class MatchArt(
      * page falls back to its own presentation.
      *
      * A token wears a token picture a deck in this match brought, else
-     * Arena's own ([common], read as the match starts). Never a lookup
-     * outside the match: a running game must not depend on one.
+     * Arena's own ([common], read as the match starts). A card no deck has
+     * a picture of wears Arena's own too ([real], each name looked up once,
+     * as this viewer first sees it; a game goes on without when that fails).
      */
     fun annotate(
         state: JsonObject,
@@ -247,12 +251,8 @@ class MatchArt(
         val pictured = whole.takeIf { own == null } ?: name
         val asset =
             own ?: wholeIn(art, whole, printing)
-                ?: return if (token) {
-                    tokenArt(entry, name, allowed)
-                } else {
-                    common.marker(name)?.let { wearing(entry, it.full, it.crop, allowed) }
-                        ?: entry
-                }
+                ?: return (if (token) tokenArt(entry, name, allowed) else entry).takeIf { "art" in it }
+                    ?: realArt(entry, name, whole, allowed)
         // The owner's choice: a two-faced card's other face, for
         // the close-up's Turn over: its own picture when the deck carried
         // one (a back by its face name, a front as above), never a guess.
@@ -274,28 +274,22 @@ class MatchArt(
             ?: art[CROP + frontFaceOf(name).lowercase()]
 
     /**
-     * [entry] with its picture and, when its deck brought one, its art crop:
-     * both authorised, because both are now in front of the
-     * viewer. A crop goes only where its picture goes.
+     * The owner's choice: no deck has its picture: Arena's own copy of the
+     * real card, or of the marker ([CommonPictures.marker]). A half wears its
+     * [whole] card's; a card turned over its back's, never its front's.
      */
-    private fun wearing(
+    private fun realArt(
         entry: JsonObject,
-        asset: String,
-        crop: String?,
+        name: String,
+        whole: String?,
         allowed: MutableSet<String>,
-        back: String? = null,
     ): JsonObject {
-        allowed.add(asset)
-        crop?.let(allowed::add)
-        back?.let(allowed::add)
-        return buildJsonObject {
-            // The owner's choice: a pictured card keeps its rules text (`rulesText`), so the page can show the words
-            // where its picture fails to load.
-            entry.forEach { (key, value) -> put(key, value) }
-            put("art", JsonPrimitive(asset))
-            crop?.let { put("crop", JsonPrimitive(it)) }
-            back?.let { put("backArt", JsonPrimitive(it)) }
-        }
+        common.marker(name)?.let { return wearing(entry, it.full, it.crop, allowed) }
+        // MTG Arena's rebalanced "A-Cauldron Familiar" looks like the card it was made from.
+        val called = whole ?: name
+        val card = real.named(called) ?: real.named(called.removePrefix("A-")) ?: return entry
+        val shown = card.of(name.removePrefix("A-"))
+        return wearing(entry, shown.full, shown.crop, allowed, card.otherThan(shown)?.full)
     }
 
     /**
@@ -354,7 +348,7 @@ class MatchArt(
         val own = art[name] ?: art[FACE + name.lowercase()]
         val asset =
             own ?: wholeIn(art, whole, null)
-                ?: return common.marker(name)?.let { wearing(entry, it.full, it.crop, allowed) } ?: entry
+                ?: return realArt(entry, name, whole, allowed)
         return wearing(entry, asset, cropIn(art, whole.takeIf { own == null } ?: name, null), allowed)
     }
 
@@ -447,6 +441,31 @@ class MatchArt(
                 ?.content
                 ?.toIntOrNull()
                 ?.takeIf { it > 0 }
+    }
+}
+
+/**
+ * [entry] with its picture and, when its deck brought one, its art crop:
+ * both authorised, because both are now in front of the
+ * viewer. A crop goes only where its picture goes.
+ */
+private fun wearing(
+    entry: JsonObject,
+    asset: String,
+    crop: String?,
+    allowed: MutableSet<String>,
+    back: String? = null,
+): JsonObject {
+    allowed.add(asset)
+    crop?.let(allowed::add)
+    back?.let(allowed::add)
+    return buildJsonObject {
+        // The owner's choice: a pictured card keeps its rules text (`rulesText`), so the page can show the words
+        // where its picture fails to load.
+        entry.forEach { (key, value) -> put(key, value) }
+        put("art", JsonPrimitive(asset))
+        crop?.let { put("crop", JsonPrimitive(it)) }
+        back?.let { put("backArt", JsonPrimitive(it)) }
     }
 }
 

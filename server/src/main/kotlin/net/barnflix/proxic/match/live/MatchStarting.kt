@@ -10,6 +10,7 @@ import net.barnflix.proxic.match.launch.dealTo
 import net.barnflix.proxic.match.records.MatchRecords
 import net.barnflix.proxic.match.records.artFor
 import net.barnflix.proxic.match.records.commonPictures
+import net.barnflix.proxic.match.records.realPictures
 import net.barnflix.proxic.match.records.seatsFor
 import net.barnflix.proxic.match.worker.GameOutcome
 import net.barnflix.proxic.match.worker.MatchWorker
@@ -106,7 +107,7 @@ internal class MatchStarting(
                     else -> routing.handle(running, event)
                 }
             }
-        running = LiveMatch(match, worker, MatchArt(art, common))
+        running = LiveMatch(match, worker, MatchArt(art, common, records.realPictures()))
         return running
     }
 

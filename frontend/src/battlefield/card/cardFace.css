@@ -326,9 +326,11 @@
   max-width: 100%;
   overflow: hidden;
   white-space: nowrap;
-  text-overflow: ellipsis;
+  /* Fitted by useFit: on the stack, drawn small and enlarged, a hair too wide would end in "…". */
+  text-overflow: clip;
   font-family: var(--pa-card);
   font-size: calc(var(--card-h) * 0.066);
+  font-weight: inherit;
   color: var(--c-gold-88b);
 }
 .bf-plaque-card svg {
@@ -338,6 +340,33 @@
   stroke: var(--c-gold-line);
   stroke-width: 0.9;
   stroke-linejoin: round;
+}
+/* Filling a place of any size (a window's card, the card being cast). */
+.bf-plaque-frame {
+  position: relative;
+  container-type: size;
+}
+.bf-plaque-frame > .bf-plaque-card {
+  --card-h: 100cqh;
+}
+/* As a question's small picture: its name, smaller when a word is too long, over its mark. */
+.bf-card:has(> .bf-plaque-small) {
+  border: none;
+}
+.bf-plaque-small {
+  --card-h: 87px;
+  justify-content: center;
+  border-width: var(--border-2);
+}
+.bf-plaque-small .bf-plaque-name {
+  width: 100%;
+  font-size: var(--pa-size-xs);
+  line-height: var(--lh-1-15);
+  text-align: center;
+  white-space: normal;
+}
+.bf-plaque-small svg {
+  height: 45%;
 }
 .bf-plaque-words {
   flex: 1;
@@ -353,6 +382,7 @@
 .bf-plaque-kind {
   font-family: var(--pa-card);
   font-size: calc(var(--card-h) * 0.042);
+  text-align: center;
   color: var(--c-gold-edge);
 }
 .bf-token-plate {

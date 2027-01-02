@@ -238,7 +238,7 @@ describe("a table card with no picture: its name on its colour, its marks, no sm
     });
   }
 
-  it("the same Serra Angel on the stack still shows its words where its picture would be", () => {
+  it("the same Serra Angel on the stack is a plaque with its name and words", () => {
     const c = render(
       draw(
         boardOf({
@@ -252,8 +252,8 @@ describe("a table card with no picture: its name on its colour, its marks, no sm
         }),
       ),
     ).container;
-    const window = c.querySelector<HTMLElement>('button[data-zone="stack"] .bf-window')!;
-    expect(window.textContent).toContain("Flying, vigilance");
-    expect(window.querySelector(".bf-window-name")).toBeNull();
+    const plaque = c.querySelector<HTMLElement>('button[data-zone="stack"] .bf-plaque-card')!;
+    expect(plaque.querySelector(".bf-plaque-name")!.textContent).toBe("Serra Angel");
+    expect(plaque.querySelector(".bf-plaque-words")!.textContent).toBe("Flying, vigilance");
   });
 });

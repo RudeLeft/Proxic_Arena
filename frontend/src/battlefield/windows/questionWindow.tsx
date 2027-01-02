@@ -15,6 +15,7 @@ import { doneOption, onTheTable, targetTray, type TargetTray } from "../casting/
 import type { Anchor } from "./GameWindow";
 import { passWordFor } from "../casting/combatWords";
 import { NameWindow } from "./NameWindow";
+import { NamedCardsWindow } from "./NamedCardsWindow";
 import { ChoiceWindow, ListTray } from "./ChoiceWindow";
 import { DISCARD_KIND } from "../casting/discard";
 import { OPENING_KINDS } from "./OpeningHand";
@@ -156,6 +157,9 @@ export function questionWindowAt({
   // Also with no name layout from the game, list or no list.
   if (decision.searchable && (decision.kind === "chooseCardName" || !decision.arrange?.name)) {
     return <NameWindow key={decision.decisionId} {...common} onSearch={search} naming={naming} />;
+  }
+  if (decision.kind === "chooseCardName" && decision.arrange?.named) {
+    return <NamedCardsWindow key={decision.decisionId} {...common} />;
   }
   if (listOpen && !decision.searchable) {
     return <ListTray key={decision.decisionId} {...common} onClose={() => setListOpen(false)} />;

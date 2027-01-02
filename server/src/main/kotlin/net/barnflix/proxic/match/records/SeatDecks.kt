@@ -1,5 +1,7 @@
 package net.barnflix.proxic.match.records
 
+import net.barnflix.proxic.cards.NamedPictures
+import net.barnflix.proxic.cards.namedPicture
 import net.barnflix.proxic.deck.frontFaceOf
 import net.barnflix.proxic.deck.linesAsPlayed
 import net.barnflix.proxic.deck.pictures.printingKey
@@ -61,6 +63,9 @@ internal fun MatchRecords.artFor(match: Match): Map<Int, Map<String, String>> =
 
 /** Arena's own pictures of tokens and markers, for what neither deck has a picture of. */
 internal fun MatchRecords.commonPictures(): CommonPictures = dataSource.connection.use { it.commonPictures() }
+
+/** The real card's picture by name, for a card neither deck has a picture of. */
+internal fun MatchRecords.realPictures() = NamedPictures { name -> dataSource.connection.use { it.namedPicture(name) } }
 
 /**
  * The art rows of one deck, keyed by the name Forge will use.

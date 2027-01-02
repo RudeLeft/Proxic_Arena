@@ -4,7 +4,7 @@ import type { SnapshotCard } from "../../match/board";
 import { closeUpOf, SharpCard } from "../../cards/closeUp";
 import { figure } from "../card/CardFace";
 import { TWIN } from "../card/CardBadges";
-import { RulesWords } from "../card/RulesWords";
+import { StackPlaque } from "../card/StackPlaque";
 
 /**
  * A copy that is cast (a prepared spell) wears the gold copy
@@ -34,15 +34,14 @@ export function Face({ card, artUrl }: { card: SnapshotCard; artUrl: (art: strin
       </>
     );
   }
-  // No picture (a token, or a server without card pictures): the card's
-  // words, large enough to read.
+  // The owner's choice: no picture (Arena has none, or it failed to load): the plaque with its words.
   return (
-    <div className="gs-cast-plain gs-cast-words">
-      <b>{card.faceDown && !card.known ? "Face-down spell" : card.name}</b>
-      <i>{card.types}</i>
-      {figure(card) && <span className="gs-cast-figure">{figure(card)}</span>}
-      {/* The owner's choice: its words where its picture is missing or failed to load. */}
-      {!card.faceDown && card.rulesText && <RulesWords text={card.rulesText} />}
+    <div className="gs-cast-plain gs-cast-words bf-plaque-frame">
+      <StackPlaque
+        name={card.faceDown && !card.known ? "Face-down spell" : card.name}
+        text={card.faceDown ? "" : (card.rulesText ?? "")}
+        kind={[card.types, figure(card)].filter(Boolean).join(" ")}
+      />
       <CastCopyMark card={card} />
     </div>
   );

@@ -5,9 +5,12 @@
 // and copies drift apart.
 
 import type { Snapshot, SnapshotCard, TargetRef } from "../../match/board";
-import { SharpCard, closeUpOf } from "../../cards/closeUp";
+import { useState } from "react";
+import type { NamedFace } from "../../match/decision";
+import { SharpCard, closeUpOf, namedPictureUrl } from "../../cards/closeUp";
 import { CardFace, figure, lookOf } from "../card/CardFace";
 import { ManaText } from "../card/ManaCost";
+import { SmallPlaque, StackPlaque } from "../card/StackPlaque";
 import { RulesWords } from "../card/RulesWords";
 import { cardNoteAttrs, noteAttrs, type NoteAttrs } from "../sigils/ControlNote";
 
@@ -99,19 +102,24 @@ export function Picture({
     // The owner's choice: its whole name (wrapping to a
     // second line), its foot only power and toughness (gs-win-face).
     <div className={`bf-card bf-look-${look} gs-win-face`}>
-      <CardFace
-        name={card?.name ?? name ?? ""}
-        look={look}
-        type=""
-        pt={card ? figure(card) : ""}
-        art={shown ? artUrl(shown) : null}
-        faceDown={card?.faceDown ?? false}
-        known={card?.known ?? true}
-        // The owner's choice: a flipped card's picture upside down.
-        flipped={!!card?.flipped && shown === card.art}
-        // The owner's choice: no picture: the card's words in its place.
-        text={shown ? null : (card?.rulesText ?? null)}
-      />
+      {/* The owner's choice: a trigger or ability with no picture: its plaque, small. */}
+      {!card && !shown ? (
+        <SmallPlaque name={name ?? ""} />
+      ) : (
+        <CardFace
+          name={card?.name ?? name ?? ""}
+          look={look}
+          type=""
+          pt={card ? figure(card) : ""}
+          art={shown ? artUrl(shown) : null}
+          faceDown={card?.faceDown ?? false}
+          known={card?.known ?? true}
+          // The owner's choice: a flipped card's picture upside down.
+          flipped={!!card?.flipped && shown === card.art}
+          // The owner's choice: no picture: the card's words in its place.
+          text={shown ? null : (card?.rulesText ?? null)}
+        />
+      )}
     </div>
   );
   // A face-down card this player may not know opens nothing (its close-up would show only its back).
@@ -195,5 +203,30 @@ export function BigCard({
       {/* The owner's choice: else the card's own rules text, with mana symbols. */}
       {words === undefined && card?.rulesText && <RulesWords text={card.rulesText} />}
     </span>
+  );
+}
+
+/**
+ * A card known by its name alone (a name being chosen, a card in no deck): its real picture from
+ * Arena's own copy, or the plaque with its words where Arena has no picture of it.
+ */
+export function NamedCard({ name, types, text }: NamedFace) {
+  const [missing, setMissing] = useState<string | null>(null);
+  if (missing === name) {
+    return (
+      <span className="gs-win-bigcard bf-plaque-frame">
+        <StackPlaque name={name} text={text ?? ""} kind={types ?? ""} />
+      </span>
+    );
+  }
+  const url = namedPictureUrl(name);
+  return (
+    <SharpCard
+      key={name}
+      className="gs-win-bigcard"
+      low={url}
+      high={closeUpOf(url)}
+      onFailed={() => setMissing(name)}
+    />
   );
 }

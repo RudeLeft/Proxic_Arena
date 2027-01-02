@@ -676,6 +676,10 @@ public final class OneChoice {
                 && !sa.hasParam("Amount")) {
             return candidates.get(0);
         }
+        // The card whose name was just chosen (The Duke of Midrange): that click chose it.
+        if (!isOptional && candidates.size() == 1 && NamesAndColors.castsTheName(sa)) {
+            return candidates.get(0);
+        }
         // The same thing asked twice: Forge's attach effect
         // asks "which one" over the target the player has already clicked
         // (Bonesplitter's equip: "Attach to a creature you control", then a

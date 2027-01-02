@@ -8,13 +8,11 @@ import type { Drawn } from "./drawn";
 export const stackKind = (s: StackView) => STACK_KIND[s.kind ?? "spell"] ?? "Spell";
 
 /**
- * A trigger or ability with no card picture to show (a dungeon's room, The Initiative, a
- * token): the words its plaque carries; null for every other.
+ * A spell or ability with no card picture to show (a dungeon's room, The Initiative, a card
+ * Arena has no picture of): the words its plaque carries; null for every other.
  */
 export const plaqueWords = (s: StackView): string | null =>
-  stackKind(s) === "Spell" || s.art || s.crop || s.name === "Face-down"
-    ? null
-    : (s.rulesText ?? s.does) || null;
+  s.art || s.crop || s.name === "Face-down" ? null : (s.rulesText ?? s.does) || null;
 
 export function stackFace(
   s: StackView,

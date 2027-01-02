@@ -10,7 +10,9 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import net.barnflix.proxic.cards.PictureCopy
+import net.barnflix.proxic.cards.PictureCopyStore
 import net.barnflix.proxic.cards.cardPictureRoutes
+import net.barnflix.proxic.cards.namedPictureRoute
 import net.barnflix.proxic.deck.DeckAccessListener
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.check.CheckTurns
@@ -64,6 +66,7 @@ fun Route.deckRoutes(
     // The one address each picture has, which the deck pages
     // below hand out (artUrl) and the game pages use too.
     pictureRoutes(artStore)
+    namedPictureRoute(PictureCopyStore(dataSource))
     pictures?.let { cardPictureRoutes(it) }
 
     route("/decks") {

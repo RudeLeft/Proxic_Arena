@@ -155,9 +155,9 @@ describe("a trigger whose card has no picture", () => {
     expect(food.querySelector(".bf-plaque-kind")!.textContent).toBe("Ability");
   });
 
-  it("with a picture, or a spell, it is the card", () => {
+  it("with a picture it is the card; a spell Arena has no picture of is a plaque too", () => {
     expect(plaque({ does: "Gain 3 life.", art: "angel.jpg" })).toBeNull();
-    expect(plaque({ does: "Gain 3 life.", kind: "spell" })).toBeNull();
+    expect(plaque({ does: "Gain 3 life.", kind: "spell" })!.textContent).toContain("Spell");
   });
 });
 

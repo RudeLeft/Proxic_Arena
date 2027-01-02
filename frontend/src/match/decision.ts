@@ -227,6 +227,13 @@ export interface DamageFight {
   usual?: { blockers: number[]; player: number } | null;
 }
 
+/** A card known by its name alone, in no deck: what it is called, and what it says with no picture. */
+export interface NamedFace {
+  name: string;
+  types?: string | undefined;
+  text?: string | undefined;
+}
+
 /** How a tray question is laid out (see Decision.arrange). */
 export interface DecisionArrange {
   /**
@@ -316,6 +323,11 @@ export interface DecisionArrange {
      */
     cant?: { at: number; text: string; why: string }[];
   } | null;
+  /**
+   * A short list of cards to name (The Duke of Midrange): each card, and what choosing one does:
+   * "cast", "mayCast", "mayPay", "hand" or "battlefield"; null when something else.
+   */
+  named?: { cards: NamedFace[]; does: string | null } | null;
   /** The dungeons offered, each with its rooms (the game's words). */
   dungeons?: { name: string; rooms: { name: string; says: string; next: string[] }[] }[] | null;
   /**

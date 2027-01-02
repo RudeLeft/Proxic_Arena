@@ -313,7 +313,7 @@ describe("words when a picture fails", () => {
     fail(img);
     const stomp = tableCard(c, "stack:3");
     expect(stomp.querySelector(`img[src*="${GIANT_ART}"]`)).toBeNull();
-    expect(stomp.querySelector(".bf-window-words")?.textContent).toContain(
+    expect(stomp.querySelector(".bf-plaque-words")?.textContent).toContain(
       "Damage can't be prevented",
     );
   });
@@ -331,7 +331,7 @@ describe("words when a picture fails", () => {
     });
     send(state(1, { casting: [stomp] }));
     const cast = c.querySelector<HTMLElement>(".gs-cast:not(.gs-cast-leaving)")!;
-    expect(cast.querySelector(".gs-cast-words .bf-rules")?.textContent).toContain(
+    expect(cast.querySelector(".gs-cast-words .bf-plaque-words")?.textContent).toContain(
       "Damage can't be prevented",
     );
   });

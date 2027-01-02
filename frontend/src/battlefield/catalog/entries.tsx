@@ -40,6 +40,7 @@ import { TargetPointer } from "../casting/TargetPointer";
 import { AimPointer } from "../casting/AimPointer";
 import { ChoiceWindow, ListTray } from "../windows/ChoiceWindow";
 import { LookingWindow } from "../windows/LookingWindow";
+import { NamedCardsWindow } from "../windows/NamedCardsWindow";
 import { NameWindow } from "../windows/NameWindow";
 import { NumberWindow } from "../windows/NumberWindow";
 import { PassButton } from "../windows/questionParts";
@@ -1780,6 +1781,43 @@ const WINDOWS: EntryDef[] = [
             )}
             onSearch={() => {}}
             naming={null}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-named-cards",
+    name: "A short list of cards to cast",
+    what: "The cards side by side with their real pictures, and what choosing one does; 1 click.",
+    file: "battlefield/windows/NamedCardsWindow.tsx",
+    component: "<NamedCardsWindow>",
+    example: "The Duke of Midrange",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-win"
+        win={(a, ctx) => (
+          <NamedCardsWindow
+            {...common(
+              decision({
+                kind: "chooseCardName",
+                about: { name: "The Duke of Midrange", kind: "trigger" },
+                arrange: {
+                  named: {
+                    cards: [
+                      { name: "Lightning Bolt", types: "Instant", text: "3 damage to any target." },
+                    ],
+                    does: "cast",
+                  },
+                },
+                options: [option("value:Lightning Bolt", { label: "Lightning Bolt" })],
+              }),
+              TABLE,
+              ctx.g,
+              a,
+              "Choose a card to cast",
+            )}
           />
         )}
       />

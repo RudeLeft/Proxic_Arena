@@ -180,6 +180,30 @@
     animation: bf-read-in var(--t-160) ease-out;
   }
 }
+/* The card named for it (Pithing Needle), on its far side; a chosen type or color, under it. */
+.gs-pointed-named {
+  position: absolute;
+  top: 10%;
+}
+.gs-pointed-named > b,
+.gs-pointed-line {
+  color: var(--c-gold);
+  font-family: var(--pa-card);
+  font-size: var(--pa-size-lg);
+  text-align: center;
+  text-shadow: var(--text-shadow-ring-words);
+}
+.gs-pointed-named > b {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  width: 100%;
+}
+.gs-pointed-line {
+  position: absolute;
+  top: 100%;
+  width: 100%;
+  margin: var(--space-6) 0 0;
+}
 /* The owner's choice: a window's small picture opens the close-up. */
 .gs-win-picture-open {
   display: block;

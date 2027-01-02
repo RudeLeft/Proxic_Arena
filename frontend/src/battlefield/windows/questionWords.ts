@@ -472,7 +472,11 @@ export function dialWords(
       says: said.trim(),
       button: (n) => (spell ? `Cast ${card} with X = ${n}` : `X = ${n}`),
       have: layout?.canMake != null ? `You have ${layout.canMake} mana` : null,
-      back: spell ? "Back to your hand" : null,
+      back: spell
+        ? decision.about?.from === "none"
+          ? "Don't cast it"
+          : "Back to your hand"
+        : null,
     };
   }
   if (decision.kind === "chooseNumberForKeywordCost") {
