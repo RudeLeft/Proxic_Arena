@@ -74,15 +74,7 @@ test("a game played to its end by life: Bolts and a Brute until the guest is at 
             "Lightning Bolt",
             "Boggart Brute",
           ],
-          top: [
-            "Mountain",
-            "Mountain",
-            "Lightning Bolt",
-            "Mountain",
-            "Lava Axe",
-            "Mountain",
-            "Lava Axe",
-          ],
+          top: ["Mountain", "Mountain", "Lava Axe", "Lava Axe", "Lightning Bolt", "Mountain"],
         },
         guest: {
           hand: ["Forest", "Plains", "Forest", "Plains", "Forest", "Plains", "Forest"],
@@ -94,16 +86,19 @@ test("a game played to its end by life: Bolts and a Brute until the guest is at 
     let bolts = 0;
     let axes = 0;
     let attacks = 0;
+    /** Turns with no spell to cast are progress too. */
+    let turn = "";
     const watch = driveGame([host, guest], {
       budgetMs: webkit ? 540_000 : 240_000,
       stepMs: 120_000,
       everyMs: 100,
-      seen: () => ({ bolts, axes, attacks }),
+      seen: () => ({ bolts, axes, attacks, turn }),
       allowEnd: true,
     });
     const ended = async () => (await host.locator(".gs-over").count()) > 0;
 
     while (!(await ended()) && watch.running()) {
+      turn = (await host.locator(".gs-turn-value").allTextContents())[0] ?? turn;
       await watch.check();
       for (const page of [host, guest]) {
         const isHost = page === host;

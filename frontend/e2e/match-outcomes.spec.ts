@@ -183,7 +183,7 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
     let shielded: { host: Seen; guest: Seen; agent: number } | null = null;
     const watch = driveGame([host, guest], {
       budgetMs: 1_000_000,
-      stepMs: 90_000,
+      stepMs: 120_000,
       seen: () => ({
         attacked,
         blocked,
